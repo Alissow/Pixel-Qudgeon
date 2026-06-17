@@ -46,7 +46,7 @@ public class BuildWeb {
 		boolean runAfterBuild = args.length > 0 && "run".equals(args[0]);
 
 		WebBackend backend = new WebBackend()
-				.setHtmlTitle("Shattered Pixel Dungeon")
+				.setHtmlTitle("Pixel Qudgeon")
 				.setHtmlWidth(720)
 				.setHtmlHeight(1280)
 				.setJettyPort(8080)
@@ -288,8 +288,15 @@ public class BuildWeb {
 		File index = new File(OUTPUT_DIR, "webapp/index.html");
 		try {
 			String source = Files.readString(index.toPath(), StandardCharsets.UTF_8);
+			String original = source;
 			if (!source.contains("rel=\"icon\"")) {
 				source = source.replace("</head>", "<link rel=\"icon\" href=\"data:,\">\n</head>");
+			}
+			//fit the canvas to phone screens
+			if (!source.contains("name=\"viewport\"")) {
+				source = source.replace("</head>", "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n</head>");
+			}
+			if (!source.equals(original)) {
 				Files.writeString(index.toPath(), source, StandardCharsets.UTF_8);
 			}
 		} catch (IOException e) {

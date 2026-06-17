@@ -9,7 +9,8 @@ import java.util.regex.Pattern;
 //various functions needed to convert or adjust Arabic text for display
 public class ArabicUtils {
 
-	private static Matcher ARMatcher = Pattern.compile("\\p{InArabic}|\\p{InARABIC_PRESENTATION_FORMS_B}").matcher("");
+	//explicit ranges instead of \\p{InArabic}, which the web (TeaVM) build lacks
+	private static Matcher ARMatcher = Pattern.compile("[\\u0600-\\u06FF\\uFE70-\\uFEFF]").matcher("");
 
 	public static boolean containsARChars(String text){
 		return ARMatcher.reset(text).find();
@@ -120,7 +121,8 @@ public class ArabicUtils {
 				boolean arabicWord = false;
 				int j = i + 1;
 				while (j < input.length() && !splitOn(input.charAt(j))) {
-					if (Character.UnicodeBlock.of(input.charAt(j)) == Character.UnicodeBlock.ARABIC) {
+					//range check instead of Character.UnicodeBlock, which the web (TeaVM) build lacks
+					if (input.charAt(j) >= 0x0600 && input.charAt(j) <= 0x06FF) {
 						arabicWord = true;
 					}
 					j++;

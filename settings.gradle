@@ -1,6 +1,6 @@
 pluginManagement {
     repositories {
-        google()
+        if (!providers.gradleProperty('skipMobile').isPresent()) google()
         mavenCentral()
         gradlePluginPortal()
         maven { url 'https://teavm.org/maven/repository/' }
@@ -13,8 +13,10 @@ include ':SPD-classes'
 include ':core'
 
 //platform modules
-include ':android'
-include ':ios'
+if (!providers.gradleProperty('skipMobile').isPresent()) {
+    include ':android'
+    include ':ios'
+}
 include ':desktop'
 include ':web'
 

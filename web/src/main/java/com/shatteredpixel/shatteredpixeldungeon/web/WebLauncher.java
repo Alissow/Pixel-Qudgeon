@@ -22,8 +22,8 @@ import com.watabou.utils.FileUtils;
 public class WebLauncher {
 
 	public static void main(String[] args) {
-		Game.version = "3.3.8-WEB";
-		Game.versionCode = 896;
+		Game.version = "4.0.3-WEB";
+		Game.versionCode = 932;
 
 		FileUtils.setDefaultFileProperties(Files.FileType.Local, "shattered-pixel-dungeon/");
 		FileUtils.setBundleCompression(false);
