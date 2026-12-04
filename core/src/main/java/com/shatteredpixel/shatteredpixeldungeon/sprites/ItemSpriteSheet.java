@@ -395,7 +395,16 @@ public class ItemSpriteSheet {
 		assignItemRect(ARMOR_CLERIC,    13, 14);
 	}
 
-	                                                                                    //16 free slots
+	//Pixel Qudgeon: itens próprios do fork, na linha que o Shattered deixou livre
+	private static final int QUDGEON        =                               xy(1, 13);  //16 slots
+	public static final int SEIVA           = QUDGEON+0;
+	public static final int FRAGMENTO       = QUDGEON+1;
+	public static final int GENOMA          = QUDGEON+2;
+	static{
+		assignItemRect(SEIVA,           10, 15);
+		assignItemRect(FRAGMENTO,        9, 14);
+		assignItemRect(GENOMA,          10, 15);
+	}
 
 	private static final int WANDS              =                           xy(1, 14);  //16 slots
 	public static final int WAND_MAGIC_MISSILE  = WANDS+0;

@@ -79,6 +79,8 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Toolbar;
 import com.shatteredpixel.shatteredpixeldungeon.utils.DungeonSeed;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Abrigo;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.MembranaDeEco;
 import com.watabou.noosa.Game;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundlable;
@@ -284,6 +286,9 @@ public class Dungeon {
 		Badges.reset();
 		
 		GamesInProgress.selectedClass.initHero( hero );
+
+		//Pixel Qudgeon: construções do Abrigo e mutação do genoma
+		Abrigo.inicioDaCopia( hero );
 	}
 
 	public static boolean isChallenged( int mask ) {
@@ -640,6 +645,7 @@ public class Dungeon {
 
 			bundle.put( GOLD, gold );
 			bundle.put( ENERGY, energy );
+			Abrigo.Copia.storeInBundle( bundle );
 
 			for (int d : droppedItems.keyArray()) {
 				bundle.put(Messages.format(DROPPED, d), droppedItems.get(d));
@@ -817,6 +823,7 @@ public class Dungeon {
 
 		gold = bundle.getInt( GOLD );
 		energy = bundle.getInt( ENERGY );
+		Abrigo.Copia.restoreFromBundle( bundle );
 
 		Statistics.restoreFromBundle( bundle );
 		Generator.restoreFromBundle( bundle );
@@ -874,6 +881,7 @@ public class Dungeon {
 			updateLevelExplored();
 			Statistics.gameWon = false;
 			Rankings.INSTANCE.submit( false, cause );
+			Abrigo.fimDaCopia( false );
 		}
 	}
 	
@@ -885,6 +893,7 @@ public class Dungeon {
 		hero.belongings.identify();
 
 		Rankings.INSTANCE.submit( true, cause );
+		Abrigo.fimDaCopia( true );
 	}
 
 	public static void updateLevelExplored(){
@@ -912,6 +921,7 @@ public class Dungeon {
 		}
 		
 		level.updateFieldOfView(hero, level.heroFOV);
+		MembranaDeEco.ecoar( hero );
 
 		int x = hero.pos % level.width();
 		int y = hero.pos / level.width();

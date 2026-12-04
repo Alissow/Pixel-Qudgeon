@@ -103,6 +103,10 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Abrigo;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.FragmentoDeMemoria;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.SeivaMutagenica;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.OlhosDeBrasa;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.audio.Sample;
@@ -225,6 +229,14 @@ public abstract class Level implements Bundlable {
 		if (!Dungeon.bossLevel() && Dungeon.branch == 0) {
 
 			addItemToSpawn(Generator.random(Generator.Category.FOOD));
+
+			//Pixel Qudgeon: 1 Fragmento de Memória por andar e Seiva Mutagênica em metade deles
+			if (Abrigo.Copia.temMeta()) {
+				addItemToSpawn( new FragmentoDeMemoria() );
+			}
+			if (Random.Int( 2 ) == 0) {
+				addItemToSpawn( new SeivaMutagenica() );
+			}
 
 			if (Dungeon.posNeeded()) {
 				Dungeon.LimitedDrops.STRENGTH_POTIONS.count++;
@@ -1372,6 +1384,7 @@ public abstract class Level implements Bundlable {
 			if (c instanceof Hero){
 				viewDist *= 1f + 0.25f*((Hero) c).pointsInTalent(Talent.FARSIGHT);
 				viewDist *= EyeOfNewt.visionRangeMultiplier();
+				viewDist = OlhosDeBrasa.visao( c, viewDist );
 			}
 			
 			ShadowCaster.castShadow( cx, cy, width(), fieldOfView, blocking, Math.round(viewDist) );
@@ -1452,6 +1465,7 @@ public abstract class Level implements Bundlable {
 					}
 				}
 				mindVisRange = Math.max(mindVisRange, EyeOfNewt.mindVisionRange());
+				mindVisRange = Math.max(mindVisRange, OlhosDeBrasa.alcanceTermico(c));
 			}
 
 			if (mindVisRange >= 1) {

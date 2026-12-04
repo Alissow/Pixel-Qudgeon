@@ -34,6 +34,9 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.TitleScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.AbrigoScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.noosa.Game;
 
 import java.io.IOException;
@@ -95,6 +98,15 @@ public class WndGame extends Window {
 				}
 			} );
 			curBtn.icon(Icons.get(Icons.RANKINGS));
+
+			addButton( curBtn = new RedButton( Messages.get(AbrigoScene.class, "title") ) {
+				@Override
+				protected void onClick() {
+					InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
+					Game.switchScene( AbrigoScene.class );
+				}
+			} );
+			curBtn.icon(new ItemSprite(ItemSpriteSheet.FRAGMENTO));
 		}
 
 		// Main menu

@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.ChaliceOfBlood;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ChaoticCenser;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SaltCube;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Fotossintese;
 import com.watabou.utils.Bundle;
 
 public class Regeneration extends Buff {
@@ -83,6 +84,8 @@ public class Regeneration extends Buff {
 				if (target.buff(LockedFloor.class) == null) {
 					delay /= SaltCube.healthRegenMultiplier();
 				}
+
+				delay /= Fotossintese.regeneracao(target);
 
 				partialRegen += 1f / delay;
 

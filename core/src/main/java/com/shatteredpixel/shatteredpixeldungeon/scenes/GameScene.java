@@ -125,6 +125,10 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndMessage;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndUpgrade;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Abrigo;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.AbrigoScene;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.WndGenoma;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.input.ControllerHandler;
 import com.watabou.input.KeyBindings;
@@ -139,6 +143,7 @@ import com.watabou.noosa.SkinnedBlock;
 import com.watabou.noosa.Tilemap;
 import com.watabou.noosa.Visual;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.noosa.tweeners.Delayer;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.tweeners.Tweener;
 import com.watabou.utils.Callback;
@@ -1623,6 +1628,45 @@ public class GameScene extends PixelScene {
 				restart.bottom() + 2
 		);
 		scene.add(menu);
+
+		//Pixel Qudgeon: o que voltou para o Abrigo e a escolha da mutação do genoma
+		StyledButton abrigo = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(AbrigoScene.class, "title"), 9){
+			@Override
+			protected void onClick() {
+				if (Abrigo.ultima != null) {
+					GameScene.show(new WndGenoma(true));
+				} else {
+					ShatteredPixelDungeon.switchScene(AbrigoScene.class);
+				}
+			}
+
+			@Override
+			public void update() {
+				alpha((float)Math.pow(gameOver.am, 2));
+				super.update();
+			}
+		};
+		abrigo.icon(new ItemSprite(ItemSpriteSheet.FRAGMENTO));
+		abrigo.textColor(Window.TITLE_COLOR);
+		abrigo.alpha(0);
+		abrigo.camera = uiCamera;
+		abrigo.setSize(Math.max(80, abrigo.reqWidth()), 20);
+		abrigo.setPos(
+				align(uiCamera, (abrigo.camera.width - abrigo.width()) / 2),
+				menu.bottom() + 2
+		);
+		scene.add(abrigo);
+
+		Delayer espera = new Delayer(2.5f);
+		espera.listener = new Tweener.Listener() {
+			@Override
+			public void onComplete(Tweener tweener) {
+				if (scene != null && Abrigo.ultima != null && Abrigo.ultima.copia == Abrigo.Copia.numero) {
+					GameScene.show(new WndGenoma(true));
+				}
+			}
+		};
+		scene.add(espera);
 	}
 	
 	public static void bossSlain() {
