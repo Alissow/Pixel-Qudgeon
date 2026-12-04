@@ -30,6 +30,8 @@ tasks.register('webBuild', JavaExec) {
 	mainClass = 'com.shatteredpixel.shatteredpixeldungeon.web.BuildWeb'
 	workingDir = rootDir
 	args 'build'
+	//TeaVM needs more than the default heap for the whole game (CI runners failed with OutOfMemoryError)
+	maxHeapSize = '5g'
 }
 
 tasks.register('webRun', JavaExec) {
@@ -40,4 +42,5 @@ tasks.register('webRun', JavaExec) {
 	mainClass = 'com.shatteredpixel.shatteredpixeldungeon.web.BuildWeb'
 	workingDir = rootDir
 	args 'run'
+	maxHeapSize = '5g'
 }
