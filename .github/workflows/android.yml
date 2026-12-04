@@ -25,16 +25,7 @@ jobs:
         with:
           name: pixel-qudgeon-apk
           path: pixel-qudgeon-teste.apk
-      # A pre-release on a fixed tag gives a stable page to download the
-      # latest test build from the phone. Each push replaces the APK there.
-      - name: Publish to the "teste" pre-release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          NOTES="Build de teste do commit ${GITHUB_SHA::7} (branch ${GITHUB_REF_NAME}). Instale o APK no Android; ele aparece como Shattered Pixel Dungeon INDEV e não substitui o Shattered original."
-          if gh release view teste >/dev/null 2>&1; then
-            gh release upload teste pixel-qudgeon-teste.apk --clobber
-            gh release edit teste --notes "$NOTES"
-          else
-            gh release create teste pixel-qudgeon-teste.apk --prerelease --title "Teste no celular" --notes "$NOTES" --target "$GITHUB_SHA"
-          fi
+      # Publishing to the "teste" pre-release lives in the Abrigo PR, which signs
+      # every APK with the fixed TESTE_KEYSTORE key. This workflow only keeps the APK
+      # as a run artifact, so it never replaces the phone build with a differently
+      # signed one that would refuse to install as an update.
