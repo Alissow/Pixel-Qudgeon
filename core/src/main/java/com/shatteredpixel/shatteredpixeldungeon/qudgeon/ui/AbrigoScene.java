@@ -184,7 +184,9 @@ public class AbrigoScene extends PixelScene {
 		float necessario = linhasDeLinhas * alturaLinha + BTN_HEIGHT * 2;
 		float folga = Math.max( GAP, Math.min( 8, (fundo - topo - necessario) / (linhasDeLinhas + 2) ) );
 
-		float y = topo;
+		//em telas altas, centraliza o bloco no espaço que sobra
+		float alturaBloco = necessario + folga * (linhasDeLinhas + 1);
+		float y = topo + Math.max( 0, (fundo - topo - alturaBloco) / 3f );
 		for (int i = 0; i < linhas.size(); i++) {
 			LinhaAbrigo l = linhas.get( i );
 			int col = i % colunas;

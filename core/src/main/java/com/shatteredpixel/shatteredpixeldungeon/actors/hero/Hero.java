@@ -179,6 +179,7 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndHero;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTradeItem;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.PeleDeCasca;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
@@ -2175,8 +2176,9 @@ public class Hero extends Char {
 	@Override
 	protected synchronized void onRemove() {
 		//same as super, except we retain charger for rankings purposes
+		//and mutations, which the Abrigo reads after death to fill the genome
 		for (Buff buff : buffs()) {
-			if (buff instanceof MeleeWeapon.Charger){
+			if (buff instanceof MeleeWeapon.Charger || buff instanceof Mutacao){
 				Actor.remove(buff);
 			} else {
 				buff.detach();

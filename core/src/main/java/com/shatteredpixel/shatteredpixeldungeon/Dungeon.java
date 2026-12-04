@@ -880,8 +880,9 @@ public class Dungeon {
 		if (WndResurrect.instance == null) {
 			updateLevelExplored();
 			Statistics.gameWon = false;
-			Rankings.INSTANCE.submit( false, cause );
+			//antes do ranking, que remove os buffs do herói (e com eles as mutações)
 			Abrigo.fimDaCopia( false );
+			Rankings.INSTANCE.submit( false, cause );
 		}
 	}
 	
@@ -892,8 +893,8 @@ public class Dungeon {
 
 		hero.belongings.identify();
 
-		Rankings.INSTANCE.submit( true, cause );
 		Abrigo.fimDaCopia( true );
+		Rankings.INSTANCE.submit( true, cause );
 	}
 
 	public static void updateLevelExplored(){
