@@ -22,3 +22,6 @@ local.properties
 #intellij project files
 *.iml
 *.idea
+
+# chave dos APKs de teste, criada pelo CI a partir de um secret
+android/teste.keystore

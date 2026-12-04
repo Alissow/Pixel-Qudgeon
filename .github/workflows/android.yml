@@ -17,8 +17,24 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+      # Every test APK is signed with the same key, kept in the TESTE_KEYSTORE secret
+      # (base64 of a PKCS12 keystore, alias "teste", password "android"), so each new
+      # build installs over the previous one and keeps the save. Without the secret the
+      # job stops: an APK signed with a throwaway key would refuse to install as an update.
+      - name: Restore the test signing key
+        env:
+          TESTE_KEYSTORE: ${{ secrets.TESTE_KEYSTORE }}
+        run: |
+          if [ -z "$TESTE_KEYSTORE" ]; then
+            echo "::error::Falta o secret TESTE_KEYSTORE com a chave dos APKs de teste."
+            exit 1
+          fi
+          echo "$TESTE_KEYSTORE" | base64 --decode --ignore-garbage > android/teste.keystore
+          keytool -list -keystore android/teste.keystore -storepass android -alias teste >/dev/null \
+            || { echo "::error::O secret TESTE_KEYSTORE não é uma chave válida."; exit 1; }
+      # The version code grows with the run number, which the in-game update notice compares.
       - name: Build debug APK
-        run: ./gradlew :android:assembleDebug --no-daemon
+        run: ./gradlew :android:assembleDebug --no-daemon -PbuildNumber=${{ github.run_number }}
       - name: Rename APK
         run: cp "$(find android/build/outputs/apk/debug -name '*.apk' | head -1)" pixel-qudgeon-teste.apk
       - uses: actions/upload-artifact@v4
@@ -27,14 +43,22 @@ jobs:
           path: pixel-qudgeon-teste.apk
       # A pre-release on a fixed tag gives a stable page to download the
       # latest test build from the phone. Each push replaces the APK there.
+      # The notes keep the format the game's update check reads: a description,
+      # a blank line, "---", then "internal version number: <version code>".
       - name: Publish to the "teste" pre-release
         env:
           GH_TOKEN: ${{ github.token }}
+          BUILD: ${{ github.run_number }}
         run: |
-          NOTES="Build de teste do commit ${GITHUB_SHA::7} (branch ${GITHUB_REF_NAME}). Instale o APK no Android; ele aparece como Shattered Pixel Dungeon INDEV e não substitui o Shattered original."
+          BASE=$(grep -oP 'appVersionCode = \K[0-9]+' build.gradle)
+          CODE=$((BASE * 1000 + BUILD))
+          TITLE="Teste no celular, build $BUILD"
+          NOTES=$(printf '%s\n\n---\ninternal version number: %s\n' \
+            "Build $BUILD de teste, do commit ${GITHUB_SHA::7} (branch ${GITHUB_REF_NAME}). Instale o APK por cima da versão anterior: o save continua. No celular ele aparece como Shattered Pixel Dungeon INDEV e não substitui o Shattered original." \
+            "$CODE")
           if gh release view teste >/dev/null 2>&1; then
             gh release upload teste pixel-qudgeon-teste.apk --clobber
-            gh release edit teste --notes "$NOTES"
+            gh release edit teste --title "$TITLE" --notes "$NOTES"
           else
-            gh release create teste pixel-qudgeon-teste.apk --prerelease --title "Teste no celular" --notes "$NOTES" --target "$GITHUB_SHA"
+            gh release create teste pixel-qudgeon-teste.apk --prerelease --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA"
           fi

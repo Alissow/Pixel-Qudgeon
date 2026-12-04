@@ -16,19 +16,35 @@ android {
         manifestPlaceholders = [appName:appName]
         applicationId appPackageName
 
-        versionCode appVersionCode
+        //no CI cada APK de teste ganha um número maior (appVersionCode * 1000 + número do build),
+        //que o aviso de atualização do jogo compara com o da release 'teste'
+        versionCode project.hasProperty('buildNumber') ? appVersionCode * 1000 + (project.buildNumber as int) : appVersionCode
         versionName appVersionName
 
         minSdkVersion appAndroidMinSDK
         targetSdkVersion appAndroidTargetSDK
     }
 
+    signingConfigs {
+        //chave fixa dos APKs de teste: com ela todo build novo instala por cima do anterior sem apagar o save.
+        //O arquivo não fica no repositório: o CI o cria a partir do secret TESTE_KEYSTORE.
+        //Sem o arquivo (build local), vale a chave de debug padrão da máquina.
+        teste {
+            storeFile file('teste.keystore')
+            storePassword 'android'
+            keyAlias 'teste'
+            keyPassword 'android'
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix ".indev"
             versionNameSuffix '-INDEV'
+            if (file('teste.keystore').exists()) signingConfig signingConfigs.teste
             dependencies {
-                debugImplementation project(':services:updates:debugUpdates')
+                //os APKs de teste procuram atualização na release 'teste' do GitHub
+                debugImplementation project(':services:updates:githubUpdates')
                 debugImplementation project(':services:news:debugNews')
             }
         }
