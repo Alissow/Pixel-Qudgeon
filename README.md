@@ -15,6 +15,10 @@ A versão web é compilada com [TeaVM](https://teavm.org/) e [gdx-teavm](https:/
 
 O workflow `Web build` do GitHub Actions compila a versão web a cada push e deixa o resultado para download na aba Actions.
 
+## Testar no celular (Android)
+
+A cada push, o workflow `Android test APK` compila um APK de teste e o coloca na release [teste](../../releases/tag/teste). No celular, abra essa página logado no GitHub, baixe `pixel-qudgeon-teste.apk` e instale (o Android pede para permitir instalar de fonte desconhecida). Ele aparece como Shattered Pixel Dungeon INDEV e convive com o Shattered original.
+
 ## Licença e créditos
 
 GPLv3, como o projeto original. Baseado no Shattered Pixel Dungeon, de Evan Debenham, que por sua vez é baseado no Pixel Dungeon, de Watabou. O texto original do Shattered segue abaixo.
