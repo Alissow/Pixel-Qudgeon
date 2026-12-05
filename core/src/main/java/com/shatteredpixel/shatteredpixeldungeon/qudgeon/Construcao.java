@@ -25,6 +25,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon;
 
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CamaraDeEnxerto;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.noosa.Image;
@@ -38,7 +39,8 @@ public enum Construcao {
 	ENFERMARIA  ( ItemSpriteSheet.POTION_CRIMSON ),
 	BANCADA     ( ItemSpriteSheet.ARTIFACT_TOOLKIT ),
 	ESTUFA      ( ItemSpriteSheet.SEIVA ),
-	ARQUIVO     ( ItemSpriteSheet.ARTIFACT_SPELLBOOK );
+	ARQUIVO     ( ItemSpriteSheet.ARTIFACT_SPELLBOOK ),
+	CAMARA      ( ItemSpriteSheet.AMOSTRA );
 
 	public static final int NIVEL_MAX = 3;
 
@@ -71,6 +73,12 @@ public enum Construcao {
 
 	public String descricao(){
 		return Messages.get(Construcao.class, chave("desc"));
+	}
+
+	//linha curta do Abrigo: o efeito do nível, ou o que a Câmara de Enxerto vai imprimir
+	public String resumo( int nivel ){
+		if (this == CAMARA && nivel > 0) return CamaraDeEnxerto.resumo();
+		return efeito( nivel );
 	}
 
 	//o que a construção faz no nível dado; nível 0 tem texto próprio
