@@ -32,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.RegistroDePartidas;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -110,6 +111,7 @@ public class Mods {
 	}
 
 	public static void instalar( Item item, Mod m ){
+		RegistroDePartidas.evento( "mod", item.getClass().getSimpleName() + ":" + m.name() );
 		if (item instanceof Weapon && m instanceof ModArma) {
 			ModArma.instalar( (Weapon) item, (ModArma) m );
 		} else if (item instanceof Wand && m instanceof ModVarinha) {

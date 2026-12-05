@@ -84,6 +84,20 @@ public abstract class PlatformSupport {
 		return Gdx.net.openURI( uri );
 	}
 
+	//Pixel Qudgeon: janela de compartilhar do sistema (Android). Quem não tem devolve false
+	//e quem chamou copia o texto para a área de transferência.
+	public boolean canShareText(){
+		return false;
+	}
+
+	public boolean shareText( String title, String text ){
+		return false;
+	}
+
+	public void copyText( String text ){
+		Gdx.app.getClipboard().setContents( text );
+	}
+
 	public void setOnscreenKeyboardVisible(boolean value, boolean multiline){
 		//by default ignore multiline
 		Gdx.input.setOnscreenKeyboardVisible(value, Input.OnscreenKeyboardType.Default);

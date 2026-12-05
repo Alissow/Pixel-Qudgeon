@@ -280,6 +280,7 @@ public class Elevador {
 	//chamado quando a cena do jogo abre um andar novo (o mais fundo até agora)
 	public static void novoAndar(){
 		Abrigo.alcancou( Dungeon.depth );
+		RegistroDePartidas.chegou( Dungeon.depth );
 
 		if (anunciar) {
 			anunciar = false;
