@@ -52,6 +52,8 @@ import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.PulsoTelecineti
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Tremores;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.ModArma;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.CaoDeEsgoto;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.LagartoCarcereiro;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.Sanguessuga;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.Amostra;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CabecaDeCao;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CargaQuimerica;
@@ -60,7 +62,12 @@ import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.EscamasDeSerpente;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.EstomagoDeCarnica;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.PeleDeGosma;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.PincaDeCaranguejo;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.GlandulaDeFuria;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.PatasDeAranha;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.PresasDeMorcego;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.RaboDeLagarto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.RaboDeRato;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.Ventosa;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
 
@@ -126,11 +133,20 @@ public class Ganchos {
 	public static void atingido( Hero hero, Char atacante, int dano ){
 		EspinhosDorsais.espetar( hero, atacante, dano );
 		RaboDeRato.covardia( hero, atacante, dano );
+		PatasDeAranha.atingido( hero, atacante, dano );
+		RaboDeLagarto.atingido( hero, atacante, dano );
 	}
 
 	//golpe do herói que acertou (Hero.attackProc)
 	public static int atacou( Hero hero, Char alvo, int dano ){
-		return PincaDeCaranguejo.atacou( hero, alvo, dano );
+		dano = PincaDeCaranguejo.atacou( hero, alvo, dano );
+		dano = PresasDeMorcego.atacou( hero, alvo, dano );
+		return Ventosa.atacou( hero, alvo, dano );
+	}
+
+	//o herói ia morrer agora (Hero.die): true se algo o manteve vivo
+	public static boolean evitarMorte( Hero hero ){
+		return GlandulaDeFuria.evitarMorte( hero );
 	}
 
 	//quando o herói sobe de nível (Hero.earnExp)
@@ -158,7 +174,7 @@ public class Ganchos {
 	//multiplica a velocidade de regeneração (Regeneration)
 	public static float regeneracao( Char ch ){
 		return Fotossintese.regeneracao( ch ) * Precognicao.regeneracao( ch ) * PavorProjetado.regeneracao( ch )
-				* CargaQuimerica.regeneracao( ch );
+				* CargaQuimerica.regeneracao( ch ) * PresasDeMorcego.regeneracao( ch );
 	}
 
 	//alcance da visão (Level.updateFieldOfView)
@@ -200,6 +216,12 @@ public class Ganchos {
 	public static void bichosDoAndar( int andar, ArrayList<Class<? extends Mob>> bichos ){
 		if (andar >= 2 && andar <= 5) {
 			bichos.add( CaoDeEsgoto.class );
+		}
+		if (andar >= 6 && andar <= 10) {
+			bichos.add( LagartoCarcereiro.class );
+		}
+		if (andar >= 7 && andar <= 12) {
+			bichos.add( Sanguessuga.class );
 		}
 	}
 

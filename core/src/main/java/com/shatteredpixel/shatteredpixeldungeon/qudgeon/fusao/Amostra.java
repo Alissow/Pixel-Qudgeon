@@ -29,6 +29,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.CaoDeEsgoto;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.LagartoCarcereiro;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.Sanguessuga;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
@@ -113,9 +115,14 @@ public class Amostra extends Item {
 		if (Dungeon.hero == null || mob.EXP <= 0) return;
 		Class<? extends Enxerto> e = Enxerto.doBicho( mob.getClass() );
 		if (e == null) return;
-		float chance = mob instanceof CaoDeEsgoto ? CHANCE_BICHO_NOVO : CHANCE;
+		float chance = bichoNovo( mob ) ? CHANCE_BICHO_NOVO : CHANCE;
 		if (Random.Float() < chance) {
 			Dungeon.level.drop( new Amostra( e ), mob.pos ).sprite.drop();
 		}
+	}
+
+	//os bichos criados pelo Pixel Qudgeon soltam amostra com mais frequência
+	private static boolean bichoNovo( Mob mob ){
+		return mob instanceof CaoDeEsgoto || mob instanceof LagartoCarcereiro || mob instanceof Sanguessuga;
 	}
 }

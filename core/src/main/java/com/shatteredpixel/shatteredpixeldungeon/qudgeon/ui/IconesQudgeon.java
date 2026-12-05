@@ -75,6 +75,12 @@ public class IconesQudgeon {
 	public static final int PELE_DE_GOSMA       = 41;
 	public static final int ENXERTO             = 42;
 	public static final int CUBA                = 43;
+	//enxertos da prisão e das cavernas
+	public static final int PRESAS_DE_MORCEGO   = 44;
+	public static final int GLANDULA_DE_FURIA   = 45;
+	public static final int PATAS_DE_ARANHA     = 46;
+	public static final int RABO_DE_LAGARTO     = 47;
+	public static final int VENTOSA             = 48;
 
 	private static TextureFilm film;
 
