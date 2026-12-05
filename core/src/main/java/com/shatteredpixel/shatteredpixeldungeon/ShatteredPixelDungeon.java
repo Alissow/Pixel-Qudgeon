@@ -68,6 +68,7 @@ public class ShatteredPixelDungeon extends Game {
 		Sample.INSTANCE.volume( SPDSettings.SFXVol()*SPDSettings.SFXVol()/100f );
 
 		Sample.INSTANCE.load( Assets.Sounds.all );
+		Sample.INSTANCE.load( com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon.TODOS );
 		
 	}
 

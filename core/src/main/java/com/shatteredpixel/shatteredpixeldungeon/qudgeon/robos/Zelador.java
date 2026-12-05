@@ -26,6 +26,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.robos;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -88,7 +89,7 @@ public class Zelador extends Robo {
 			hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( valor ), FloatingText.SHIELDING );
 			Onda.em( hero.pos, 0x5FD6E0, 1.5f, 0.4f );
 		}
-		Sample.INSTANCE.play( Assets.Sounds.CHARGEUP, 0.7f, 1.4f );
+		Sample.INSTANCE.play( SonsQudgeon.ESCUDO );
 		spend( TICK );
 		return true;
 	}

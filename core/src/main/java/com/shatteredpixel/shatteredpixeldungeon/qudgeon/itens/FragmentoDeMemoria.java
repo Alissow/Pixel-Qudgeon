@@ -25,6 +25,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -73,7 +74,7 @@ public class FragmentoDeMemoria extends Item {
 		GLog.p( Messages.get( this, "absorvido", Abrigo.Copia.fragmentos ) );
 		hero.spendAndNext( pickupDelay() );
 
-		Sample.INSTANCE.play( Assets.Sounds.ITEM, 1f, 1.3f );
+		Sample.INSTANCE.play( SonsQudgeon.FRAGMENTO );
 
 		return true;
 	}

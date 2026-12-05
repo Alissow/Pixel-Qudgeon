@@ -72,7 +72,7 @@ jobs:
           BASE=$(grep -oP 'appVersionCode = \K[0-9]+' build.gradle)
           CODE=$((BASE * 1000 + BUILD))
           COMMIT=${GITHUB_SHA::7}
-          INSTALL="Instale o APK por cima da versão anterior: o save continua. No celular ele aparece como Shattered Pixel Dungeon INDEV e não substitui o Shattered original."
+          INSTALL="Instale o APK por cima da versão anterior: o save continua. No celular ele aparece como Pixel Qudgeon e não substitui o Shattered original."
           if [ "$GITHUB_REF_NAME" = "main" ]; then
             TAG=teste
             TITLE="Teste no celular, build $BUILD"

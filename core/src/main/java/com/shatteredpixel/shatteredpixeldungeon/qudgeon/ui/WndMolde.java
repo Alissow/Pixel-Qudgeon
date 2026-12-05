@@ -25,6 +25,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Abrigo;
@@ -92,7 +93,7 @@ public class WndMolde extends Window {
 				@Override
 				protected void onClick() {
 					if (Abrigo.restaurarMolde( cl )) {
-						Sample.INSTANCE.play( Assets.Sounds.LEVELUP );
+						Sample.INSTANCE.play( SonsQudgeon.CONSTRUIR );
 						hide();
 						restaurado( cl );
 					}

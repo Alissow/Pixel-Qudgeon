@@ -25,6 +25,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -318,10 +319,10 @@ public abstract class Mutacao extends Buff {
 		if (m.tipo() == Tipo.DEFEITO) {
 			PontosDeMutacao.ganhar( hero, PONTOS_DO_DEFEITO );
 			GLog.w( Messages.get( Mutacao.class, "ganhou_defeito", m.name(), PONTOS_DO_DEFEITO ) );
-			Sample.INSTANCE.play( Assets.Sounds.DEGRADE, 1f, 0.8f );
+			Sample.INSTANCE.play( SonsQudgeon.DEFEITO );
 		} else {
 			GLog.p( Messages.get( Mutacao.class, "ganhou", m.name() ) );
-			Sample.INSTANCE.play( Assets.Sounds.DRINK, 1f, 0.8f );
+			Sample.INSTANCE.play( SonsQudgeon.MUTAR );
 		}
 		MutacaoFX.ganho( hero, m );
 		MutacaoIndicator.atualizar();

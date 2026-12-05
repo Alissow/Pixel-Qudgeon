@@ -26,6 +26,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.robos;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -134,7 +135,7 @@ public class Oficina {
 			return false;
 		}
 		r.reparar( Math.max( 1, Math.round( r.HT * CURA_CONSERTO ) ), true );
-		Sample.INSTANCE.play( Assets.Sounds.UNLOCK, 1f, 1.3f );
+		Sample.INSTANCE.play( SonsQudgeon.FERRAMENTA );
 		trabalhar( hero, r.pos );
 		GLog.p( Messages.get( Oficina.class, "consertou", r.name() ) );
 		return true;
@@ -152,8 +153,7 @@ public class Oficina {
 				Onda.em( r.pos, 0x5FD6E0, 2f, 0.35f );
 			}
 		}
-		Sample.INSTANCE.play( Assets.Sounds.EVOKE );
-		Sample.INSTANCE.play( Assets.Sounds.UNLOCK, 1f, 1.2f );
+		Sample.INSTANCE.play( SonsQudgeon.ENCAIXE );
 		trabalhar( hero, r != null ? r.pos : hero.pos );
 		GLog.p( Messages.get( Oficina.class, "instalou", m.nome() ) );
 		Item.updateQuickslot();
@@ -165,7 +165,7 @@ public class Oficina {
 		if (!n.modulos.remove( m )) return;
 		Robo r = Robo.ativo();
 		if (r != null) r.atualizar();
-		Sample.INSTANCE.play( Assets.Sounds.UNLOCK, 1f, 0.7f );
+		Sample.INSTANCE.play( SonsQudgeon.FERRAMENTA );
 		GLog.i( Messages.get( Oficina.class, "removeu", m.nome() ) );
 		Item.updateQuickslot();
 	}
@@ -190,7 +190,7 @@ public class Oficina {
 		}
 		n.detachAll( hero.belongings.backpack );
 		devolver( hero, volta );
-		Sample.INSTANCE.play( Assets.Sounds.UNLOCK, 1f, 0.8f );
+		Sample.INSTANCE.play( SonsQudgeon.SUCATA );
 		trabalhar( hero, hero.pos );
 		GLog.i( Messages.get( Oficina.class, "desmontou", volta ) );
 		Item.updateQuickslot();
@@ -233,7 +233,7 @@ public class Oficina {
 			r.sprite.alpha( 0 );
 			Montagem.montar( hero.sprite, r.sprite );
 		}
-		Sample.INSTANCE.play( Assets.Sounds.UNLOCK, 1f, 1.3f );
+		Sample.INSTANCE.play( SonsQudgeon.FERRAMENTA );
 		trabalhar( hero, lugar );
 		Item.updateQuickslot();
 		return r;

@@ -26,6 +26,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.robos;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Lightning;
@@ -113,7 +114,7 @@ public abstract class RoboSprite extends MobSprite {
 			} else {
 				parent.add( new Lightning( olho, cell, depois ) );
 			}
-			Sample.INSTANCE.play( Assets.Sounds.LIGHTNING, 0.7f, 1.3f );
+			Sample.INSTANCE.play( SonsQudgeon.ARCO, 0.8f );
 			super.zap( cell );
 		}
 	}
