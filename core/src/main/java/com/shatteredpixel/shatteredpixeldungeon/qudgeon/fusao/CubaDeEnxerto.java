@@ -35,6 +35,8 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
+import com.watabou.noosa.Game;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
@@ -86,7 +88,14 @@ public class CubaDeEnxerto extends NPC {
 		if (usada) {
 			GLog.i( Messages.get( this, "vazia" ) );
 		} else {
-			WndCuba.mostrar( this );
+			//interact roda na thread dos atores: janelas só podem ser criadas na thread de desenho
+			//(no Android, criar a janela fora dela derruba o jogo; na versão web não aparece)
+			Game.runOnRenderThread( new Callback() {
+				@Override
+				public void call() {
+					WndCuba.mostrar( CubaDeEnxerto.this );
+				}
+			} );
 		}
 		return true;
 	}
