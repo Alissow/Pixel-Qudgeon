@@ -293,6 +293,7 @@ public class Dungeon {
 		MemoriaDoArquivo.inicioDaCopia();
 
 		//Pixel Qudgeon: construções do Abrigo e mutação do genoma
+		//(o Elevador pode mudar o andar inicial: depth deixa de ser 1)
 		Abrigo.inicioDaCopia( hero );
 	}
 
