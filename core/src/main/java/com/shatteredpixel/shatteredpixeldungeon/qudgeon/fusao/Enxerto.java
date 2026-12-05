@@ -36,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.RegistroDePartidas;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.efeitos.MutacaoFX;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.efeitos.Onda;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
@@ -360,6 +361,7 @@ public abstract class Enxerto extends Buff {
 			GLog.p( Messages.get( Enxerto.class, "enxertou", e.name(), e.parte().nome() ) );
 		}
 		e.quando = Statistics.duration;
+		RegistroDePartidas.evento( "enx", c.getSimpleName() + ":" + e.nivel );
 		e.aoMudar( hero );
 		e.sincronizarPoder( hero );
 		Buff.affect( hero, CargaQuimerica.class );

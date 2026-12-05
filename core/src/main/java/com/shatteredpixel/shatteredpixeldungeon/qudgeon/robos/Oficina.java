@@ -34,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.RegistroDePartidas;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.efeitos.Onda;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.Sucata;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -104,6 +105,7 @@ public class Oficina {
 			Dungeon.level.drop( n, hero.pos ).sprite.drop();
 		}
 		Robo r = surgir( hero, chassi, lugar );
+		RegistroDePartidas.evento( "robo", chassi.name() );
 		GLog.p( Messages.get( Oficina.class, "montou", r.name() ) );
 		Moradores.evento( Moradores.Evento.ROBO );
 		return true;
@@ -147,6 +149,7 @@ public class Oficina {
 		if (!n.podeInstalar( m )) return false;
 		if (!pagar( hero, m.custo )) return false;
 		n.modulos.add( m );
+		RegistroDePartidas.evento( "modulo", m.name() );
 		Robo r = Robo.ativo();
 		if (r != null) {
 			r.atualizar();

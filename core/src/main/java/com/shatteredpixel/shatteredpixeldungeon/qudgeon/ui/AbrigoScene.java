@@ -277,6 +277,11 @@ public class AbrigoScene extends PixelScene {
 		btnExit.setPos( Camera.main.width - btnExit.width() - insets.right, insets.top );
 		add( btnExit );
 
+		//histórico das cópias, para compartilhar com quem ajusta os números
+		BotaoHistorico historico = new BotaoHistorico();
+		historico.setPos( insets.left, insets.top );
+		add( historico );
+
 		fadeIn();
 
 		//a fala de uma entrega ou o final escolhido, depois que o Abrigo foi refeito

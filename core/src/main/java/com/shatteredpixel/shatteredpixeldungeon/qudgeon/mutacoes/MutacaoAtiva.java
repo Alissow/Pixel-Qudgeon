@@ -33,6 +33,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.RegistroDePartidas;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.MutacaoIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.CellSelector;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -129,6 +130,7 @@ public abstract class MutacaoAtiva extends Mutacao {
 
 	private void disparar( Hero hero, Integer alvo ){
 		if (executar( hero, alvo )) {
+			RegistroDePartidas.usou( getClass() );
 			recarga = recargaTotal( nivel );
 			Hunger fome = hero.buff( Hunger.class );
 			if (fome != null && fomeUso() > 0) {
