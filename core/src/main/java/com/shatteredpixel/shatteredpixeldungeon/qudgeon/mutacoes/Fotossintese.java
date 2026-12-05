@@ -28,18 +28,31 @@ import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
-import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.IconesQudgeon;
 
-//Fotossíntese: regenera vida 50% mais rápido, fome 25% mais rápida (o dobro em andares escuros).
+//Fotossíntese: regenera vida 25%+25% por nível mais rápido; fome 25% mais rápida (o dobro no escuro).
 public class Fotossintese extends Mutacao {
 
-	public static final float REGENERACAO   = 1.5f;
-	public static final float FOME          = 1.25f;
+	public static final float FOME           = 1.25f;
 	public static final float FOME_NO_ESCURO = 2f;
+
+	@Override public Tipo tipo() { return Tipo.FISICA; }
+	@Override public Parte parte() { return Parte.PELE; }
+	@Override public int icone() { return IconesQudgeon.FOTOSSINTESE; }
+
+	public static int bonus( int nivel ){
+		return 25 + 25 * nivel;
+	}
+
+	@Override
+	protected Object[] argsBeneficio( int nivel ) {
+		return new Object[]{ bonus( nivel ) };
+	}
 
 	//divide o intervalo entre pontos de vida regenerados
 	public static float regeneracao( Char ch ){
-		return tem( ch, Fotossintese.class ) ? REGENERACAO : 1f;
+		int n = nivel( ch, Fotossintese.class );
+		return n > 0 ? 1f + bonus( n ) / 100f : 1f;
 	}
 
 	//multiplica a fome ganha por turno
@@ -51,10 +64,5 @@ public class Fotossintese extends Mutacao {
 	public static boolean escuro(){
 		return Dungeon.isChallenged( Challenges.DARKNESS )
 				|| (Dungeon.level != null && Dungeon.level.feeling == Level.Feeling.DARK);
-	}
-
-	@Override
-	public int icon() {
-		return BuffIndicator.HERB_HEALING;
 	}
 }

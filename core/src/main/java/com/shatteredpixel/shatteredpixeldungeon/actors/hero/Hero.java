@@ -180,7 +180,7 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTradeItem;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
-import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.PeleDeCasca;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Ganchos;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.tweeners.Delayer;
@@ -269,6 +269,8 @@ public class Hero extends Char {
 		if (buff(ElixirOfMight.HTBoost.class) != null){
 			HT += buff(ElixirOfMight.HTBoost.class).boost();
 		}
+
+		HT += Ganchos.vidaMax(this);
 		
 		if (boostHP){
 			HP += Math.max(HT - curHT, 0);
@@ -562,6 +564,8 @@ public class Hero extends Char {
 		if (buff(Scimitar.SwordDance.class) != null){
 			accuracy *= 1.50f;
 		}
+
+		accuracy *= Ganchos.precisao(this);
 		
 		if (!RingOfForce.fightingUnarmed(this)) {
 			return Math.max(1, Math.round(attackSkill * accuracy * wep.accuracyFactor( this, target )));
@@ -587,6 +591,7 @@ public class Hero extends Char {
 		float evasion = defenseSkill;
 		
 		evasion *= RingOfEvasion.evasionMultiplier( this );
+		evasion *= Ganchos.evasao( this );
 
 		if (buff(Talent.LiquidAgilEVATracker.class) != null){
 			if (pointsInTalent(Talent.LIQUID_AGILITY) == 1){
@@ -668,7 +673,7 @@ public class Hero extends Char {
 			dr += buff(HoldFast.class).armorBonus();
 		}
 
-		dr += PeleDeCasca.armaduraExtra(this);
+		dr = Math.max(0, dr + Ganchos.armadura(this));
 		
 		return dr;
 	}
@@ -748,7 +753,7 @@ public class Hero extends Char {
 
 		speed = AscensionChallenge.modifyHeroSpeed(speed);
 
-		speed *= PeleDeCasca.velocidade(this);
+		speed *= Ganchos.velocidade(this);
 		
 		return speed;
 		
@@ -1625,6 +1630,8 @@ public class Hero extends Char {
 			damage = rockArmor.absorb(damage);
 		}
 		
+		Ganchos.atingido( this, enemy, damage );
+		
 		return super.defenseProc( enemy, damage );
 	}
 
@@ -1688,6 +1695,8 @@ public class Hero extends Char {
 			if (pointsInTalent(Talent.IRON_STOMACH) == 1)       damage /= 4f;
 			else if (pointsInTalent(Talent.IRON_STOMACH) == 2)  damage = 0;
 		}
+
+		damage *= Ganchos.danoRecebido(this, src);
 
 		dmg = Math.round(damage);
 
@@ -2092,6 +2101,7 @@ public class Hero extends Char {
 				updateHT( true );
 				attackSkill++;
 				defenseSkill++;
+				Ganchos.subiuDeNivel(this);
 
 			} else {
 				Buff.prolong(this, Bless.class, Bless.DURATION);

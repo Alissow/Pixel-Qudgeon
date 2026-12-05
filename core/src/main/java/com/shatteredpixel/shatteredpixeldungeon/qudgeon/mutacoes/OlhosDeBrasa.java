@@ -25,26 +25,33 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.IconesQudgeon;
 
-//Olhos de Brasa: vê inimigos através das paredes a até 3 casas, enxerga 2 casas a menos.
+//Olhos de Brasa: vê inimigos através das paredes a até 2+nível casas; enxerga 2 casas a menos.
 public class OlhosDeBrasa extends Mutacao {
 
-	public static final int ALCANCE_TERMICO = 3;
 	public static final int VISAO_PERDIDA = 2;
 
-	//alcance em que inimigos aparecem através de paredes (0 = sem efeito)
-	public static int alcanceTermico( Char ch ){
-		return tem( ch, OlhosDeBrasa.class ) ? ALCANCE_TERMICO : 0;
-	}
+	@Override public Tipo tipo() { return Tipo.FISICA; }
+	@Override public Parte parte() { return Parte.OLHOS; }
+	@Override public int icone() { return IconesQudgeon.OLHOS_DE_BRASA; }
 
-	public static float visao( Char ch, float visao ){
-		if (!tem( ch, OlhosDeBrasa.class )) return visao;
-		return Math.max( 1, visao - VISAO_PERDIDA );
+	public static int alcance( int nivel ){
+		return 2 + nivel;
 	}
 
 	@Override
-	public int icon() {
-		return BuffIndicator.FORESIGHT;
+	protected Object[] argsBeneficio( int nivel ) {
+		return new Object[]{ alcance( nivel ) };
+	}
+
+	//alcance em que inimigos aparecem através de paredes (0 = sem efeito)
+	public static int alcanceTermico( Char ch ){
+		int n = nivel( ch, OlhosDeBrasa.class );
+		return n > 0 ? alcance( n ) : 0;
+	}
+
+	public static int visaoPerdida( Char ch ){
+		return tem( ch, OlhosDeBrasa.class ) ? VISAO_PERDIDA : 0;
 	}
 }

@@ -127,6 +127,7 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Abrigo;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.AbrigoScene;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.MutacaoIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.WndGenoma;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.gltextures.TextureCache;
@@ -526,6 +527,7 @@ public class GameScene extends PixelScene {
 		toolbar = new Toolbar();
 		toolbar.camera = uiCamera;
 		add( toolbar );
+		MutacaoIndicator.criar( this, uiCamera );
 
 		if (uiSize == 2) {
 			inventory = new InventoryPane();
