@@ -62,6 +62,11 @@ public abstract class MutacaoAtiva extends Mutacao {
 		return 20;
 	}
 
+	//cor do botão na barra de poderes
+	public int corDoBotao(){
+		return tipo() == Tipo.MENTAL ? 0x6A4FA8 : 0x4E8F3A;
+	}
+
 	public boolean quebraInvisibilidade(){
 		return true;
 	}

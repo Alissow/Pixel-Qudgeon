@@ -4,8 +4,11 @@
 #  - sprites/qudgeon_cuba.png        Cuba de Enxerto (16x16 por quadro)
 #  - sprites/qudgeon_lagarto.png     Lagarto-Carcereiro (16x10 por quadro)
 #  - sprites/qudgeon_sanguessuga.png Sanguessuga das Poças (12x8 por quadro)
-#  - sprites/qudgeon_enxertos.png    partes enxertadas desenhadas por cima do herói (células 16x16)
-#  - sprites/qudgeon_<pele>_<classe>.png  folhas do herói com a pele trocada (escamas, gosma)
+#  - sprites/qudgeon_besouro.png     Besouro-Couraça (16x12 por quadro)
+#  - sprites/qudgeon_corvo.png       Corvo-de-Forja (14x12 por quadro)
+#  - sprites/qudgeon_salamandra.png  Salamandra-de-Forja (16x10 por quadro)
+#  - sprites/qudgeon_enxertos.png    partes de enxertos e mutações desenhadas junto com o herói (células 16x16)
+#  - sprites/qudgeon_<pele>_<classe>.png  folhas do herói com a pele trocada (escamas, gosma, salamandra, casca)
 # Uso: python3 tools/qudgeon/fusao.py  (a partir da raiz do repositório)
 from PIL import Image
 import os
@@ -336,16 +339,6 @@ def patas_aranha():
     return img
 
 
-def atlas_partes():
-    atlas = Image.new('RGBA', (16 * 8, 16), (0, 0, 0, 0))
-    for i, arte in enumerate((CABECA_CAO, RABO_RATO, PINCA, CABECA_MORCEGO)):
-        pintar(atlas, arte, PARTES, 16 * i, 0)
-    atlas.paste( patas_aranha(), (16 * 4, 0) )
-    pintar(atlas, RABO_LAGARTO, PARTES, 16 * 5, 0)
-    pintar(atlas, VENTOSA, PARTES, 16 * 6, 0)
-    atlas.save(os.path.join(SPRITES, 'qudgeon_enxertos.png'))
-
-
 # ---------------------------------------------------------------- Lagarto-Carcereiro
 
 LAGARTO = {
@@ -370,20 +363,23 @@ dd..dGGGGGgggtt.
 """
 
 
-def quadro_lagarto(dy=0, pernas=((5, 0), (7, 0), (10, 0), (12, 0)), corpo=LAGARTO_CORPO, lingua=False, dx=0):
+def quadro_lagarto(dy=0, pernas=((5, 0), (7, 0), (10, 0), (12, 0)), corpo=LAGARTO_CORPO, lingua=False, dx=0,
+                   paleta=LAGARTO, contorno=LAGARTO_CONTORNO, manchas=None):
     img = Image.new('RGBA', (16, 10), (0, 0, 0, 0))
-    pintar(img, corpo, LAGARTO, dx, 3 + dy)
+    pintar(img, corpo, paleta, dx, 3 + dy)
+    if manchas:
+        manchas(img, dx, dy)
     for (x, lado) in pernas:
-        img.putpixel((x + dx, 8 + dy), LAGARTO['d'])
-        img.putpixel((x + dx + lado, 9), LAGARTO['d'])
+        img.putpixel((x + dx, 8 + dy), paleta['d'])
+        img.putpixel((x + dx + lado, 9), paleta['d'])
     if lingua:
-        img.putpixel((15, 6 + dy), LAGARTO['t'])
-    contornar(img, LAGARTO_CONTORNO)
+        img.putpixel((15, 6 + dy), paleta['t'])
+    contornar(img, contorno)
     return img
 
 
-def quadro_lagarto_morto(fase):
-    base = quadro_lagarto(pernas=())
+def quadro_lagarto_morto(fase, **kw):
+    base = quadro_lagarto(pernas=(), **kw)
     if fase == 0:
         return base
     virado = base.transpose(Image.FLIP_TOP_BOTTOM)
@@ -488,6 +484,422 @@ def folha_sanguessuga():
     folha.save(os.path.join(SPRITES, 'qudgeon_sanguessuga.png'))
 
 
+# ---------------------------------------------------------------- fase 3: Besouro-Couraça (cavernas)
+
+BESOURO = {
+    'A': hexa('16303c'), 'B': hexa('24505e'), 'C': hexa('3c7a7e'), 'H': hexa('8ad0c4'),
+    'K': hexa('2a2a34'), 'k': hexa('14141a'), 'e': hexa('e0c040'), 'm': hexa('7a6644'),
+}
+BESOURO_CONTORNO = hexa('0c1418')
+
+BESOURO_CASCO = """
+...AAAAA....
+.AABBBBBAA..
+ABBBBBBHHBA.
+ABCBBBBBBHBA
+ABBCBBBBBBBA
+AABBCCBBBBAA
+.AAAAAAAAAA.
+"""
+# pronoto (a placa entre a carapaça e a cabeça)
+BESOURO_PRONOTO = """
+.AA
+ABA
+ABA
+.A.
+"""
+BESOURO_CABECA = """
+.KK..
+KKKKm
+KeKm.
+.KKmm
+"""
+BESOURO_CABECA_MORDE = """
+.KK.m
+KKKKm
+KeK..
+.KKmm
+"""
+BESOURO_BOLA = """
+..AAAAAA..
+.ABBBBHBA.
+ABBBBBBHBA
+ABCBBBBBBA
+ABBCBBBBBA
+ABBBCBBBBA
+.ABBBBBBA.
+..AAAAAA..
+"""
+
+
+def quadro_besouro(dy=0, pernas=((3, 0), (6, 0), (9, 0)), cabeca=BESOURO_CABECA, cx=12, dx=0):
+    img = Image.new('RGBA', (16, 12), (0, 0, 0, 0))
+    for (x, lado) in pernas:
+        # pata com joelho: desce do casco, dobra para fora e apoia no chão
+        img.putpixel((x + dx, 9 + dy), BESOURO['K'])
+        img.putpixel((x + dx + lado, 10 + dy), BESOURO['k'])
+        img.putpixel((x + dx + lado + (1 if x > 6 else -1), 11), BESOURO['k'])
+    pintar(img, BESOURO_CASCO, BESOURO, 0 + dx, 3 + dy)
+    pintar(img, BESOURO_PRONOTO, BESOURO, 10 + dx, 5 + dy)
+    pintar(img, cabeca, BESOURO, cx + dx - 1, 6 + dy)
+    contornar(img, BESOURO_CONTORNO)
+    return img
+
+
+def quadro_besouro_bola():
+    img = Image.new('RGBA', (16, 12), (0, 0, 0, 0))
+    pintar(img, BESOURO_BOLA, BESOURO, 3, 3)
+    contornar(img, BESOURO_CONTORNO)
+    return img
+
+
+def quadro_besouro_morto(fase):
+    base = quadro_besouro(pernas=())
+    if fase == 0:
+        return base
+    virado = base.transpose(Image.FLIP_TOP_BOTTOM)
+    out = Image.new('RGBA', (16, 12), (0, 0, 0, 0))
+    out.paste(virado, (0, 1), virado)
+    # patas para cima
+    for x in (4, 7, 10):
+        out.putpixel((x, 2), BESOURO['k'])
+        out.putpixel((x + (1 if fase == 1 else 0), 1), BESOURO['k'])
+    if fase == 2:
+        px = out.load()
+        for y in range(out.height):
+            for x in range(out.width):
+                r, g, b, a = px[x, y]
+                if a:
+                    px[x, y] = (int(r * 0.7), int(g * 0.7), int(b * 0.7), a)
+    return out
+
+
+def folha_besouro():
+    quadros = [
+        quadro_besouro(),                                           # 0 parado
+        quadro_besouro(cabeca=BESOURO_CABECA_MORDE),                # 1 parado, mandíbulas
+        quadro_besouro(pernas=((2, -1), (6, 1), (9, -1))),          # 2 andando
+        quadro_besouro(dy=-1),                                      # 3
+        quadro_besouro(pernas=((3, 1), (6, -1), (10, 1))),          # 4
+        quadro_besouro(dy=-1),                                      # 5
+        quadro_besouro(dx=-1),                                      # 6 ataque: recua
+        quadro_besouro(cabeca=BESOURO_CABECA_MORDE, dx=1),          # 7 ataque: morde
+        quadro_besouro(),                                           # 8 ataque: volta
+        quadro_besouro_morto(0),                                    # 9 morrendo
+        quadro_besouro_morto(1),                                    # 10 de costas
+        quadro_besouro_morto(2),                                    # 11 morto
+        quadro_besouro_bola(),                                      # 12 encolhido na carapaça
+    ]
+    folha = Image.new('RGBA', (16 * len(quadros), 12), (0, 0, 0, 0))
+    for i, q in enumerate(quadros):
+        folha.paste(q, (16 * i, 0))
+    folha.save(os.path.join(SPRITES, 'qudgeon_besouro.png'))
+
+
+# ---------------------------------------------------------------- fase 3: Corvo-de-Forja (cidade dos anões)
+
+CORVO = {
+    'k': hexa('16161c'), 'K': hexa('2c2c3a'), 'G': hexa('50506a'), 'b': hexa('3a3430'),
+    'B': hexa('786a5a'), 'e': hexa('ff9a2a'), 'o': hexa('c85a1e'), 'y': hexa('f0c040'),
+}
+CORVO_CONTORNO = hexa('08080c')
+
+CORVO_CORPO = """
+.......kkk...
+......kKKek..
+......kKKkbbB
+..kkkkKKKk...
+.kKKKKKKKk...
+kkKGKKKKk....
+..kkkkkk.....
+"""
+CORVO_CORPO_BICADA = """
+........kkk..
+.......kKKek.
+.......kKKkbb
+..kkkkkKKKk.B
+.kKKKKKKKk...
+kkKGKKKKk....
+..kkkkkk.....
+"""
+# asas: por cima do corpo (alto), no meio, e por baixo (embaixo)
+CORVO_ASA_ALTO = """
+.k.......
+.Kk......
+.oKk.....
+..oKKk...
+...kKKk..
+"""
+CORVO_ASA_MEIO = """
+.........
+.........
+.okkk....
+.oKKKKk..
+..kkKKk..
+"""
+CORVO_ASA_BAIXO = """
+.........
+.........
+.........
+...kKKKk.
+..oKKKk..
+.oKkk....
+.ok......
+"""
+
+
+def quadro_corvo(asa=CORVO_ASA_ALTO, corpo=CORVO_CORPO, dy=0, dx=0, pes=True):
+    img = Image.new('RGBA', (14, 12), (0, 0, 0, 0))
+    pintar(img, corpo, CORVO, dx, 2 + dy)
+    if pes:
+        img.putpixel((5 + dx, 9 + dy), CORVO['B'])
+        img.putpixel((7 + dx, 9 + dy), CORVO['B'])
+    pintar(img, asa, CORVO, 2 + dx, 1 + dy)
+    contornar(img, CORVO_CONTORNO)
+    return img
+
+
+CORVO_CAIDO = """
+.............
+.............
+.............
+.............
+..oKk.....kkk
+.okKKkkkkKKek
+kkKGKKKKKKkbB
+.kkkkkkkkkk..
+"""
+
+
+def quadro_corvo_morto(fase):
+    if fase == 0:
+        return quadro_corvo(asa=CORVO_ASA_MEIO, dy=1)
+    img = Image.new('RGBA', (14, 12), (0, 0, 0, 0))
+    pintar(img, CORVO_CAIDO, CORVO, 0, 3)
+    if fase == 2:
+        img.putpixel((11, 8), CORVO['k'])  # olho apagado
+    contornar(img, CORVO_CONTORNO)
+    return img
+
+
+def folha_corvo():
+    quadros = [
+        quadro_corvo(CORVO_ASA_ALTO),                         # 0 parado: asas para cima
+        quadro_corvo(CORVO_ASA_BAIXO, dy=1),                  # 1 parado: asas para baixo
+        quadro_corvo(CORVO_ASA_ALTO),                         # 2 voando
+        quadro_corvo(CORVO_ASA_MEIO),                         # 3
+        quadro_corvo(CORVO_ASA_BAIXO, dy=1),                  # 4
+        quadro_corvo(CORVO_ASA_MEIO),                         # 5
+        quadro_corvo(CORVO_ASA_ALTO, dx=-1),                  # 6 ataque: recua
+        quadro_corvo(CORVO_ASA_MEIO, corpo=CORVO_CORPO_BICADA),  # 7 ataque: bica
+        quadro_corvo(CORVO_ASA_ALTO),                         # 8 ataque: volta
+        quadro_corvo_morto(0),                                # 9 caindo
+        quadro_corvo_morto(1),                                # 10 caído
+        quadro_corvo_morto(2),                                # 11 morto
+    ]
+    folha = Image.new('RGBA', (14 * len(quadros), 12), (0, 0, 0, 0))
+    for i, q in enumerate(quadros):
+        folha.paste(q, (14 * i, 0))
+    folha.save(os.path.join(SPRITES, 'qudgeon_corvo.png'))
+
+
+# ---------------------------------------------------------------- fase 3: Salamandra-de-Forja (cidade dos anões)
+# Mesmo corpo do lagarto, preta com manchas de brasa, e a mordida solta faíscas.
+
+SALAMANDRA = {
+    'G': hexa('2e2422'), 'g': hexa('4a3630'), 'd': hexa('201816'), 'e': hexa('f8c040'),
+    'n': hexa('100a08'), 't': hexa('ff7a20'), 'w': hexa('ffd070'),
+}
+SALAMANDRA_CONTORNO = hexa('120a08')
+MANCHA = hexa('f08a20')
+MANCHA_CLARA = hexa('ffc050')
+MANCHAS_SALAMANDRA = [(4, 5), (6, 4), (8, 5), (10, 4), (12, 5), (11, 3), (2, 6)]
+
+
+def manchas_salamandra(img, dx, dy):
+    for (x, y) in MANCHAS_SALAMANDRA:
+        px, py = x + dx, y + dy
+        if 0 <= px < img.width and 0 <= py < img.height and img.getpixel((px, py))[3] > 0:
+            img.putpixel((px, py), MANCHA_CLARA if (x * 3 + y) % 4 == 0 else MANCHA)
+
+
+def folha_salamandra():
+    kw = dict(paleta=SALAMANDRA, contorno=SALAMANDRA_CONTORNO, manchas=manchas_salamandra)
+    quadros = [
+        quadro_lagarto(**kw),                                                 # 0 parada
+        quadro_lagarto(lingua=True, **kw),                                    # 1 parada, faísca
+        quadro_lagarto(pernas=((4, -1), (7, 1), (10, -1), (13, 1)), **kw),    # 2 andando
+        quadro_lagarto(dy=-1, pernas=((5, 0), (7, 0), (10, 0), (12, 0)), **kw),
+        quadro_lagarto(pernas=((4, 1), (7, -1), (10, 1), (13, -1)), **kw),
+        quadro_lagarto(dy=-1, pernas=((5, 0), (7, 0), (10, 0), (12, 0)), **kw),
+        quadro_lagarto(dx=-1, **kw),                                          # 6 ataque: recua
+        quadro_lagarto(corpo=LAGARTO_BOCA, **kw),                             # 7 ataque: morde
+        quadro_lagarto(**kw),                                                 # 8 ataque: volta
+        quadro_lagarto_morto(0, **kw),                                        # 9 morrendo
+        quadro_lagarto_morto(1, **kw),                                        # 10
+        quadro_lagarto_morto(2, **kw),                                        # 11 morta
+    ]
+    # mordida em brasa: faíscas na frente da boca
+    for (x, y, c) in ((15, 5, 'w'), (14, 4, 't'), (15, 3, 't')):
+        quadros[7].putpixel((x, y), SALAMANDRA[c])
+    folha = Image.new('RGBA', (16 * len(quadros), 10), (0, 0, 0, 0))
+    for i, q in enumerate(quadros):
+        folha.paste(q, (16 * i, 0))
+    folha.save(os.path.join(SPRITES, 'qudgeon_salamandra.png'))
+
+
+# ---------------------------------------------------------------- fase 3: partes no herói (enxertos e mutações)
+# Células 7 em diante do atlas qudgeon_enxertos.png. As posições ficam em CamadasDoCorpo.java.
+# Olhos do herói (todas as classes): (6,4) e (9,4). Olho da cabeça de cão: (9,3). Do morcego: (10,3).
+
+PARTES3 = {
+    # carapaça de besouro
+    'A': hexa('16303c'), 'B': hexa('24505e'), 'C': hexa('3c7a7e'), 'H': hexa('8ad0c4'),
+    # cauda de escorpião
+    'V': hexa('5a1e3a'), 'v': hexa('8a3a5a'), 'W': hexa('c06a8a'), 'k': hexa('14141a'), 'Y': hexa('a0f060'),
+    # olhos de corvo
+    'n': hexa('16161c'), 'y': hexa('f0b020'),
+    # olho maligno
+    'm': hexa('4a1e5a'), 'M': hexa('7a3a8a'), 'w': hexa('f0e8f0'), 'R': hexa('e02050'),
+    # espinhos dorsais (osso)
+    'e': hexa('efe9da'), 'E': hexa('b8ac88'),
+    # asas de membrana
+    'Q': hexa('3a2a34'), 'a': hexa('a07888'), 'i': hexa('6a4858'),
+    # olhos de brasa
+    'F': hexa('ff4a1a'), 'f': hexa('ffb040'),
+    # membrana de eco
+    'p': hexa('d8a0a8'), 'P': hexa('a86a78'),
+    # brotos (fotossíntese)
+    'L': hexa('a8f070'), 'G': hexa('60c040'), 'h': hexa('2e7a2a'),
+}
+
+# 7: carapaça de besouro, 9x8, atrás do corpo (posição -3,+5)
+CARAPACA = """
+..AAAAA..
+.ABBBBBA.
+ABHBBBBBA
+ABBHBBBBA
+ABCBBBBBA
+ABBCBBBBA
+.ABBBBBA.
+..AAAAA..
+"""
+
+# 8: cauda de escorpião, 14x16, atrás do corpo (posição -5,-4): sai do quadril, sobe pelas costas em
+# gomos e o ferrão fica por cima da cabeça. Desenhada por gomos (centros em coordenadas do quadro do herói).
+CAUDA_ORIGEM = (-5, -4)
+CAUDA_GOMOS = [(1, 9), (-1, 9), (-2, 7), (-3, 5), (-3, 3), (-2, 1), (-1, -1), (1, -2), (3, -3)]
+CAUDA_FERRAO = [((5, -3), 'v'), ((6, -3), 'W'), ((6, -2), 'v'), ((7, -2), 'e'), ((7, -1), 'E'), ((8, 0), 'Y')]
+
+
+def cauda_escorpiao():
+    img = Image.new('RGBA', (14, 16), (0, 0, 0, 0))
+    ox, oy = CAUDA_ORIGEM
+    for i, (x, y) in enumerate(CAUDA_GOMOS):
+        for (dx, dy, c) in ((0, 0, 'W'), (1, 0, 'v'), (0, 1, 'v'), (1, 1, 'V')):
+            img.putpixel((x + dx - ox, y + dy - oy), PARTES3[c])
+    for ((x, y), c) in CAUDA_FERRAO:
+        img.putpixel((x - ox, y - oy), PARTES3[c])
+    contornar(img, hexa('2a0a1a'))
+    return img
+
+# 9: olhos de corvo no rosto do herói, 6x2 (posição +5,+3)
+OLHOS_CORVO = """
+nn..nn
+.y..y.
+"""
+# 10: olho de corvo na cabeça de cão, 3x2 (posição +8,+2)
+OLHOS_CORVO_CAO = """
+nnn
+.y.
+"""
+# 11: olho de corvo na cabeça de morcego, 3x2 (posição +9,+2)
+OLHOS_CORVO_MORCEGO = """
+nnn
+.y.
+"""
+
+# 12: olho maligno na testa, 4x3 (posição +6,+1)
+OLHO_MALIGNO = """
+.mm.
+mwRm
+.MM.
+"""
+
+# 13: espinhos dorsais, 5x8, atrás do corpo (posição -2,+4): três espinhos de osso saindo das costas
+ESPINHOS = """
+ee...
+.EEe.
+.....
+ee...
+.EEe.
+.....
+.ee..
+..EEe
+"""
+
+# 14: asas de membrana dobradas, 7x10, atrás do corpo (posição -4,+1)
+ASAS = """
+....Q..
+...QaQ.
+..QaiQ.
+.QaiaQ.
+QaiaaQ.
+QiaaaQ.
+.QiaaQ.
+..QiaQ.
+...QaQ.
+....Q..
+"""
+
+# 15-17: olhos de brasa no rosto humano (+6,+4), na cabeça de cão (+9,+3) e na de morcego (+10,+3)
+BRASA = """
+F..F
+"""
+BRASA_UM = """
+F
+"""
+
+# 18: membrana de eco na orelha, 3x5 (posição 0,+1)
+ECO = """
+P..
+pP.
+ppP
+.pP
+..P
+"""
+
+# 19: brotos de folha no alto da cabeça, 5x3 (posição +6,-2)
+BROTOS = """
+LG.GL
+.LhL.
+..h..
+"""
+
+
+def atlas_partes():
+    # 16 células de 16x16 por linha
+    atlas = Image.new('RGBA', (16 * 16, 32), (0, 0, 0, 0))
+
+    def cel(i):
+        return (16 * (i % 16), 16 * (i // 16))
+
+    for i, arte in enumerate((CABECA_CAO, RABO_RATO, PINCA, CABECA_MORCEGO)):
+        pintar(atlas, arte, PARTES, *cel(i))
+    atlas.paste(patas_aranha(), cel(4))
+    pintar(atlas, RABO_LAGARTO, PARTES, *cel(5))
+    pintar(atlas, VENTOSA, PARTES, *cel(6))
+
+    fase3 = {
+        7: CARAPACA, 9: OLHOS_CORVO, 10: OLHOS_CORVO_CAO, 11: OLHOS_CORVO_MORCEGO,
+        12: OLHO_MALIGNO, 13: ESPINHOS, 14: ASAS, 15: BRASA, 16: BRASA_UM, 17: BRASA_UM, 18: ECO, 19: BROTOS,
+    }
+    for i, arte in fase3.items():
+        pintar(atlas, arte, PARTES3, *cel(i))
+    atlas.paste(cauda_escorpiao(), cel(8))
+    atlas.save(os.path.join(SPRITES, 'qudgeon_enxertos.png'))
+
+
 # ---------------------------------------------------------------- peles trocadas
 
 CLASSES = ['warrior', 'mage', 'rogue', 'huntress', 'duelist', 'cleric']
@@ -502,7 +914,30 @@ GOSMA = ['b0f8c8', 'b8ffd0', '78d8a0', '58b888', '48a078']
 GOSMA_ESCURA = ['78d8a0', '68c890', '58b888', '2e6a50']
 
 
-def trocar_pele(classe, nome, clara, escura, alfa, xadrez):
+# couro de salamandra: quase preto, com manchas de brasa
+SALAMANDRA_PELE = ['4a3832', '52403a', '3c2e2a', '2e2220', '241a18']
+SALAMANDRA_PELE_ESCURA = ['3c2e2a', '342622', '2e2220', '160e0c']
+# pele de casca (mutação): casca de árvore, com veios
+CASCA = ['b08a60', 'b89068', '8a6a48', '6e5238', '5a4230']
+CASCA_ESCURA = ['7a5a3c', '6e5238', '5a4230', '2e2014']
+
+
+def manchas_de_brasa(x, y, cor):
+    # manchas espalhadas sem padrão de grade
+    if (x * 7 + y * 13) % 11 == 0:
+        return (240, 138, 32)
+    if (x * 5 + y * 3) % 17 == 0:
+        return (255, 192, 80)
+    return cor
+
+
+def veios_de_casca(x, y, cor):
+    if x % 3 == 0:
+        return (int(cor[0] * 0.8), int(cor[1] * 0.8), int(cor[2] * 0.8))
+    return cor
+
+
+def trocar_pele(classe, nome, clara, escura, alfa, xadrez, textura=None):
     origem = Image.open(os.path.join(SPRITES, classe + '.png')).convert('RGBA')
     mapa = {}
     for de, para in zip(PELE_CLARA, clara):
@@ -522,6 +957,8 @@ def trocar_pele(classe, nome, clara, escura, alfa, xadrez):
             if xadrez and (x + y) % 2 == 0:
                 # escamas: um pixel sim, outro não, um tom abaixo
                 nr, ng, nb = int(nr * 0.86), int(ng * 0.86), int(nb * 0.86)
+            if textura:
+                nr, ng, nb = textura(x % 12, y % 15, (nr, ng, nb))
             px[x, y] = (nr, ng, nb, alfa)
     out.save(os.path.join(SPRITES, 'qudgeon_' + nome + '_' + classe + '.png'))
 
@@ -530,6 +967,8 @@ def peles():
     for classe in CLASSES:
         trocar_pele(classe, 'escamas', ESCAMAS, ESCAMAS_ESCURAS, 255, True)
         trocar_pele(classe, 'gosma', GOSMA, GOSMA_ESCURA, 200, False)
+        trocar_pele(classe, 'salamandra', SALAMANDRA_PELE, SALAMANDRA_PELE_ESCURA, 255, False, manchas_de_brasa)
+        trocar_pele(classe, 'casca', CASCA, CASCA_ESCURA, 255, False, veios_de_casca)
 
 
 if __name__ == '__main__':
@@ -537,5 +976,8 @@ if __name__ == '__main__':
     folha_cuba()
     folha_lagarto()
     folha_sanguessuga()
+    folha_besouro()
+    folha_corvo()
+    folha_salamandra()
     atlas_partes()
     peles()

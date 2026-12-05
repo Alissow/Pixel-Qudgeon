@@ -37,6 +37,8 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.efeitos.MutacaoFX;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.efeitos.Onda;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.MutacaoAtiva;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.BarraDeMutacoes;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.IconesQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.MutacaoIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -84,7 +86,13 @@ public abstract class Enxerto extends Buff {
 			GlandulaDeFuria.class,
 			PatasDeAranha.class,
 			RaboDeLagarto.class,
-			Ventosa.class
+			Ventosa.class,
+			//fase 3: cavernas, cidade dos anões e salões dos demônios
+			CarapacaDeBesouro.class,
+			OlhosDeCorvo.class,
+			CouroDeSalamandra.class,
+			CaudaDeEscorpiao.class,
+			OlhoMaligno.class
 	));
 
 	public abstract Mutacao.Parte parte();
@@ -106,6 +114,31 @@ public abstract class Enxerto extends Buff {
 
 	public int carga(){
 		return nivel;
+	}
+
+	//poder ativo que o enxerto dá (fica na barra de poderes como uma mutação ativa), ou null
+	public Class<? extends MutacaoAtiva> poder(){
+		return null;
+	}
+
+	//cria o poder do enxerto no herói, ou acerta o nível dele com o do enxerto
+	public void sincronizarPoder( Char ch ){
+		if (poder() == null || ch == null) return;
+		MutacaoAtiva p = ch.buff( poder() );
+		if (p == null) p = Buff.affect( ch, poder() );
+		p.nivel = nivel;
+		BarraDeMutacoes.atualizar();
+	}
+
+	@Override
+	public void detach() {
+		//o poder some junto com o enxerto
+		if (target != null && poder() != null) {
+			Buff p = target.buff( poder() );
+			if (p != null) p.detach();
+			BarraDeMutacoes.atualizar();
+		}
+		super.detach();
 	}
 
 	// ---- textos ----
@@ -250,6 +283,17 @@ public abstract class Enxerto extends Buff {
 		return result;
 	}
 
+	//os poderes ativos dados pelos enxertos do corpo
+	public static ArrayList<MutacaoAtiva> poderes( Char ch ){
+		ArrayList<MutacaoAtiva> result = new ArrayList<>();
+		for (Enxerto e : doCorpo( ch )) {
+			if (e.poder() == null) continue;
+			MutacaoAtiva p = ch.buff( e.poder() );
+			if (p != null) result.add( p );
+		}
+		return result;
+	}
+
 	public static Enxerto naParte( Char ch, Mutacao.Parte parte ){
 		for (Enxerto e : doCorpo( ch )) {
 			if (e.parte() == parte) return e;
@@ -315,6 +359,7 @@ public abstract class Enxerto extends Buff {
 		}
 		e.quando = Statistics.duration;
 		e.aoMudar( hero );
+		e.sincronizarPoder( hero );
 		Buff.affect( hero, CargaQuimerica.class );
 
 		efeito( hero, e.name() );

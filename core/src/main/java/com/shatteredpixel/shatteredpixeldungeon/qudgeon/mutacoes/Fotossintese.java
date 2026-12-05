@@ -24,6 +24,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes;
 
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CamadasDoCorpo;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -39,6 +40,11 @@ public class Fotossintese extends Mutacao {
 	@Override public Tipo tipo() { return Tipo.FISICA; }
 	@Override public Parte parte() { return Parte.PELE; }
 	@Override public int icone() { return IconesQudgeon.FOTOSSINTESE; }
+
+	@Override
+	public int camada() {
+		return CamadasDoCorpo.cabeca( target ) == CamadasDoCorpo.CABECA_HUMANA ? CamadasDoCorpo.BROTOS : -1;
+	}
 
 	public static int bonus( int nivel ){
 		return 25 + 25 * nivel;

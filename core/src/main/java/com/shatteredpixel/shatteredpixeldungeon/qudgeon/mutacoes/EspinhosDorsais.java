@@ -24,6 +24,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes;
 
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CamadasDoCorpo;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -40,6 +41,11 @@ public class EspinhosDorsais extends Mutacao {
 	@Override public Tipo tipo() { return Tipo.FISICA; }
 	@Override public Parte parte() { return Parte.COSTAS; }
 	@Override public int icone() { return IconesQudgeon.ESPINHOS; }
+
+	@Override
+	public int camada() {
+		return CamadasDoCorpo.ESPINHOS;
+	}
 
 	public static int maximo( int nivel ){
 		return 1 + 2 * nivel;

@@ -81,6 +81,12 @@ public class IconesQudgeon {
 	public static final int PATAS_DE_ARANHA     = 46;
 	public static final int RABO_DE_LAGARTO     = 47;
 	public static final int VENTOSA             = 48;
+	//enxertos da fase 3 (linha 8 do atlas)
+	public static final int CARAPACA            = 64;
+	public static final int OLHOS_DE_CORVO      = 65;
+	public static final int COURO_DE_SALAMANDRA = 66;
+	public static final int CAUDA_DE_ESCORPIAO  = 67;
+	public static final int OLHO_MALIGNO        = 68;
 
 	private static TextureFilm film;
 

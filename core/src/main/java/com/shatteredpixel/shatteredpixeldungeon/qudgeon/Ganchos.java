@@ -51,12 +51,18 @@ import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Precognicao;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.PulsoTelecinetico;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Tremores;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.ModArma;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.BesouroCouraca;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.robos.Robo;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.CaoDeEsgoto;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.CorvoDeForja;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.SalamandraDeForja;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.LagartoCarcereiro;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.Sanguessuga;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.Amostra;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CabecaDeCao;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CarapacaDeBesouro;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CouroDeSalamandra;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.OlhosDeCorvo;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CargaQuimerica;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CubaDeEnxerto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.EscamasDeSerpente;
@@ -70,6 +76,7 @@ import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.RaboDeLagarto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.RaboDeRato;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.Ventosa;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
 
 import java.util.ArrayList;
@@ -94,6 +101,7 @@ public class Ganchos {
 		dr -= PeleCamaleonica.armaduraPerdida( hero );
 		dr += ModArma.bloqueio( hero );
 		dr += EscamasDeSerpente.armadura( hero );
+		dr += CarapacaDeBesouro.armadura( hero );
 		return dr;
 	}
 
@@ -123,7 +131,8 @@ public class Ganchos {
 		return AsasDeMembrana.danoRecebido( hero )
 				* OssosFrageis.danoRecebido( hero )
 				* OrgaoEletrico.vulnerabilidade( hero, src )
-				* Pirocinese.vulnerabilidade( hero, src );
+				* Pirocinese.vulnerabilidade( hero, src )
+				* CarapacaDeBesouro.danoRecebido( hero, src );
 	}
 
 	//dano recebido já multiplicado, antes de arredondar (Hero.damage)
@@ -137,12 +146,14 @@ public class Ganchos {
 		RaboDeRato.covardia( hero, atacante, dano );
 		PatasDeAranha.atingido( hero, atacante, dano );
 		RaboDeLagarto.atingido( hero, atacante, dano );
+		CarapacaDeBesouro.atingido( hero, atacante, dano );
 	}
 
 	//golpe do herói que acertou (Hero.attackProc)
 	public static int atacou( Hero hero, Char alvo, int dano ){
 		dano = PincaDeCaranguejo.atacou( hero, alvo, dano );
 		dano = PresasDeMorcego.atacou( hero, alvo, dano );
+		dano = CouroDeSalamandra.atacou( hero, alvo, dano );
 		return Ventosa.atacou( hero, alvo, dano );
 	}
 
@@ -181,7 +192,8 @@ public class Ganchos {
 
 	//alcance da visão (Level.updateFieldOfView)
 	public static float visao( Char ch, float visao ){
-		int perda = OlhosDeBrasa.visaoPerdida( ch ) + Miopia.visaoPerdida( ch ) + Clarividencia.visaoPerdida( ch );
+		int perda = OlhosDeBrasa.visaoPerdida( ch ) + Miopia.visaoPerdida( ch ) + Clarividencia.visaoPerdida( ch )
+				- OlhosDeCorvo.visaoExtra( ch );
 		if (perda == 0) return visao;
 		return Math.max( 1, visao - perda );
 	}
@@ -191,6 +203,11 @@ public class Ganchos {
 		return Math.max( OlhosDeBrasa.alcanceTermico( ch ), CabecaDeCao.faro( ch ) );
 	}
 
+	//itens e ouro que o herói enxerga através das paredes, marcados junto da visão mental (Level.updateFieldOfView)
+	public static void verItens( Level level, Char ch, boolean[] visaoMental ){
+		OlhosDeCorvo.verItens( level, ch, visaoMental );
+	}
+
 	//somado à furtividade (Char.stealth)
 	public static float furtividade( Char ch ){
 		return MembranaDeEco.furtividade( ch );
@@ -198,7 +215,8 @@ public class Ganchos {
 
 	//multiplica resistências: abaixo de 1 resiste, acima de 1 é vulnerável (Char.resist)
 	public static float resistencia( Char ch, Class efeito ){
-		return EscamasDeSerpente.resistencia( ch, efeito ) * PeleDeGosma.resistencia( ch, efeito );
+		return EscamasDeSerpente.resistencia( ch, efeito ) * PeleDeGosma.resistencia( ch, efeito )
+				* CouroDeSalamandra.resistencia( ch, efeito );
 	}
 
 	//carne misteriosa não traz efeito ruim (MysteryMeat.satisfy)
@@ -224,6 +242,15 @@ public class Ganchos {
 		}
 		if (andar >= 7 && andar <= 12) {
 			bichos.add( Sanguessuga.class );
+		}
+		if (andar >= 11 && andar <= 15) {
+			bichos.add( BesouroCouraca.class );
+		}
+		if (andar >= 16 && andar <= 20) {
+			bichos.add( CorvoDeForja.class );
+		}
+		if (andar >= 17 && andar <= 20) {
+			bichos.add( SalamandraDeForja.class );
 		}
 	}
 
