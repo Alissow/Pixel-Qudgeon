@@ -128,6 +128,7 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Abrigo;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.AutoExplorar;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.MemoriaDoArquivo;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.BarraDeMutacoes;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.ExplorarIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.AbrigoScene;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.MutacaoIndicator;
@@ -537,6 +538,7 @@ public class GameScene extends PixelScene {
 		toolbar.camera = uiCamera;
 		add( toolbar );
 		MutacaoIndicator.criar( this, uiCamera );
+		BarraDeMutacoes.criar( this, uiCamera );
 
 		if (uiSize == 2) {
 			inventory = new InventoryPane();
@@ -1083,7 +1085,11 @@ public class GameScene extends PixelScene {
 		if (scene.tagResume) {
 			scene.resume.setRect( tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE );
 			scene.resume.flip(tagsOnLeft);
+			pos = scene.resume.top();
 		}
+
+		//Pixel Qudgeon: a barra de poderes não desce além das etiquetas de baixo
+		BarraDeMutacoes.limiteInferior = pos - 2;
 	}
 	
 	@Override

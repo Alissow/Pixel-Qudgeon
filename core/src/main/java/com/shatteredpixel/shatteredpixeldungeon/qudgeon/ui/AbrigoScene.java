@@ -27,6 +27,7 @@ package com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Abrigo;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Construcao;
@@ -100,8 +101,29 @@ public class AbrigoScene extends PixelScene {
 		align( info );
 		add( info );
 
-		// ---- linhas: construções e genoma ----
+		// ---- linhas: moldes de classe, construções e genoma ----
 		ArrayList<LinhaAbrigo> linhas = new ArrayList<>();
+
+		int prontos = Abrigo.moldesProntos();
+		int totalMoldes = HeroClass.values().length;
+		int menorCusto = Abrigo.menorCustoDeMolde();
+		LinhaAbrigo linhaMoldes = new LinhaAbrigo( WndMolde.retrato( HeroClass.WARRIOR ),
+				Messages.get( WndMoldes.class, "title" ),
+				menorCusto < 0 ? Messages.get( this, "moldes_completos" ) : Messages.get( this, "moldes_proximo", menorCusto ),
+				Messages.get( this, "moldes", prontos, totalMoldes ) ) {
+			@Override
+			protected void onClick() {
+				ShatteredPixelDungeon.scene().addToFront( new WndMoldes() );
+			}
+		};
+		if (Abrigo.algumMoldeAoAlcance()) {
+			linhaMoldes.corDoMarcador( FragmentoDeMemoria.COR );
+			linhaMoldes.corDoDetalhe( FragmentoDeMemoria.COR );
+		} else if (prontos >= totalMoldes) {
+			linhaMoldes.corDoMarcador( Window.TITLE_COLOR );
+		}
+		linhas.add( linhaMoldes );
+
 		for (final Construcao c : Construcao.values()) {
 			int nv = Abrigo.nivel( c );
 			LinhaAbrigo linha = new LinhaAbrigo( c.icone(), c.nome(), c.efeito( nv ),

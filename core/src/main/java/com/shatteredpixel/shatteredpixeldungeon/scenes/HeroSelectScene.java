@@ -32,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.WndMolde;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.CheckBox;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ExitButton;
@@ -388,6 +389,10 @@ public class HeroSelectScene extends PixelScene {
 		add(fadeResetter);
 		resetFade();
 
+		//Pixel Qudgeon: uma classe escolhida antes pode ter ficado sem molde no Abrigo
+		if (GamesInProgress.selectedClass != null && !GamesInProgress.selectedClass.isUnlocked()){
+			GamesInProgress.selectedClass = null;
+		}
 		if (GamesInProgress.selectedClass != null){
 			setSelectedHero(GamesInProgress.selectedClass);
 		}
@@ -597,7 +602,13 @@ public class HeroSelectScene extends PixelScene {
 			super.onClick();
 
 			if( !cl.isUnlocked() ){
-				ShatteredPixelDungeon.scene().addToFront( new WndMessage(cl.unlockMsg()));
+				//Pixel Qudgeon: a classe bloqueada mostra o molde do Abrigo, que dá para restaurar daqui
+				ShatteredPixelDungeon.scene().addToFront( new WndMolde(cl){
+					@Override
+					protected void restaurado(HeroClass restaurada) {
+						setSelectedHero(restaurada);
+					}
+				});
 			} else if (GamesInProgress.selectedClass == cl) {
 				Window w = new WndHeroInfo(cl);
 				if (landscape()){

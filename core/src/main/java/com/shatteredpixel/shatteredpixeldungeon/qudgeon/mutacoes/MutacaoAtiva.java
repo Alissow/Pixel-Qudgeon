@@ -46,6 +46,9 @@ public abstract class MutacaoAtiva extends Mutacao {
 
 	public float recarga = 0;
 
+	//lugar na barra de poderes: 0 = ainda não decidido, -1 = fora da barra, >0 = ordem na barra
+	public int barra = 0;
+
 	@Override
 	public boolean ativa() {
 		return true;
@@ -187,16 +190,19 @@ public abstract class MutacaoAtiva extends Mutacao {
 	}
 
 	private static final String RECARGA = "recarga";
+	private static final String BARRA = "barra";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( RECARGA, recarga );
+		bundle.put( BARRA, barra );
 	}
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		recarga = bundle.getFloat( RECARGA );
+		barra = bundle.getInt( BARRA );
 	}
 }

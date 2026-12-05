@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.Enxerto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.MutacaoAtiva;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.PontosDeMutacao;
@@ -35,10 +36,14 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
+import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.windows.IconTitle;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndMessage;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndTitledMessage;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
@@ -58,9 +63,17 @@ public class WndMutacoes extends Window {
 	private static final int GAP = 2;
 
 	private final int largura;
+	//no modo de edição, o botão de cada poder vira a caixa que põe ou tira o poder da barra da tela
+	private final boolean editando;
+	private RedButton botaoBarra;
 
 	public WndMutacoes(){
+		this( false );
+	}
+
+	public WndMutacoes( final boolean editando ){
 		super();
+		this.editando = editando;
 		largura = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
 		final Hero hero = Dungeon.hero;
 
@@ -70,14 +83,35 @@ public class WndMutacoes extends Window {
 		float y = titulo.bottom() + GAP;
 
 		int pontos = PontosDeMutacao.pontos( hero );
-		RenderedTextBlock info = PixelScene.renderTextBlock( Messages.get( this, "pontos", pontos ), 6 );
+		String textoInfo = editando
+				? Messages.get( this, "barra_dica", BarraDeMutacoes.LIMITE )
+				: Messages.get( this, "pontos", pontos );
+		RenderedTextBlock info = PixelScene.renderTextBlock( textoInfo, 6 );
 		info.maxWidth( largura );
 		info.setPos( 0, y );
 		add( info );
 		y = info.bottom() + 2 * GAP;
 
+		boolean temPoder = false;
+		for (Mutacao m : Mutacao.instancias( hero )) {
+			if (m instanceof MutacaoAtiva) temPoder = true;
+		}
+		if (temPoder) {
+			botaoBarra = new RedButton( textoBotaoBarra( hero ), 6 ) {
+				@Override
+				protected void onClick() {
+					hide();
+					GameScene.show( new WndMutacoes( !editando ) );
+				}
+			};
+			botaoBarra.setRect( 0, y, largura, 16 );
+			add( botaoBarra );
+			y = botaoBarra.bottom() + 2 * GAP;
+		}
+
 		ArrayList<Mutacao> lista = Mutacao.instancias( hero );
-		if (lista.isEmpty()) {
+		ArrayList<Enxerto> enxertos = Enxerto.doCorpo( hero );
+		if (lista.isEmpty() && enxertos.isEmpty()) {
 			RenderedTextBlock vazio = PixelScene.renderTextBlock( Messages.get( this, "vazio" ), 6 );
 			vazio.maxWidth( largura );
 			vazio.setPos( 0, y );
@@ -99,11 +133,36 @@ public class WndMutacoes extends Window {
 				conteudo.add( cab );
 				cy = cab.bottom() + GAP;
 			}
-			Linha l = new Linha( m, hero );
+			Linha l = new Linha( m, null, hero );
 			l.setRect( 0, cy, largura, ALTURA_LINHA );
 			conteudo.add( l );
 			linhas.add( l );
 			cy = l.bottom() + 1;
+		}
+
+		//enxertos de bichos ficam numa seção própria, com a carga quimérica do corpo
+		if (!enxertos.isEmpty()) {
+			RenderedTextBlock cab = PixelScene.renderTextBlock( Messages.get( this, "enxertos" ), 7 );
+			cab.hardlight( Enxerto.COR );
+			cab.setPos( 0, cy + 1 );
+			conteudo.add( cab );
+			cy = cab.bottom() + 1;
+
+			RenderedTextBlock carga = PixelScene.renderTextBlock( Messages.get( this, "carga",
+					Enxerto.carga( hero ), Enxerto.estado( hero ).nome() ), 5 );
+			carga.hardlight( 0xAAAAAA );
+			carga.maxWidth( largura );
+			carga.setPos( 0, cy );
+			conteudo.add( carga );
+			cy = carga.bottom() + GAP;
+
+			for (Enxerto e : enxertos) {
+				Linha l = new Linha( null, e, hero );
+				l.setRect( 0, cy, largura, ALTURA_LINHA );
+				conteudo.add( l );
+				linhas.add( l );
+				cy = l.bottom() + 1;
+			}
 		}
 		conteudo.setSize( largura, cy );
 
@@ -124,9 +183,15 @@ public class WndMutacoes extends Window {
 		rolagem.setRect( 0, y, largura, altura );
 	}
 
+	private String textoBotaoBarra( Hero hero ){
+		if (editando) return Messages.get( this, "barra_pronto" );
+		return Messages.get( this, "barra_editar", BarraDeMutacoes.quantos( hero ), BarraDeMutacoes.LIMITE );
+	}
+
 	private class Linha extends Component {
 
 		private final Mutacao m;
+		private final Enxerto enx;
 		private final Hero hero;
 
 		private ColorBlock fundo;
@@ -135,14 +200,28 @@ public class WndMutacoes extends Window {
 		private RenderedTextBlock estado;
 		private NinePatch botao;
 		private RenderedTextBlock textoBotao;
+		private Image caixa;
 
-		Linha( Mutacao m, Hero hero ){
+		Linha( Mutacao m, Enxerto enx, Hero hero ){
 			super();
 			this.m = m;
+			this.enx = enx;
 			this.hero = hero;
 
 			fundo = new ColorBlock( 1, 1, 0x22FFFFFF );
 			add( fundo );
+
+			if (enx != null) {
+				icone = IconesQudgeon.get( enx.icone() );
+				add( icone );
+				nome = PixelScene.renderTextBlock( enx.name() + " "
+						+ Messages.get( WndMutacoes.class, "nv", enx.nivel, Enxerto.NIVEL_MAX ), 6 );
+				add( nome );
+				estado = PixelScene.renderTextBlock( enx.parte().nome(), 5 );
+				estado.hardlight( 0xAAAAAA );
+				add( estado );
+				return;
+			}
 
 			icone = IconesQudgeon.get( m.icone() );
 			add( icone );
@@ -159,7 +238,13 @@ public class WndMutacoes extends Window {
 			estado.hardlight( 0xAAAAAA );
 			add( estado );
 
-			if (m instanceof MutacaoAtiva) {
+			if (m instanceof MutacaoAtiva && editando) {
+				botao = Chrome.get( Chrome.Type.GREY_BUTTON );
+				add( botao );
+				caixa = new Image();
+				atualizarCaixa();
+				add( caixa );
+			} else if (m instanceof MutacaoAtiva) {
 				MutacaoAtiva a = (MutacaoAtiva) m;
 				botao = Chrome.get( a.pronta() ? Chrome.Type.RED_BUTTON : Chrome.Type.GREY_BUTTON );
 				add( botao );
@@ -186,9 +271,15 @@ public class WndMutacoes extends Window {
 				botao.size( 26, height - 4 );
 				botao.x = x + width - botao.width() - 1;
 				botao.y = y + 2;
-				textoBotao.setPos( botao.x + (botao.width() - textoBotao.width()) / 2f,
-						botao.y + (botao.height() - textoBotao.height()) / 2f );
-				PixelScene.align( textoBotao );
+				if (caixa != null) {
+					caixa.x = botao.x + (botao.width() - caixa.width()) / 2f;
+					caixa.y = botao.y + (botao.height() - caixa.height()) / 2f;
+					PixelScene.align( caixa );
+				} else {
+					textoBotao.setPos( botao.x + (botao.width() - textoBotao.width()) / 2f,
+							botao.y + (botao.height() - textoBotao.height()) / 2f );
+					PixelScene.align( textoBotao );
+				}
 				direita = botao.x - 2;
 			}
 
@@ -201,8 +292,29 @@ public class WndMutacoes extends Window {
 			PixelScene.align( estado );
 		}
 
+		private void atualizarCaixa(){
+			BarraDeMutacoes.organizar( hero );
+			caixa.copy( Icons.get( ((MutacaoAtiva) m).barra > 0 ? Icons.CHECKED : Icons.UNCHECKED ) );
+		}
+
 		boolean clicar( float px, float py ){
 			if (!inside( px, py )) return false;
+			if (enx != null) {
+				Sample.INSTANCE.play( Assets.Sounds.CLICK );
+				GameScene.show( new WndTitledMessage( IconesQudgeon.get( enx.icone() ), enx.name(), enx.desc() ) );
+				return true;
+			}
+			if (caixa != null && px >= botao.x) {
+				MutacaoAtiva a = (MutacaoAtiva) m;
+				if (BarraDeMutacoes.alternar( hero, a )) {
+					Sample.INSTANCE.play( Assets.Sounds.CLICK );
+					atualizarCaixa();
+					if (botaoBarra != null) botaoBarra.text( textoBotaoBarra( hero ) );
+				} else {
+					GameScene.show( new WndMessage( Messages.get( WndMutacoes.class, "barra_cheia", BarraDeMutacoes.LIMITE ) ) );
+				}
+				return true;
+			}
 			if (botao != null && px >= botao.x) {
 				MutacaoAtiva a = (MutacaoAtiva) m;
 				if (a.pronta()) {

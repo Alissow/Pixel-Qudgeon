@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.Enxerto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.MutacaoAtiva;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.PontosDeMutacao;
@@ -72,6 +73,13 @@ public class MutacaoIndicator extends Tag {
 
 	public static void atualizar(){
 		if (instancia != null) instancia.sujo = true;
+		BarraDeMutacoes.atualizar();
+	}
+
+	//base da etiqueta, onde começa a barra de poderes
+	public static float fundo(){
+		if (instancia != null) return instancia.top() + SIZE;
+		return (PixelScene.landscape() ? 46 : 62) + SIZE;
 	}
 
 	@Override
@@ -115,7 +123,8 @@ public class MutacaoIndicator extends Tag {
 		if (sujo) {
 			sujo = false;
 			boolean antes = visible;
-			visible = !Mutacao.doCorpo( hero ).isEmpty() || PontosDeMutacao.pontos( hero ) > 0;
+			visible = !Mutacao.doCorpo( hero ).isEmpty() || PontosDeMutacao.pontos( hero ) > 0
+					|| !Enxerto.doCorpo( hero ).isEmpty();
 			int prontas = 0;
 			for (Mutacao m : Mutacao.instancias( hero )) {
 				if (m instanceof MutacaoAtiva && ((MutacaoAtiva) m).pronta()) prontas++;

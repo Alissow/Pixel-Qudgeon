@@ -1372,7 +1372,7 @@ public abstract class Char extends Actor {
 				result *= 0.5f;
 			}
 		}
-		return result * RingOfElements.resist(this, effect);
+		return result * RingOfElements.resist(this, effect) * Ganchos.resistencia(this, effect);
 	}
 	
 	protected final HashSet<Class> immunities = new HashSet<>();
