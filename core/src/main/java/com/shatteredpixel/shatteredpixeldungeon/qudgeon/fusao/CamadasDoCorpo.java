@@ -24,6 +24,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
@@ -35,9 +36,9 @@ import com.watabou.noosa.Scene;
 
 import java.util.ArrayList;
 
-//Desenha as partes enxertadas por cima (ou por trás) do sprite do herói, quadro a quadro.
-//As partes ficam em sprites/qudgeon_enxertos.png (células 16x16), desenhadas por tools/qudgeon/fusao.py,
-//e as posições abaixo são relativas ao quadro de 12x15 do herói virado para a direita.
+//Desenha as partes enxertadas (e as mutações que aparecem no corpo) por cima ou por trás do sprite do herói,
+//quadro a quadro. As partes ficam em sprites/qudgeon_enxertos.png (células 16x16, 16 por linha), desenhadas
+//por tools/qudgeon/fusao.py, e as posições abaixo são relativas ao quadro de 12x15 do herói virado para a direita.
 public class CamadasDoCorpo {
 
 	public static final String ATLAS = "sprites/qudgeon_enxertos.png";
@@ -50,6 +51,24 @@ public class CamadasDoCorpo {
 	public static final int PATAS_ARANHA   = 4;
 	public static final int RABO_LAGARTO   = 5;
 	public static final int VENTOSA        = 6;
+	//fase 3
+	public static final int CARAPACA            = 7;
+	public static final int CAUDA_ESCORPIAO     = 8;
+	public static final int OLHOS_CORVO         = 9;
+	public static final int OLHOS_CORVO_CAO     = 10;
+	public static final int OLHOS_CORVO_MORCEGO = 11;
+	public static final int OLHO_MALIGNO        = 12;
+	//mutações
+	public static final int ESPINHOS            = 13;
+	public static final int ASAS                = 14;
+	public static final int BRASA               = 15;
+	public static final int BRASA_CAO           = 16;
+	public static final int BRASA_MORCEGO       = 17;
+	public static final int ECO                 = 18;
+	public static final int BROTOS              = 19;
+
+	//cabeça sem enxerto (cabeca() devolve a camada da cabeça enxertada, ou isto)
+	public static final int CABECA_HUMANA = -1;
 
 	//por camada: largura, altura, x e y em relação ao quadro, e se fica atrás do corpo
 	private static final int[][] DADOS = {
@@ -60,6 +79,19 @@ public class CamadasDoCorpo {
 			{ 16, 9, -3,  6, 1 },  //patas de aranha
 			{  8, 6, -5,  8, 1 },  //rabo de lagarto
 			{  6, 6,  9,  7, 0 },  //ventosa de sanguessuga
+			{  9, 8, -3,  5, 1 },  //carapaça de besouro
+			{ 14,16, -5, -4, 1 },  //cauda de escorpião: sobe pelas costas e o ferrão fica acima da cabeça
+			{  6, 2,  5,  3, 0 },  //olhos de corvo no rosto
+			{  3, 2,  8,  2, 0 },  //olho de corvo na cabeça de cão
+			{  3, 2,  9,  2, 0 },  //olho de corvo na cabeça de morcego
+			{  4, 3,  6,  1, 0 },  //olho maligno na testa
+			{  5, 8, -2,  4, 1 },  //espinhos dorsais
+			{  7,10, -4,  1, 1 },  //asas de membrana dobradas
+			{  4, 1,  6,  4, 0 },  //olhos de brasa no rosto
+			{  1, 1,  9,  3, 0 },  //olho de brasa na cabeça de cão
+			{  1, 1, 10,  3, 0 },  //olho de brasa na cabeça de morcego
+			{  3, 5,  0,  1, 0 },  //membrana de eco na orelha
+			{  5, 3,  6, -2, 0 },  //brotos de folha no alto da cabeça
 	};
 
 	//deslocamento de cada quadro da animação do herói (o corpo balança ao andar e ao atacar)
@@ -80,15 +112,28 @@ public class CamadasDoCorpo {
 		}
 		if (imagens[camada] == null) {
 			Image img = new Image( ATLAS );
-			img.frame( camada * 16, 0, DADOS[camada][0], DADOS[camada][1] );
+			img.frame( (camada % 16) * 16, (camada / 16) * 16, DADOS[camada][0], DADOS[camada][1] );
 			imagens[camada] = img;
 		}
 		return imagens[camada];
 	}
 
-	//as camadas visíveis do corpo do herói, na ordem de desenho
+	//qual cabeça o herói tem agora: a camada da cabeça enxertada (cão, morcego) ou CABECA_HUMANA
+	public static int cabeca( Char ch ){
+		if (ch == null) return CABECA_HUMANA;
+		Enxerto e = Enxerto.naParte( ch, Mutacao.Parte.CABECA );
+		if (e == null || e.camada() < 0) return CABECA_HUMANA;
+		return e.camada();
+	}
+
+	//as camadas visíveis do corpo do herói, na ordem de desenho: mutações primeiro, enxertos por cima
 	public static int[] camadas( Hero hero ){
 		ArrayList<Integer> lista = new ArrayList<>();
+		if (hero != null) {
+			for (Mutacao m : Mutacao.instancias( hero )) {
+				if (m.camada() >= 0) lista.add( m.camada() );
+			}
+		}
 		for (Enxerto e : Enxerto.doCorpo( hero )) {
 			if (e.camada() >= 0) lista.add( e.camada() );
 		}
@@ -97,12 +142,23 @@ public class CamadasDoCorpo {
 		return result;
 	}
 
-	//a folha de sprites do herói, com a pele trocada se houver um enxerto de pele
+	//a folha de sprites do herói, com a pele trocada se houver um enxerto de pele (ou, sem ele, uma mutação de pele)
 	public static String folha( Hero hero, HeroClass classe ){
 		String base = classe.spritesheet();
-		Enxerto pele = hero == null ? null : Enxerto.naParte( hero, Mutacao.Parte.PELE );
-		if (pele != null && pele.pele() != null && base.startsWith( "sprites/" )) {
-			return "sprites/qudgeon_" + pele.pele() + "_" + base.substring( "sprites/".length() );
+		if (hero == null || !base.startsWith( "sprites/" )) return base;
+		String pele = null;
+		Enxerto enx = Enxerto.naParte( hero, Mutacao.Parte.PELE );
+		if (enx != null) pele = enx.pele();
+		if (pele == null) {
+			for (Mutacao m : Mutacao.instancias( hero )) {
+				if (m.pele() != null) {
+					pele = m.pele();
+					break;
+				}
+			}
+		}
+		if (pele != null) {
+			return "sprites/qudgeon_" + pele + "_" + base.substring( "sprites/".length() );
 		}
 		return base;
 	}

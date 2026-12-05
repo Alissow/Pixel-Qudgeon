@@ -92,10 +92,7 @@ public class WndMutacoes extends Window {
 		add( info );
 		y = info.bottom() + 2 * GAP;
 
-		boolean temPoder = false;
-		for (Mutacao m : Mutacao.instancias( hero )) {
-			if (m instanceof MutacaoAtiva) temPoder = true;
-		}
+		boolean temPoder = !BarraDeMutacoes.ativas( hero ).isEmpty();
 		if (temPoder) {
 			botaoBarra = new RedButton( textoBotaoBarra( hero ), 6 ) {
 				@Override
@@ -193,6 +190,8 @@ public class WndMutacoes extends Window {
 		private final Mutacao m;
 		private final Enxerto enx;
 		private final Hero hero;
+		//o poder ativo da linha: a própria mutação ativa, ou o poder que o enxerto dá
+		private final MutacaoAtiva poder;
 
 		private ColorBlock fundo;
 		private Image icone;
@@ -207,6 +206,9 @@ public class WndMutacoes extends Window {
 			this.m = m;
 			this.enx = enx;
 			this.hero = hero;
+			MutacaoAtiva p = m instanceof MutacaoAtiva ? (MutacaoAtiva) m : null;
+			if (enx != null && enx.poder() != null) p = hero.buff( enx.poder() );
+			this.poder = p;
 
 			fundo = new ColorBlock( 1, 1, 0x22FFFFFF );
 			add( fundo );
@@ -220,6 +222,7 @@ public class WndMutacoes extends Window {
 				estado = PixelScene.renderTextBlock( enx.parte().nome(), 5 );
 				estado.hardlight( 0xAAAAAA );
 				add( estado );
+				criarBotaoDoPoder();
 				return;
 			}
 
@@ -238,14 +241,18 @@ public class WndMutacoes extends Window {
 			estado.hardlight( 0xAAAAAA );
 			add( estado );
 
-			if (m instanceof MutacaoAtiva && editando) {
+			criarBotaoDoPoder();
+		}
+
+		private void criarBotaoDoPoder(){
+			if (poder != null && editando) {
 				botao = Chrome.get( Chrome.Type.GREY_BUTTON );
 				add( botao );
 				caixa = new Image();
 				atualizarCaixa();
 				add( caixa );
-			} else if (m instanceof MutacaoAtiva) {
-				MutacaoAtiva a = (MutacaoAtiva) m;
+			} else if (poder != null) {
+				MutacaoAtiva a = poder;
 				botao = Chrome.get( a.pronta() ? Chrome.Type.RED_BUTTON : Chrome.Type.GREY_BUTTON );
 				add( botao );
 				textoBotao = PixelScene.renderTextBlock( a.pronta()
@@ -294,18 +301,13 @@ public class WndMutacoes extends Window {
 
 		private void atualizarCaixa(){
 			BarraDeMutacoes.organizar( hero );
-			caixa.copy( Icons.get( ((MutacaoAtiva) m).barra > 0 ? Icons.CHECKED : Icons.UNCHECKED ) );
+			caixa.copy( Icons.get( poder.barra > 0 ? Icons.CHECKED : Icons.UNCHECKED ) );
 		}
 
 		boolean clicar( float px, float py ){
 			if (!inside( px, py )) return false;
-			if (enx != null) {
-				Sample.INSTANCE.play( Assets.Sounds.CLICK );
-				GameScene.show( new WndTitledMessage( IconesQudgeon.get( enx.icone() ), enx.name(), enx.desc() ) );
-				return true;
-			}
 			if (caixa != null && px >= botao.x) {
-				MutacaoAtiva a = (MutacaoAtiva) m;
+				MutacaoAtiva a = poder;
 				if (BarraDeMutacoes.alternar( hero, a )) {
 					Sample.INSTANCE.play( Assets.Sounds.CLICK );
 					atualizarCaixa();
@@ -316,7 +318,7 @@ public class WndMutacoes extends Window {
 				return true;
 			}
 			if (botao != null && px >= botao.x) {
-				MutacaoAtiva a = (MutacaoAtiva) m;
+				MutacaoAtiva a = poder;
 				if (a.pronta()) {
 					hide();
 					a.usar( hero );
@@ -326,6 +328,10 @@ public class WndMutacoes extends Window {
 				return true;
 			}
 			Sample.INSTANCE.play( Assets.Sounds.CLICK );
+			if (enx != null) {
+				GameScene.show( new WndTitledMessage( IconesQudgeon.get( enx.icone() ), enx.name(), enx.desc() ) );
+				return true;
+			}
 			GameScene.show( new WndMutacao( m, WndMutacoes.this ) );
 			return true;
 		}

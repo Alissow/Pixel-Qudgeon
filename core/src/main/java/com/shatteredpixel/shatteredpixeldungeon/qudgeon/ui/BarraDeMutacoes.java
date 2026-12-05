@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.Enxerto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.MutacaoAtiva;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -78,11 +79,13 @@ public class BarraDeMutacoes extends Component {
 
 	// ---- quais poderes ficam na barra (MutacaoAtiva.barra: 0 = ainda não decidido, -1 = fora, >0 = ordem) ----
 
-	private static ArrayList<MutacaoAtiva> ativas( Hero hero ){
+	public static ArrayList<MutacaoAtiva> ativas( Hero hero ){
 		ArrayList<MutacaoAtiva> lista = new ArrayList<>();
 		for (Mutacao m : Mutacao.instancias( hero )) {
 			if (m instanceof MutacaoAtiva) lista.add( (MutacaoAtiva) m );
 		}
+		//poderes dados por enxertos (o raio do Olho Maligno) entram na mesma barra
+		lista.addAll( Enxerto.poderes( hero ) );
 		return lista;
 	}
 
@@ -210,7 +213,7 @@ public class BarraDeMutacoes extends Component {
 		private int mostrado = Integer.MIN_VALUE;
 
 		BotaoDePoder( MutacaoAtiva poder ){
-			super( poder.tipo() == Mutacao.Tipo.MENTAL ? 0x6A4FA8 : 0x4E8F3A );
+			super( poder.corDoBotao() );
 			//o Tag pinta o fundo antes de guardar a cor: repinta com a cor certa
 			brightnessWithColor( 1f );
 			this.poder = poder;

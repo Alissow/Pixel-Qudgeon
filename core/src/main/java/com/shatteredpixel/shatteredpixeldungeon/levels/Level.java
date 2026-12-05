@@ -1501,6 +1501,7 @@ public abstract class Level implements Bundlable {
 					for (int i : PathFinder.NEIGHBOURS9) heroMindFov[p+i] = true;
 				}
 			}
+			Ganchos.verItens( this, c, heroMindFov );
 
 			for (TalismanOfForesight.CharAwareness a : c.buffs(TalismanOfForesight.CharAwareness.class)){
 				Char ch = (Char) Actor.findById(a.charID);

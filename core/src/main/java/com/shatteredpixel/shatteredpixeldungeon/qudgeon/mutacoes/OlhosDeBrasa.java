@@ -24,6 +24,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes;
 
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.Enxerto;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CamadasDoCorpo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.IconesQudgeon;
 
@@ -35,6 +37,17 @@ public class OlhosDeBrasa extends Mutacao {
 	@Override public Tipo tipo() { return Tipo.FISICA; }
 	@Override public Parte parte() { return Parte.OLHOS; }
 	@Override public int icone() { return IconesQudgeon.OLHOS_DE_BRASA; }
+
+	@Override
+	public int camada() {
+		//olhos enxertados tomam o lugar dos olhos de brasa
+		if (target == null || Enxerto.naParte( target, Parte.OLHOS ) != null) return -1;
+		switch (CamadasDoCorpo.cabeca( target )) {
+			case CamadasDoCorpo.CABECA_CAO:     return CamadasDoCorpo.BRASA_CAO;
+			case CamadasDoCorpo.CABECA_MORCEGO: return CamadasDoCorpo.BRASA_MORCEGO;
+			default:                            return CamadasDoCorpo.BRASA;
+		}
+	}
 
 	public static int alcance( int nivel ){
 		return 2 + nivel;

@@ -126,8 +126,8 @@ public class MutacaoIndicator extends Tag {
 			visible = !Mutacao.doCorpo( hero ).isEmpty() || PontosDeMutacao.pontos( hero ) > 0
 					|| !Enxerto.doCorpo( hero ).isEmpty();
 			int prontas = 0;
-			for (Mutacao m : Mutacao.instancias( hero )) {
-				if (m instanceof MutacaoAtiva && ((MutacaoAtiva) m).pronta()) prontas++;
+			for (MutacaoAtiva a : BarraDeMutacoes.ativas( hero )) {
+				if (a.pronta()) prontas++;
 			}
 			texto.text( prontas > 0 ? Integer.toString( prontas ) : "" );
 			texto.measure();
