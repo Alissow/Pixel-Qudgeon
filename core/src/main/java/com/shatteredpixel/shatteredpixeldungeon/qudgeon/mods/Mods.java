@@ -24,6 +24,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods;
 
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.moradores.Moradores;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
@@ -116,6 +117,7 @@ public class Mods {
 		} else if (item instanceof Armor && m instanceof ModArmadura) {
 			ModArmadura.instalar( (Armor) item, (ModArmadura) m );
 		}
+		Moradores.evento( Moradores.Evento.MOD );
 	}
 
 	public static void remover( Item item, Mod m ){
