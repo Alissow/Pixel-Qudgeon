@@ -902,6 +902,9 @@ public class GameScene extends PixelScene {
 			return;
 		}
 
+		//Pixel Qudgeon: tempo de tela da cópia, para o histórico das partidas
+		com.shatteredpixel.shatteredpixeldungeon.qudgeon.RegistroDePartidas.tempo( Game.elapsed );
+
 		super.update();
 
 		if (notifyDelay > 0) notifyDelay -= Game.elapsed;

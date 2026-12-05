@@ -117,6 +117,7 @@ public class Assets {
 		public static final String WINDOWS  = "messages/windows/windows";
 		public static final String QUDGEON  = "messages/qudgeon/qudgeon";
 		public static final String ROBOS    = "messages/qudgeon/robos";
+		public static final String HISTORICO = "messages/qudgeon/historico";
 	}
 
 	public static class Music {

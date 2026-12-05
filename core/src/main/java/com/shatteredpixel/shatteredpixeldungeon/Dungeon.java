@@ -81,6 +81,7 @@ import com.shatteredpixel.shatteredpixeldungeon.utils.DungeonSeed;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Abrigo;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.MemoriaDoArquivo;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.RegistroDePartidas;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.MembranaDeEco;
 import com.watabou.noosa.Game;
 import com.watabou.utils.BArray;
@@ -295,6 +296,7 @@ public class Dungeon {
 		//Pixel Qudgeon: construções do Abrigo e mutação do genoma
 		//(o Elevador pode mudar o andar inicial: depth deixa de ser 1)
 		Abrigo.inicioDaCopia( hero );
+		RegistroDePartidas.inicio( hero );
 	}
 
 	public static boolean isChallenged( int mask ) {
@@ -652,6 +654,7 @@ public class Dungeon {
 			bundle.put( GOLD, gold );
 			bundle.put( ENERGY, energy );
 			Abrigo.Copia.storeInBundle( bundle );
+			RegistroDePartidas.storeInBundle( bundle );
 
 			for (int d : droppedItems.keyArray()) {
 				bundle.put(Messages.format(DROPPED, d), droppedItems.get(d));
@@ -830,6 +833,7 @@ public class Dungeon {
 		gold = bundle.getInt( GOLD );
 		energy = bundle.getInt( ENERGY );
 		Abrigo.Copia.restoreFromBundle( bundle );
+		RegistroDePartidas.restoreFromBundle( bundle );
 
 		Statistics.restoreFromBundle( bundle );
 		Generator.restoreFromBundle( bundle );
@@ -888,6 +892,7 @@ public class Dungeon {
 			Statistics.gameWon = false;
 			//antes do ranking, que remove os buffs do herói (e com eles as mutações)
 			Abrigo.fimDaCopia( false );
+			RegistroDePartidas.fim( false, cause );
 			Rankings.INSTANCE.submit( false, cause );
 		}
 	}
@@ -900,6 +905,7 @@ public class Dungeon {
 		hero.belongings.identify();
 
 		Abrigo.fimDaCopia( true );
+		RegistroDePartidas.fim( true, cause );
 		Rankings.INSTANCE.submit( true, cause );
 	}
 

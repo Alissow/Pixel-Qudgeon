@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.RegistroDePartidas;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.efeitos.MutacaoFX;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.Enxerto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.IconesQudgeon;
@@ -209,6 +210,7 @@ public abstract class Mutacao extends Buff {
 		if (!podeEvoluir( hero )) return;
 		PontosDeMutacao.gastar( hero, custoEvolucao() );
 		nivel++;
+		RegistroDePartidas.evento( "evo", getClass().getSimpleName() + ":" + nivel );
 		aoEvoluir( hero );
 		MutacaoFX.evolucao( hero, this );
 		GLog.p( Messages.get( Mutacao.class, "evoluiu", name(), nivel ) );
@@ -314,6 +316,7 @@ public abstract class Mutacao extends Buff {
 
 		Mutacao m = Buff.affect( hero, mutacao );
 		m.aoGanhar( hero );
+		RegistroDePartidas.evento( m.tipo() == Tipo.DEFEITO ? "def" : "mut", mutacao );
 
 		if (m.tipo() == Tipo.DEFEITO) {
 			PontosDeMutacao.ganhar( hero, PONTOS_DO_DEFEITO );
