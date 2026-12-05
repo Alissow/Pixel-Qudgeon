@@ -51,6 +51,7 @@ import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Precognicao;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.PulsoTelecinetico;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Tremores;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.ModArma;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.robos.Robo;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.CaoDeEsgoto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.LagartoCarcereiro;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.Sanguessuga;
@@ -89,6 +90,7 @@ public class Ganchos {
 	//somado à rolagem de armadura (Hero.drRoll)
 	public static int armadura( Hero hero ){
 		int dr = PeleDeCasca.armaduraExtra( hero );
+		dr += Robo.projetor( hero );
 		dr -= PeleCamaleonica.armaduraPerdida( hero );
 		dr += ModArma.bloqueio( hero );
 		dr += EscamasDeSerpente.armadura( hero );
