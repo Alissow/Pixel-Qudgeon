@@ -32,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CamaraDeEnxerto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.SeivaMutagenica;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
 import com.watabou.utils.Bundle;
@@ -65,6 +66,8 @@ public class Abrigo {
 	public static int vitorias;
 	public static boolean permamorte;
 	public static Class<? extends Mutacao> genoma;
+	//parada do Elevador escolhida para as próximas cópias (0 = sem elevador, andar 1)
+	public static int parada;
 
 	//resumo da última cópia que terminou, usado na janela de fim e na escolha do genoma
 	public static Resultado ultima;
@@ -93,24 +96,34 @@ public class Abrigo {
 		public static int numero;
 		public static int fragmentos;
 		public static boolean permamorte;
+		//andar onde a cópia começou (o Elevador pode deixá-la mais fundo)
+		public static int inicio = 1;
 		//evita creditar a mesma morte duas vezes
 		private static boolean encerrada;
 
 		private static final String NUMERO      = "qudgeon_copia";
 		private static final String FRAGMENTOS  = "qudgeon_fragmentos";
 		private static final String PERMAMORTE  = "qudgeon_permamorte";
+		private static final String INICIO      = "qudgeon_inicio";
 
 		public static void storeInBundle( Bundle bundle ){
 			bundle.put( NUMERO, numero );
 			bundle.put( FRAGMENTOS, fragmentos );
 			bundle.put( PERMAMORTE, permamorte );
+			bundle.put( INICIO, inicio );
 		}
 
 		public static void restoreFromBundle( Bundle bundle ){
 			numero      = bundle.getInt( NUMERO );
 			fragmentos  = bundle.getInt( FRAGMENTOS );
 			permamorte  = bundle.getBoolean( PERMAMORTE );
+			//jogos salvos antes do Elevador não têm a chave: começaram no andar 1
+			inicio      = bundle.contains( INICIO ) ? bundle.getInt( INICIO ) : 1;
 			encerrada   = false;
+		}
+
+		public static int andarInicial(){
+			return Math.max( 1, inicio );
 		}
 
 		public static boolean temMeta(){
@@ -249,7 +262,15 @@ public class Abrigo {
 		//uma escolha de genoma não feita expira quando a próxima cópia nasce
 		ultima = null;
 
+		Copia.inicio = 1;
 		if (!permamorte) {
+			//o Elevador vem antes das outras construções: ele troca a armadura que a Bancada melhora
+			int andar = Elevador.andarDaProxima();
+			if (andar > 1) {
+				Elevador.equipar( hero, andar );
+				Copia.inicio = andar;
+				Dungeon.depth = andar;
+			}
 			aplicarConstrucoes( hero );
 			if (genoma != null) {
 				Buff.affect( hero, genoma );
@@ -281,6 +302,8 @@ public class Abrigo {
 		if (estufa >= 1) {
 			new SeivaMutagenica().quantity( estufa >= 3 ? 2 : 1 ).collect();
 		}
+
+		CamaraDeEnxerto.aplicar( hero );
 	}
 
 	//chamado quando a cópia morre (Dungeon.fail) ou vence (Dungeon.win)
@@ -295,12 +318,14 @@ public class Abrigo {
 		r.permamorte = Copia.permamorte;
 		r.andar = Math.max( Statistics.deepestFloor, Dungeon.depth );
 		r.coletados = Copia.fragmentos;
-		r.bonus = r.andar + (vitoria ? BONUS_VITORIA : 0);
+		//o bônus conta só os andares que a cópia percorreu: descer de elevador não rende fragmentos
+		r.bonus = Math.max( 0, r.andar - Copia.andarInicial() + 1 ) + (vitoria ? BONUS_VITORIA : 0);
 		if (!r.permamorte) {
 			//defeitos não vão para o genoma
 			for (Class<? extends Mutacao> m : Mutacao.doCorpo( Dungeon.hero )) {
 				if (Mutacao.exemplo( m ).tipo() != Mutacao.Tipo.DEFEITO) r.mutacoes.add( m );
 			}
+			CamaraDeEnxerto.registrarCorpo( Dungeon.hero );
 		}
 		r.genomaDecidido = r.mutacoes.isEmpty();
 
@@ -331,6 +356,24 @@ public class Abrigo {
 		salvar();
 	}
 
+	// ---- Elevador ----
+
+	public static void escolherParada( int p ){
+		carregar();
+		parada = Math.max( 0, Math.min( p, Elevador.PARADAS.length - 1 ) );
+		salvar();
+	}
+
+	//chamado quando uma cópia chega a um andar mais fundo que todos os anteriores dela,
+	//para o recorde (que libera as paradas do Elevador) valer mesmo antes da cópia morrer
+	public static void alcancou( int andar ){
+		carregar();
+		if (andar > recorde) {
+			recorde = andar;
+			salvar();
+		}
+	}
+
 	// ---- arquivo ----
 
 	private static final String FRAGMENTOS  = "fragmentos";
@@ -341,6 +384,7 @@ public class Abrigo {
 	private static final String PERMAMORTE  = "permamorte";
 	private static final String GENOMA      = "genoma";
 	private static final String MOLDES      = "moldes";
+	private static final String PARADA      = "parada";
 	private static final String ULTIMA      = "ultima";
 
 	private static final String R_COPIA     = "copia";
@@ -379,6 +423,7 @@ public class Abrigo {
 					}
 				}
 			}
+			parada      = b.getInt( PARADA );
 
 			ultima = null;
 			if (b.contains( ULTIMA )) {
@@ -400,6 +445,8 @@ public class Abrigo {
 				ultima = r;
 			}
 
+			CamaraDeEnxerto.carregar( b );
+
 		} catch (IOException e) {
 			//primeira vez: o Abrigo começa com alguns fragmentos para a primeira construção
 			fragmentos = FRAGMENTOS_INICIAIS;
@@ -408,7 +455,9 @@ public class Abrigo {
 			permamorte = false;
 			genoma = null;
 			moldes.clear();
+			parada = 0;
 			ultima = null;
+			CamaraDeEnxerto.limpar();
 		}
 	}
 
@@ -428,6 +477,7 @@ public class Abrigo {
 		int i = 0;
 		for (HeroClass cl : moldes) nomes[i++] = cl.name();
 		b.put( MOLDES, nomes );
+		b.put( PARADA, parada );
 
 		if (ultima != null) {
 			Bundle u = new Bundle();
@@ -441,6 +491,8 @@ public class Abrigo {
 			u.put( R_DECIDIDO, ultima.genomaDecidido );
 			b.put( ULTIMA, u );
 		}
+
+		CamaraDeEnxerto.salvar( b );
 
 		try {
 			FileUtils.bundleToFile( ARQUIVO, b );

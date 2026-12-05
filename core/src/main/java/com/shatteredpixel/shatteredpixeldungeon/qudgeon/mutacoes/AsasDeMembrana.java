@@ -24,6 +24,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes;
 
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CamadasDoCorpo;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -45,6 +46,11 @@ public class AsasDeMembrana extends MutacaoAtiva {
 	@Override public Tipo tipo() { return Tipo.FISICA; }
 	@Override public Parte parte() { return Parte.COSTAS; }
 	@Override public int icone() { return IconesQudgeon.ASAS; }
+
+	@Override
+	public int camada() {
+		return CamadasDoCorpo.ASAS;
+	}
 
 	public static int duracao( int nivel ){ return 6 + 3 * nivel; }
 

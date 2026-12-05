@@ -24,6 +24,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes;
 
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CamadasDoCorpo;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -38,6 +39,12 @@ public class MembranaDeEco extends Mutacao {
 	@Override public Tipo tipo() { return Tipo.FISICA; }
 	@Override public Parte parte() { return Parte.CABECA; }
 	@Override public int icone() { return IconesQudgeon.MEMBRANA_DE_ECO; }
+
+	@Override
+	public int camada() {
+		//numa cabeça enxertada a orelha é a do bicho
+		return CamadasDoCorpo.cabeca( target ) == CamadasDoCorpo.CABECA_HUMANA ? CamadasDoCorpo.ECO : -1;
+	}
 
 	public static int raio( int nivel ){
 		return 3 + nivel;

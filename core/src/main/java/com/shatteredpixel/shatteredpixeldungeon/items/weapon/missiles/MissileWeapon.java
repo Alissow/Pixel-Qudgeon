@@ -54,6 +54,8 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.InventoryPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.ModArma;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.Mods;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
@@ -411,6 +413,8 @@ abstract public class MissileWeapon extends Weapon {
 	protected void rangedHit( Char enemy, int cell ){
 		decrementDurability();
 		if (durability > 0 && !spawnedForEffect){
+			//Pixel Qudgeon: o carretel às vezes puxa a arma de volta para a mochila
+			if (ModArma.puxarDeVolta(this, cell)) return;
 			//ALL projectiles stick to the vault boss elemental, as it has custom logic for it
 			boolean doesStick = sticky || enemy instanceof VaultBossElemental;
 			//attempt to stick the missile weapon to the enemy, just drop it if we can't.
@@ -468,6 +472,9 @@ abstract public class MissileWeapon extends Weapon {
 		if (Dungeon.hero != null) {
 			usages *= RingOfSharpshooting.durabilityMultiplier( Dungeon.hero );
 		}
+
+		//Pixel Qudgeon: a ponta reforçada dura mais
+		usages *= ModArma.durabilidade(this);
 
 		if (enchantment instanceof Crystal){
 			usages = Math.min(usages/2f, 30); //cannot exceed 30 uses with crystal enchant
@@ -534,6 +541,8 @@ abstract public class MissileWeapon extends Weapon {
 	@Override
 	public int damageRoll(Char owner) {
 		int damage = augment.damageFactor(super.damageRoll( owner ));
+		//Pixel Qudgeon: mods de sucata (gume temperado)
+		damage = ModArma.dano(this, damage);
 		
 		if (owner instanceof Hero) {
 			int exStr = ((Hero)owner).STR() - STRReq();
@@ -718,6 +727,9 @@ abstract public class MissileWeapon extends Weapon {
 			}
 		}
 		
+		//Pixel Qudgeon: encaixes e mods de sucata
+		info += Mods.paragrafo(this);
+
 		return info;
 	}
 

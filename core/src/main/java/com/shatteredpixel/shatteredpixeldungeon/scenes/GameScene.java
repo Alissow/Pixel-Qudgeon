@@ -126,6 +126,7 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Abrigo;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Elevador;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.AutoExplorar;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.MemoriaDoArquivo;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.BarraDeMutacoes;
@@ -631,6 +632,8 @@ public class GameScene extends PixelScene {
 				Sample.INSTANCE.play(Assets.Sounds.DESCEND);
 				//Pixel Qudgeon: avisa quantas poções e pergaminhos o Arquivo lembrou
 				MemoriaDoArquivo.anunciar();
+				//e o recorde do Abrigo (paradas do Elevador), com o aviso da chegada de elevador
+				Elevador.novoAndar();
 				
 				for (Char ch : Actor.chars()){
 					if (ch instanceof DriedRose.GhostHero){

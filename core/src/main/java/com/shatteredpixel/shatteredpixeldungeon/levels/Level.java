@@ -104,6 +104,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Abrigo;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Elevador;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.FragmentoDeMemoria;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.SeivaMutagenica;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Ganchos;
@@ -614,6 +615,11 @@ public abstract class Level implements Bundlable {
 	public boolean activateTransition(Hero hero, LevelTransition transition){
 		if (locked){
 			return false;
+		}
+
+		//Pixel Qudgeon: no andar onde o Elevador deixou a cópia, a escada de subida é o elevador
+		if (Elevador.ehSubida(transition)){
+			return Elevador.subir(hero);
 		}
 
 		beforeTransition();
@@ -1501,6 +1507,7 @@ public abstract class Level implements Bundlable {
 					for (int i : PathFinder.NEIGHBOURS9) heroMindFov[p+i] = true;
 				}
 			}
+			Ganchos.verItens( this, c, heroMindFov );
 
 			for (TalismanOfForesight.CharAwareness a : c.buffs(TalismanOfForesight.CharAwareness.class)){
 				Char ch = (Char) Actor.findById(a.charID);

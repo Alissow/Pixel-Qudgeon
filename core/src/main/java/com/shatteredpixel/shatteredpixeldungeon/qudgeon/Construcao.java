@@ -25,8 +25,10 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon;
 
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CamaraDeEnxerto;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.watabou.noosa.Image;
 
 import java.util.Locale;
@@ -38,7 +40,10 @@ public enum Construcao {
 	ENFERMARIA  ( ItemSpriteSheet.POTION_CRIMSON ),
 	BANCADA     ( ItemSpriteSheet.ARTIFACT_TOOLKIT ),
 	ESTUFA      ( ItemSpriteSheet.SEIVA ),
-	ARQUIVO     ( ItemSpriteSheet.ARTIFACT_SPELLBOOK );
+	ARQUIVO     ( ItemSpriteSheet.ARTIFACT_SPELLBOOK ),
+	CAMARA      ( ItemSpriteSheet.AMOSTRA ),
+	//cada nível abre uma parada (ver Elevador); custa mais porque encurta as runs
+	ELEVADOR    ( -1, new int[]{10, 15, 25} );
 
 	public static final int NIVEL_MAX = 3;
 
@@ -46,19 +51,27 @@ public enum Construcao {
 	private static final int[] CUSTOS = {5, 10, 20};
 
 	private final int sprite;
+	//custos próprios; null usa CUSTOS
+	private final int[] custos;
 
 	Construcao( int sprite ){
+		this( sprite, null );
+	}
+
+	Construcao( int sprite, int[] custos ){
 		this.sprite = sprite;
+		this.custos = custos;
 	}
 
 	public Image icone(){
+		if (this == ELEVADOR) return Icons.get( Icons.STAIRS );
 		return new ItemSprite( sprite );
 	}
 
 	//-1 quando já está no nível máximo
 	public int custo( int nivelAtual ){
 		if (nivelAtual >= NIVEL_MAX) return -1;
-		return CUSTOS[nivelAtual];
+		return (custos != null ? custos : CUSTOS)[nivelAtual];
 	}
 
 	private String chave( String sufixo ){
@@ -71,6 +84,14 @@ public enum Construcao {
 
 	public String descricao(){
 		return Messages.get(Construcao.class, chave("desc"));
+	}
+
+	//linha curta do Abrigo: o efeito do nível, o que a Câmara de Enxerto vai imprimir
+	//ou a parada escolhida no Elevador
+	public String resumo( int nivel ){
+		if (this == CAMARA && nivel > 0) return CamaraDeEnxerto.resumo();
+		if (this == ELEVADOR && nivel > 0) return Elevador.resumo();
+		return efeito( nivel );
 	}
 
 	//o que a construção faz no nível dado; nível 0 tem texto próprio

@@ -37,10 +37,11 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
-import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.ModArma;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.Mods;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.robos.Oficina;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.WndModificar;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -51,12 +52,13 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
-//Sucata: peças, molas e fios. Com ela se montam mods nas armas corpo a corpo.
+//Sucata: peças, molas e fios. Com ela se montam mods em armas (corpo a corpo e de arremesso), varinhas e armaduras.
 //Vem do chão dos andares, de inimigos (muito dos robôs) e de desmontar armas e armaduras.
 public class Sucata extends Item {
 
 	public static final String AC_MODIFICAR = "MODIFICAR";
 	public static final String AC_DESMONTAR = "DESMONTAR";
+	public static final String AC_MONTAR = "MONTAR";
 
 	public static final float CHANCE_INIMIGO = 0.10f;
 
@@ -80,6 +82,7 @@ public class Sucata extends Item {
 		ArrayList<String> actions = super.actions( hero );
 		actions.add( AC_MODIFICAR );
 		actions.add( AC_DESMONTAR );
+		actions.add( AC_MONTAR );
 		return actions;
 	}
 
@@ -96,13 +99,13 @@ public class Sucata extends Item {
 
 				@Override
 				public boolean itemSelectable( Item item ) {
-					return item instanceof Weapon && ModArma.aceita( (Weapon) item );
+					return Mods.aceita( item );
 				}
 
 				@Override
 				public void onSelect( Item item ) {
-					if (item instanceof Weapon) {
-						GameScene.show( new WndModificar( (Weapon) item ) );
+					if (item != null && Mods.aceita( item )) {
+						WndModificar.abrir( item );
 					}
 				}
 			} );
@@ -124,22 +127,31 @@ public class Sucata extends Item {
 					if (item != null) desmontar( hero, item );
 				}
 			} );
+
+		} else if (action.equals( AC_MONTAR )) {
+			//robôs e drones companheiros: qudgeon/robos
+			Oficina.abrir( hero );
 		}
 	}
 
-	//quanta sucata um item rende ao ser desmontado (0 = não pode)
+	//quanta sucata um item rende ao ser desmontado (0 = não pode). Os mods montados devolvem metade do preço.
 	public static int rende( Item item ){
 		if (item == null || item.unique) return 0;
 		int nivel = Math.max( 0, item.level() );
 		if (item instanceof MeleeWeapon) {
 			MeleeWeapon w = (MeleeWeapon) item;
-			int total = w.tier + nivel + (w.enchantment != null ? 2 : 0);
-			for (ModArma m : w.mods) total += m.custo / 2;
-			return total;
+			return w.tier + nivel + (w.enchantment != null ? 2 : 0) + Mods.reembolso( w );
+		}
+		if (item instanceof MissileWeapon && Mods.aceita( item )) {
+			//um jogo completo de armas de arremesso rende como uma arma do mesmo tier
+			MissileWeapon w = (MissileWeapon) item;
+			int base = w.tier + nivel + (w.enchantment != null ? 2 : 0);
+			return Math.max( 1, Math.round( base * w.quantity() / (float) w.defaultQuantity() ) )
+					+ Mods.reembolso( w );
 		}
 		if (item instanceof Armor) {
 			Armor a = (Armor) item;
-			return a.tier + nivel + (a.glyph != null ? 2 : 0);
+			return a.tier + nivel + (a.glyph != null ? 2 : 0) + Mods.reembolso( a );
 		}
 		return 0;
 	}

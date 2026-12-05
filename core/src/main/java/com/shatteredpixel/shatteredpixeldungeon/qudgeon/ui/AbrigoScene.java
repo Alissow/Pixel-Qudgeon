@@ -31,6 +31,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Abrigo;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Construcao;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Elevador;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CamaraDeEnxerto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.FragmentoDeMemoria;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.HeroSelectScene;
@@ -126,13 +128,22 @@ public class AbrigoScene extends PixelScene {
 
 		for (final Construcao c : Construcao.values()) {
 			int nv = Abrigo.nivel( c );
-			LinhaAbrigo linha = new LinhaAbrigo( c.icone(), c.nome(), c.efeito( nv ),
+			LinhaAbrigo linha = new LinhaAbrigo( c.icone(), c.nome(), c.resumo( nv ),
 					Messages.get( this, "nivel", nv, Construcao.NIVEL_MAX ) ) {
 				@Override
 				protected void onClick() {
-					ShatteredPixelDungeon.scene().addToFront( new WndConstrucao( c ) );
+					if (c == Construcao.CAMARA) {
+						ShatteredPixelDungeon.scene().addToFront( new WndCamara() );
+					} else if (c == Construcao.ELEVADOR) {
+						ShatteredPixelDungeon.scene().addToFront( new WndElevador() );
+					} else {
+						ShatteredPixelDungeon.scene().addToFront( new WndConstrucao( c ) );
+					}
 				}
 			};
+			if (c == Construcao.CAMARA && CamaraDeEnxerto.esperandoEscolha()) {
+				linha.corDoDetalhe( Window.TITLE_COLOR );
+			}
 			if (Abrigo.podeMelhorar( c )) {
 				linha.corDoMarcador( FragmentoDeMemoria.COR );
 			} else if (nv >= Construcao.NIVEL_MAX) {
@@ -190,7 +201,10 @@ public class AbrigoScene extends PixelScene {
 			}
 		};
 
-		StyledButton descer = new StyledButton( Chrome.Type.GREY_BUTTON_TR, Messages.get( this, "descer" ) ) {
+		int andarInicial = Elevador.andarEscolhido();
+		StyledButton descer = new StyledButton( Chrome.Type.GREY_BUTTON_TR, andarInicial > 1
+				? Messages.get( this, "descer_elevador", andarInicial )
+				: Messages.get( this, "descer" ) ) {
 			@Override
 			protected void onClick() {
 				comecar();

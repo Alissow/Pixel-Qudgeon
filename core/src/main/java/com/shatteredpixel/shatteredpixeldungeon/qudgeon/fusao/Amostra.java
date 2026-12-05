@@ -25,10 +25,14 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.BesouroCouraca;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.CaoDeEsgoto;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.CorvoDeForja;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.SalamandraDeForja;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.LagartoCarcereiro;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.Sanguessuga;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -78,6 +82,16 @@ public class Amostra extends Item {
 				+ "\n\n" + Messages.get( Enxerto.class, "instinto", e.instinto( 1 ) );
 	}
 
+	//pegar a amostra registra o tecido do bicho na Câmara de Enxerto do Abrigo
+	@Override
+	public boolean doPickUp( Hero hero, int pos ) {
+		if (super.doPickUp( hero, pos )) {
+			CamaraDeEnxerto.registrar( enxerto, true );
+			return true;
+		}
+		return false;
+	}
+
 	@Override
 	public boolean isUpgradable() {
 		return false;
@@ -123,6 +137,7 @@ public class Amostra extends Item {
 
 	//os bichos criados pelo Pixel Qudgeon soltam amostra com mais frequência
 	private static boolean bichoNovo( Mob mob ){
-		return mob instanceof CaoDeEsgoto || mob instanceof LagartoCarcereiro || mob instanceof Sanguessuga;
+		return mob instanceof CaoDeEsgoto || mob instanceof LagartoCarcereiro || mob instanceof Sanguessuga
+				|| mob instanceof BesouroCouraca || mob instanceof CorvoDeForja || mob instanceof SalamandraDeForja;
 	}
 }

@@ -37,6 +37,11 @@ public class PeleDeCasca extends Mutacao {
 	@Override public Parte parte() { return Parte.PELE; }
 	@Override public int icone() { return IconesQudgeon.PELE_DE_CASCA; }
 
+	@Override
+	public String pele() {
+		return "casca";
+	}
+
 	public static int maximo( int nivel ){
 		return 2 + nivel;
 	}

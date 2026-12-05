@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.efeitos.MutacaoFX;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.Enxerto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.IconesQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.MutacaoIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -129,6 +130,16 @@ public abstract class Mutacao extends Buff {
 
 	public boolean ativa(){
 		return false;
+	}
+
+	//parte desenhada junto com o herói (CamadasDoCorpo), ou -1. Os enxertos são desenhados por cima.
+	public int camada(){
+		return -1;
+	}
+
+	//pele trocada nas folhas do herói ("casca"), ou null. Um enxerto de pele tem prioridade.
+	public String pele(){
+		return null;
 	}
 
 	public int nivelMax(){
@@ -315,7 +326,8 @@ public abstract class Mutacao extends Buff {
 		MutacaoFX.ganho( hero, m );
 		MutacaoIndicator.atualizar();
 
-		atualizarVisao( hero );
+		//refaz o sprite (algumas mutações aparecem no corpo) e o que o herói enxerga
+		Enxerto.atualizarCorpo( hero );
 	}
 
 	//várias mutações mudam o que o herói enxerga na hora
