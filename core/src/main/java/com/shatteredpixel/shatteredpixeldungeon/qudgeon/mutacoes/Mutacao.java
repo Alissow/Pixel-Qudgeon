@@ -24,6 +24,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes;
 
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.moradores.Moradores;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -329,6 +330,7 @@ public abstract class Mutacao extends Buff {
 
 		//refaz o sprite (algumas mutações aparecem no corpo) e o que o herói enxerga
 		Enxerto.atualizarCorpo( hero );
+		Moradores.verificar();
 	}
 
 	//várias mutações mudam o que o herói enxerga na hora

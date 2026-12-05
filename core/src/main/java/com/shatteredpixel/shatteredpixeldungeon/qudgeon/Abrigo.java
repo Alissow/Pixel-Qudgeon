@@ -34,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CamaraDeEnxerto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.SeivaMutagenica;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.moradores.Moradores;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.FileUtils;
@@ -111,6 +112,7 @@ public class Abrigo {
 			bundle.put( FRAGMENTOS, fragmentos );
 			bundle.put( PERMAMORTE, permamorte );
 			bundle.put( INICIO, inicio );
+			Moradores.Copia.storeInBundle( bundle );
 		}
 
 		public static void restoreFromBundle( Bundle bundle ){
@@ -120,6 +122,7 @@ public class Abrigo {
 			//jogos salvos antes do Elevador não têm a chave: começaram no andar 1
 			inicio      = bundle.contains( INICIO ) ? bundle.getInt( INICIO ) : 1;
 			encerrada   = false;
+			Moradores.Copia.restoreFromBundle( bundle );
 		}
 
 		public static int andarInicial(){
@@ -276,6 +279,8 @@ public class Abrigo {
 				Buff.affect( hero, genoma );
 			}
 		}
+		//contadores das missões dos moradores e, fora do Permamorte, os favores de quem terminou o arco
+		Moradores.inicioDaCopia( hero, !permamorte );
 
 		salvar();
 	}
@@ -326,6 +331,9 @@ public class Abrigo {
 				if (Mutacao.exemplo( m ).tipo() != Mutacao.Tipo.DEFEITO) r.mutacoes.add( m );
 			}
 			CamaraDeEnxerto.registrarCorpo( Dungeon.hero );
+			//favor de Eco e o Amuleto que uma vitória traz para o Abrigo
+			r.bonus += Moradores.bonusDeFragmentos( r.coletados + r.bonus );
+			Moradores.fimDaCopia( vitoria );
 		}
 		r.genomaDecidido = r.mutacoes.isEmpty();
 
@@ -446,6 +454,7 @@ public class Abrigo {
 			}
 
 			CamaraDeEnxerto.carregar( b );
+			Moradores.carregar( b );
 
 		} catch (IOException e) {
 			//primeira vez: o Abrigo começa com alguns fragmentos para a primeira construção
@@ -458,6 +467,7 @@ public class Abrigo {
 			parada = 0;
 			ultima = null;
 			CamaraDeEnxerto.limpar();
+			Moradores.limpar();
 		}
 	}
 
@@ -493,6 +503,7 @@ public class Abrigo {
 		}
 
 		CamaraDeEnxerto.salvar( b );
+		Moradores.salvar( b );
 
 		try {
 			FileUtils.bundleToFile( ARQUIVO, b );
