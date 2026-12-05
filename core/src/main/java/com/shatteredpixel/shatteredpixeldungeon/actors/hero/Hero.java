@@ -1762,6 +1762,7 @@ public class Hero extends Char {
 		ArrayList<Mob> visible = new ArrayList<>();
 
 		boolean newMob = false;
+		ArrayList<Mob> novos = new ArrayList<>();
 
 		Mob target = null;
 		for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])) {
@@ -1773,6 +1774,7 @@ public class Hero extends Char {
 				visible.add(m);
 				if (!visibleEnemies.contains( m )) {
 					newMob = true;
+					novos.add( m );
 				}
 
 				//only do a simple check for mind visioned enemies, better performance
@@ -1801,7 +1803,8 @@ public class Hero extends Char {
 			QuickSlotButton.target(target);
 		}
 		
-		if (newMob) {
+		//Pixel Qudgeon: no auto-explorar só interrompe quem aparece na tela
+		if (newMob && !AutoExplorar.ignorarNovosInimigos( novos )) {
 			if (resting){
 				Dungeon.observe();
 			}
