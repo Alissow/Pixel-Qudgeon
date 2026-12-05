@@ -182,6 +182,7 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndTradeItem;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.AutoExplorar;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Ganchos;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.ModVarinha;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.tweeners.Delayer;
@@ -1560,6 +1561,7 @@ public class Hero extends Char {
 
 		damage = Talent.onAttackProc( this, enemy, damage );
 		damage = Ganchos.atacou( this, enemy, damage );
+		ModVarinha.golpeou( this, wep );
 
 		if (wep != null) {
 			damage = wep.proc( this, enemy, damage );

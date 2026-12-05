@@ -65,6 +65,8 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.ModVarinha;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.Mods;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
@@ -89,6 +91,9 @@ public abstract class Wand extends Item {
 	
 	public boolean curseInfusionBonus = false;
 	public int resinBonus = 0;
+
+	//Pixel Qudgeon: mods montados com sucata
+	public ArrayList<ModVarinha> mods = new ArrayList<>();
 
 	private static final int USES_TO_ID = 10;
 	private float usesLeftToID = USES_TO_ID;
@@ -310,6 +315,9 @@ public abstract class Wand extends Item {
 			desc += "\n\n" + Messages.get(this, "bmage_desc");
 		}
 
+		//Pixel Qudgeon: encaixes e mods de sucata
+		desc += Mods.paragrafo(this);
+
 		return desc;
 	}
 
@@ -426,7 +434,8 @@ public abstract class Wand extends Item {
 	}
 
 	public void updateLevel() {
-		maxCharges = Math.min( initialCharges() + level(), 10 );
+		//Pixel Qudgeon: a célula de carga soma uma carga
+		maxCharges = Math.min( initialCharges() + level(), 10 ) + ModVarinha.cargasExtras(this);
 		curCharges = Math.min( curCharges, maxCharges );
 	}
 	
@@ -486,7 +495,8 @@ public abstract class Wand extends Item {
 			}
 		}
 		
-		curCharges -= cursed ? 1 : chargesPerCast();
+		//Pixel Qudgeon: capacitor e bateria de reserva
+		curCharges -= ModVarinha.cargasGastas(this, cursed ? 1 : chargesPerCast());
 
 		//remove magic charge at a higher priority, if we are benefiting from it are and not the
 		//wand that just applied it
@@ -610,11 +620,14 @@ public abstract class Wand extends Item {
 		bundle.put( PARTIALCHARGE , partialCharge );
 		bundle.put( CURSE_INFUSION_BONUS, curseInfusionBonus );
 		bundle.put( RESIN_BONUS, resinBonus );
+		ModVarinha.guardar( this, bundle );
 	}
 	
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
+		//Pixel Qudgeon: antes de updateLevel, que conta a célula de carga
+		ModVarinha.restaurar( this, bundle );
 		usesLeftToID = bundle.getInt( USES_LEFT_TO_ID );
 		availableUsesToID = bundle.getInt( AVAILABLE_USES );
 		curseInfusionBonus = bundle.getBoolean(CURSE_INFUSION_BONUS);
@@ -850,6 +863,8 @@ public abstract class Wand extends Item {
 			if (Regeneration.regenOn()) {
 				float chargeToGain = (1f / turnsToCharge);
 				chargeToGain *= RingOfEnergy.rechargeSpeedMultiplier(target);
+				//Pixel Qudgeon: o dínamo recarrega mais rápido
+				chargeToGain *= ModVarinha.recarga(Wand.this);
 
 				if (target instanceof Hero
 						&& ((Hero) target).heroClass != HeroClass.CLERIC

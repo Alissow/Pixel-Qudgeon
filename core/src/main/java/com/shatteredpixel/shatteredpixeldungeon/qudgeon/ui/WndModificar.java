@@ -31,11 +31,14 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.efeitos.Onda;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.Sucata;
-import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.ModArma;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.Mod;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.Mods;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
@@ -52,7 +55,8 @@ import com.watabou.noosa.ui.Component;
 
 import java.util.ArrayList;
 
-//Bancada portátil: mostra os encaixes da arma e os mods que dá para montar com a sucata da mochila.
+//Bancada portátil: mostra os encaixes do item (arma, arma de arremesso, varinha ou armadura)
+//e os mods que dá para montar nele com a sucata da mochila.
 public class WndModificar extends Window {
 
 	private static final int WIDTH_P = 126;
@@ -60,21 +64,25 @@ public class WndModificar extends Window {
 	private static final int ALTURA_LINHA = 18;
 	private static final int GAP = 2;
 
-	private final Weapon arma;
+	private final Item item;
 
-	public WndModificar( final Weapon arma ){
+	public WndModificar( final Item item ){
 		super();
-		this.arma = arma;
+		this.item = item;
 		int largura = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
 		final Hero hero = Dungeon.hero;
 
-		IconTitle titulo = new IconTitle( arma );
+		IconTitle titulo = new IconTitle( item );
 		titulo.setRect( 0, 0, largura, 0 );
 		add( titulo );
 		float y = titulo.bottom() + GAP;
 
-		RenderedTextBlock info = PixelScene.renderTextBlock( Messages.get( this, "info",
-				arma.mods.size(), ModArma.encaixes( arma ), sucata( hero ) ), 6 );
+		String texto = Messages.get( this, "info",
+				Mods.instalados( item ).size(), Mods.encaixes( item ), sucata( hero ) );
+		if (item instanceof MissileWeapon) {
+			texto += " " + Messages.get( this, "info_arremesso" );
+		}
+		RenderedTextBlock info = PixelScene.renderTextBlock( texto, 6 );
 		info.maxWidth( largura );
 		info.setPos( 0, y );
 		add( info );
@@ -83,10 +91,7 @@ public class WndModificar extends Window {
 		Component conteudo = new Component();
 		final ArrayList<Linha> linhas = new ArrayList<>();
 		float cy = 0;
-		//instalados primeiro, depois o resto
-		ArrayList<ModArma> ordem = new ArrayList<>( arma.mods );
-		for (ModArma m : ModArma.values()) if (!ordem.contains( m )) ordem.add( m );
-		for (ModArma m : ordem) {
+		for (Mod m : Mods.opcoes( item )) {
 			Linha l = new Linha( m, hero );
 			l.setRect( 0, cy, largura, ALTURA_LINHA );
 			conteudo.add( l );
@@ -118,10 +123,31 @@ public class WndModificar extends Window {
 		return s == null ? 0 : s.quantity();
 	}
 
-	private void escolher( final ModArma m, final Hero hero ){
-		final boolean instalado = arma.mods.contains( m );
-		final boolean cabe = arma.mods.size() < ModArma.encaixes( arma );
-		final boolean podePagar = sucata( hero ) >= m.custo;
+	//abre a bancada certa: o cajado do mago pergunta se o mod vai no cajado ou na varinha dentro dele
+	public static void abrir( final Item item ){
+		if (item instanceof MagesStaff && ((MagesStaff) item).imbuedWand() != null) {
+			final MagesStaff cajado = (MagesStaff) item;
+			final Wand varinha = cajado.imbuedWand();
+			GameScene.show( new WndOptions( new ItemSprite( cajado ),
+					Messages.titleCase( cajado.name() ),
+					Messages.get( WndModificar.class, "cajado_pergunta" ),
+					Messages.get( WndModificar.class, "cajado_arma" ),
+					Messages.get( WndModificar.class, "cajado_varinha" ) ) {
+				@Override
+				protected void onSelect( int index ) {
+					GameScene.show( new WndModificar( index == 0 ? cajado : varinha ) );
+				}
+			} );
+		} else {
+			GameScene.show( new WndModificar( item ) );
+		}
+	}
+
+	private void escolher( final Mod m, final Hero hero ){
+		final boolean instalado = Mods.instalado( item, m );
+		final boolean cabe = Mods.instalados( item ).size() < Mods.encaixes( item );
+		final int custo = Mods.custo( item, m );
+		final boolean podePagar = sucata( hero ) >= custo;
 
 		String texto = m.desc() + "\n\n";
 		String botao;
@@ -132,35 +158,35 @@ public class WndModificar extends Window {
 			texto += Messages.get( this, "sem_encaixe" );
 			botao = null;
 		} else if (!podePagar) {
-			texto += Messages.get( this, "sem_sucata", m.custo, sucata( hero ) );
+			texto += Messages.get( this, "sem_sucata", custo, sucata( hero ) );
 			botao = null;
 		} else {
-			botao = Messages.get( this, "instalar", m.custo );
+			botao = Messages.get( this, "instalar", custo );
 		}
 
 		String[] opcoes = botao == null ? new String[0] : new String[]{ botao };
-		GameScene.show( new WndOptions( IconesQudgeon.get( m.icone() ), m.nome(), texto, opcoes ) {
+		GameScene.show( new WndOptions( m.icone(), m.nome(), texto, opcoes ) {
 			@Override
 			protected void onSelect( int index ) {
 				if (instalado) {
-					ModArma.remover( arma, m );
+					Mods.remover( item, m );
 					GLog.i( Messages.get( WndModificar.class, "removeu", m.nome() ) );
 					Sample.INSTANCE.play( Assets.Sounds.UNLOCK, 1f, 0.7f );
 				} else {
 					Sucata s = hero.belongings.getItem( Sucata.class );
-					if (s == null || s.quantity() < m.custo) return;
-					if (s.quantity() == m.custo) {
+					if (s == null || s.quantity() < custo || !Mods.podeInstalar( item, m )) return;
+					if (s.quantity() == custo) {
 						s.detachAll( hero.belongings.backpack );
 					} else {
-						s.quantity( s.quantity() - m.custo );
+						s.quantity( s.quantity() - custo );
 					}
-					ModArma.instalar( arma, m );
+					Mods.instalar( item, m );
 					efeito( hero );
-					GLog.p( Messages.get( WndModificar.class, "instalou", m.nome(), arma.name() ) );
+					GLog.p( Messages.get( WndModificar.class, "instalou", m.nome(), item.name() ) );
 				}
 				Item.updateQuickslot();
 				WndModificar.this.hide();
-				GameScene.show( new WndModificar( arma ) );
+				GameScene.show( new WndModificar( item ) );
 			}
 		} );
 	}
@@ -179,28 +205,29 @@ public class WndModificar extends Window {
 
 	private class Linha extends Component {
 
-		final ModArma mod;
+		final Mod mod;
 		private ColorBlock fundo;
 		private Image icone;
 		private RenderedTextBlock nome;
 		private RenderedTextBlock custo;
 
-		Linha( ModArma mod, Hero hero ){
+		Linha( Mod mod, Hero hero ){
 			super();
 			this.mod = mod;
-			boolean instalado = arma.mods.contains( mod );
+			boolean instalado = Mods.instalado( item, mod );
+			int preco = Mods.custo( item, mod );
 
 			fundo = new ColorBlock( 1, 1, instalado ? 0x44FFB040 : 0x22FFFFFF );
 			add( fundo );
-			icone = IconesQudgeon.get( mod.icone() );
+			icone = mod.icone();
 			add( icone );
 			nome = PixelScene.renderTextBlock( mod.nome(), 6 );
 			if (instalado) nome.hardlight( 0xFFB040 );
 			add( nome );
 			custo = PixelScene.renderTextBlock( instalado
 					? Messages.get( WndModificar.class, "instalado" )
-					: Integer.toString( mod.custo ), 6 );
-			if (!instalado && sucata( hero ) < mod.custo) custo.hardlight( 0xCC5555 );
+					: Integer.toString( preco ), 6 );
+			if (!instalado && sucata( hero ) < preco) custo.hardlight( 0xCC5555 );
 			add( custo );
 		}
 

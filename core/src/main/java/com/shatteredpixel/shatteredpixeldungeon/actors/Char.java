@@ -152,6 +152,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.TargetHealthIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Ganchos;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.ModArma;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.ModArmadura;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundlable;
@@ -1372,7 +1373,8 @@ public abstract class Char extends Actor {
 				result *= 0.5f;
 			}
 		}
-		return result * RingOfElements.resist(this, effect) * Ganchos.resistencia(this, effect);
+		return result * RingOfElements.resist(this, effect) * Ganchos.resistencia(this, effect)
+				* ModArmadura.resistencia(this, effect);
 	}
 	
 	protected final HashSet<Class> immunities = new HashSet<>();

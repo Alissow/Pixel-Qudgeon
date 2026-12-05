@@ -77,6 +77,8 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.ModArmadura;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.Mods;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -122,6 +124,9 @@ public class Armor extends EquipableItem {
 	protected BrokenSeal seal;
 	
 	public int tier;
+
+	//Pixel Qudgeon: mods montados com sucata
+	public ArrayList<ModArmadura> mods = new ArrayList<>();
 	
 	private static final int USES_TO_ID = 10;
 	private float usesLeftToID = USES_TO_ID;
@@ -151,6 +156,7 @@ public class Armor extends EquipableItem {
 		bundle.put( MASTERY_POTION_BONUS, masteryPotionBonus );
 		bundle.put( SEAL, seal);
 		bundle.put( AUGMENT, augment);
+		ModArmadura.guardar( this, bundle );
 	}
 
 	@Override
@@ -165,6 +171,7 @@ public class Armor extends EquipableItem {
 		seal = (BrokenSeal)bundle.get(SEAL);
 		
 		augment = bundle.getEnum(AUGMENT, Augment.class);
+		ModArmadura.restaurar( this, bundle );
 	}
 
 	@Override
@@ -382,7 +389,8 @@ public class Armor extends EquipableItem {
 			return 1 + tier + lvl + augment.defenseFactor(lvl);
 		}
 
-		int max = tier * (2 + lvl) + augment.defenseFactor(lvl);
+		//Pixel Qudgeon: chapas rebitadas somam bloqueio
+		int max = tier * (2 + lvl) + augment.defenseFactor(lvl) + ModArmadura.bloqueio(this);
 		if (lvl > max){
 			return ((lvl - max)+1)/2;
 		} else {
@@ -428,7 +436,8 @@ public class Armor extends EquipableItem {
 			}
 		}
 		
-		return evasion + augment.evasionFactor(buffedLvl());
+		//Pixel Qudgeon: juntas lubrificadas
+		return (evasion + augment.evasionFactor(buffedLvl())) * ModArmadura.evasao(this);
 	}
 	
 	public float speedFactor( Char owner, float speed ){
@@ -497,6 +506,9 @@ public class Armor extends EquipableItem {
 	}
 	
 	public int proc( Char attacker, Char defender, int damage ) {
+
+		//Pixel Qudgeon: mods de sucata (cravos)
+		damage = ModArmadura.proc(this, attacker, defender, damage);
 
 		if (defender.buff(MagicImmune.class) == null) {
 			Glyph trinityGlyph = null;
@@ -637,6 +649,9 @@ public class Armor extends EquipableItem {
 		if (seal != null) {
 			info += "\n\n" + Messages.get(Armor.class, "seal_attached", seal.maxShield(tier, level()));
 		}
+
+		//Pixel Qudgeon: encaixes e mods de sucata
+		info += Mods.paragrafo(this);
 		
 		return info;
 	}
@@ -686,7 +701,7 @@ public class Armor extends EquipableItem {
 
 	public int STRReq(){
 		//Pixel Qudgeon: mutações como os Espinhos Dorsais pedem mais força
-		return STRReq(level()) + Ganchos.forcaArmadura(Dungeon.hero);
+		return STRReq(level()) + Ganchos.forcaArmadura(Dungeon.hero) - ModArmadura.forca(this);
 	}
 
 	public int STRReq(int lvl){
