@@ -35,12 +35,15 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
 //Seiva Mutagênica: beber dá uma mutação que o corpo ainda não tem.
-//Com a Estufa de Seiva no nível 2 ou mais, deixa escolher entre duas.
+//Deixa escolher entre duas (três com a Estufa de Seiva no nível 2 ou mais),
+//e às vezes oferece também um defeito, que dá Pontos de Mutação.
 public class SeivaMutagenica extends Item {
 
 	public static final String AC_BEBER = "BEBER";
@@ -70,8 +73,15 @@ public class SeivaMutagenica extends Item {
 		}
 	}
 
+	//chance de a seiva também oferecer um defeito, que dá Pontos de Mutação a quem aceitar
+	public static final float CHANCE_DEFEITO = 0.35f;
+
 	private void beber( final Hero hero ){
 		final ArrayList<Class<? extends Mutacao>> opcoes = Mutacao.sortear( hero, Abrigo.escolhasDaSeiva() );
+		if (Random.Float() < CHANCE_DEFEITO || opcoes.isEmpty()) {
+			Class<? extends Mutacao> defeito = Mutacao.sortearDefeito( hero );
+			if (defeito != null) opcoes.add( defeito );
+		}
 		if (opcoes.isEmpty()) {
 			GLog.w( Messages.get( this, "sem_efeito" ) );
 			return;
@@ -91,16 +101,31 @@ public class SeivaMutagenica extends Item {
 		String[] nomes = new String[opcoes.size()];
 		StringBuilder texto = new StringBuilder( Messages.get( this, "escolha" ) );
 		for (int i = 0; i < opcoes.size(); i++) {
-			nomes[i] = Mutacao.nome( opcoes.get( i ) );
-			texto.append( "\n\n_" ).append( nomes[i] ).append( ":_ " )
-					.append( Messages.get( opcoes.get( i ), "beneficio" ) ).append( " " )
-					.append( Messages.get( Mutacao.class, "custo", Messages.get( opcoes.get( i ), "custo" ) ) );
+			Mutacao m = Mutacao.exemplo( opcoes.get( i ) );
+			if (m.tipo() == Mutacao.Tipo.DEFEITO) {
+				nomes[i] = Messages.get( this, "opcao_defeito", m.name(), Mutacao.PONTOS_DO_DEFEITO );
+			} else {
+				nomes[i] = m.name();
+			}
+			texto.append( "\n\n_" ).append( m.name() ).append( "_ (" ).append( m.tipo().nome() );
+			if (m.ativa()) texto.append( ", " ).append( Messages.get( this, "poder" ) );
+			texto.append( "): " ).append( Mutacao.resumo( opcoes.get( i ) ) );
 		}
 
 		GameScene.show( new WndOptions( new ItemSprite( this ), Messages.titleCase( name() ), texto.toString(), nomes ) {
 			@Override
 			protected void onSelect( int index ) {
 				Mutacao.ganhar( hero, opcoes.get( index ) );
+			}
+
+			@Override
+			protected boolean hasIcon( int index ) {
+				return true;
+			}
+
+			@Override
+			protected Image getIcon( int index ) {
+				return Mutacao.icone( opcoes.get( index ) );
 			}
 
 			@Override

@@ -150,8 +150,8 @@ public class Abrigo {
 
 	//quantas mutações uma Seiva Mutagênica oferece para escolher
 	public static int escolhasDaSeiva(){
-		if (Copia.temMeta() && nivel(Construcao.ESTUFA) >= 2) return 2;
-		return 1;
+		if (Copia.temMeta() && nivel(Construcao.ESTUFA) >= 2) return 3;
+		return 2;
 	}
 
 	// ---- ciclo de uma cópia ----
@@ -217,7 +217,10 @@ public class Abrigo {
 		r.coletados = Copia.fragmentos;
 		r.bonus = r.andar + (vitoria ? BONUS_VITORIA : 0);
 		if (!r.permamorte) {
-			r.mutacoes.addAll( Mutacao.doCorpo( Dungeon.hero ) );
+			//defeitos não vão para o genoma
+			for (Class<? extends Mutacao> m : Mutacao.doCorpo( Dungeon.hero )) {
+				if (Mutacao.exemplo( m ).tipo() != Mutacao.Tipo.DEFEITO) r.mutacoes.add( m );
+			}
 		}
 		r.genomaDecidido = r.mutacoes.isEmpty();
 

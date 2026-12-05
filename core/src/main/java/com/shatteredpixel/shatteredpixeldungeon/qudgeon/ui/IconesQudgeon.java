@@ -1,0 +1,80 @@
+/*
+ * Pixel Qudgeon
+ * Copyright (C) 2026 Pixel Qudgeon contributors
+ *
+ * Baseado no Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * e no Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui;
+
+import com.watabou.noosa.Image;
+import com.watabou.noosa.TextureFilm;
+import com.watabou.gltextures.TextureCache;
+
+//Atlas de ícones 16x16 do Pixel Qudgeon (interfaces/qudgeon_icones.png), 8 por linha:
+//mutações, defeitos e mods de arma. Desenhado por tools/qudgeon/icones.py.
+public class IconesQudgeon {
+
+	public static final String ATLAS = "interfaces/qudgeon_icones.png";
+	public static final int TAMANHO = 16;
+
+	//mutações físicas
+	public static final int PELE_DE_CASCA       = 0;
+	public static final int OLHOS_DE_BRASA      = 1;
+	public static final int FOTOSSINTESE        = 2;
+	public static final int MEMBRANA_DE_ECO     = 3;
+	public static final int ESPINHOS            = 4;
+	public static final int CORACAO_DUPLO       = 5;
+	public static final int PERNAS_DE_MOLA      = 6;
+	public static final int GLANDULA_CORROSIVA  = 7;
+	public static final int ORGAO_ELETRICO      = 8;
+	public static final int PELE_CAMALEONICA    = 9;
+	public static final int ASAS                = 10;
+	//mentais
+	public static final int PRECOGNICAO         = 11;
+	public static final int PULSO               = 12;
+	public static final int LAMPEJO             = 13;
+	public static final int PAVOR               = 14;
+	public static final int DISCORDIA           = 15;
+	public static final int PIROCINESE          = 16;
+	public static final int CRIOCINESE          = 17;
+	public static final int CLARIVIDENCIA       = 18;
+	//defeitos
+	public static final int OSSOS_FRAGEIS       = 19;
+	public static final int METABOLISMO         = 20;
+	public static final int MIOPIA              = 21;
+	public static final int TREMORES            = 22;
+	//outros
+	public static final int PONTOS              = 23;
+	//mods de arma, na ordem de ModArma
+	public static final int MODS                = 24;
+	public static final int ENCAIXE_VAZIO       = 35;
+
+	private static TextureFilm film;
+
+	public static Image get( int indice ){
+		Image img = new Image( ATLAS );
+		if (film == null) {
+			film = new TextureFilm( TextureCache.get( ATLAS ), TAMANHO, TAMANHO );
+		}
+		img.frame( film.get( indice ) );
+		return img;
+	}
+}

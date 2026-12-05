@@ -25,25 +25,34 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.IconesQudgeon;
 import com.watabou.utils.Random;
 
-//Pele de Casca: +1 a 3 de armadura em todo golpe recebido, -10% de velocidade.
+//Pele de Casca: absorve de 1 a 2+nível de dano em todo golpe recebido; anda 10% mais devagar.
 public class PeleDeCasca extends Mutacao {
 
 	public static final float VELOCIDADE = 0.9f;
 
+	@Override public Tipo tipo() { return Tipo.FISICA; }
+	@Override public Parte parte() { return Parte.PELE; }
+	@Override public int icone() { return IconesQudgeon.PELE_DE_CASCA; }
+
+	public static int maximo( int nivel ){
+		return 2 + nivel;
+	}
+
+	@Override
+	protected Object[] argsBeneficio( int nivel ) {
+		return new Object[]{ maximo( nivel ) };
+	}
+
 	//somado à rolagem de armadura do herói
 	public static int armaduraExtra( Char ch ){
-		return tem( ch, PeleDeCasca.class ) ? Random.NormalIntRange( 1, 3 ) : 0;
+		int n = nivel( ch, PeleDeCasca.class );
+		return n > 0 ? Random.NormalIntRange( 1, maximo( n ) ) : 0;
 	}
 
 	public static float velocidade( Char ch ){
 		return tem( ch, PeleDeCasca.class ) ? VELOCIDADE : 1f;
-	}
-
-	@Override
-	public int icon() {
-		return BuffIndicator.BARKSKIN;
 	}
 }

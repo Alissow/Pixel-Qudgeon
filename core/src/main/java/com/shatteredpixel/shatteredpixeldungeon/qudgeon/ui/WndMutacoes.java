@@ -1,0 +1,221 @@
+/*
+ * Pixel Qudgeon
+ * Copyright (C) 2026 Pixel Qudgeon contributors
+ *
+ * Baseado no Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * e no Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui;
+
+import com.shatteredpixel.shatteredpixeldungeon.Chrome;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.MutacaoAtiva;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.PontosDeMutacao;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
+import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollPane;
+import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.shatteredpixel.shatteredpixeldungeon.windows.IconTitle;
+import com.watabou.noosa.ColorBlock;
+import com.watabou.noosa.Image;
+import com.watabou.noosa.NinePatch;
+import com.watabou.noosa.audio.Sample;
+import com.watabou.noosa.ui.Component;
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
+
+import java.util.ArrayList;
+
+//Lista as mutações do corpo da cópia, por tipo, com nível e estado dos poderes.
+//Tocar numa linha abre os detalhes (evoluir, usar); o botão "Usar" dispara o poder direto.
+public class WndMutacoes extends Window {
+
+	private static final int WIDTH_P = 126;
+	private static final int WIDTH_L = 170;
+	private static final int ALTURA_LINHA = 20;
+	private static final int GAP = 2;
+
+	private final int largura;
+
+	public WndMutacoes(){
+		super();
+		largura = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
+		final Hero hero = Dungeon.hero;
+
+		IconTitle titulo = new IconTitle( new ItemSprite( ItemSpriteSheet.GENOMA ), Messages.get( this, "title" ) );
+		titulo.setRect( 0, 0, largura, 0 );
+		add( titulo );
+		float y = titulo.bottom() + GAP;
+
+		int pontos = PontosDeMutacao.pontos( hero );
+		RenderedTextBlock info = PixelScene.renderTextBlock( Messages.get( this, "pontos", pontos ), 6 );
+		info.maxWidth( largura );
+		info.setPos( 0, y );
+		add( info );
+		y = info.bottom() + 2 * GAP;
+
+		ArrayList<Mutacao> lista = Mutacao.instancias( hero );
+		if (lista.isEmpty()) {
+			RenderedTextBlock vazio = PixelScene.renderTextBlock( Messages.get( this, "vazio" ), 6 );
+			vazio.maxWidth( largura );
+			vazio.setPos( 0, y );
+			add( vazio );
+			resize( largura, (int)vazio.bottom() );
+			return;
+		}
+
+		final Component conteudo = new Component();
+		final ArrayList<Linha> linhas = new ArrayList<>();
+		float cy = 0;
+		Mutacao.Tipo tipoAtual = null;
+		for (Mutacao m : lista) {
+			if (m.tipo() != tipoAtual) {
+				tipoAtual = m.tipo();
+				RenderedTextBlock cab = PixelScene.renderTextBlock( tipoAtual.nome(), 7 );
+				cab.hardlight( tipoAtual.cor );
+				cab.setPos( 0, cy + 1 );
+				conteudo.add( cab );
+				cy = cab.bottom() + GAP;
+			}
+			Linha l = new Linha( m, hero );
+			l.setRect( 0, cy, largura, ALTURA_LINHA );
+			conteudo.add( l );
+			linhas.add( l );
+			cy = l.bottom() + 1;
+		}
+		conteudo.setSize( largura, cy );
+
+		float maxAltura = PixelScene.uiCamera.height * 0.8f - y - 10;
+		float altura = Math.min( cy, maxAltura );
+		//a janela precisa ter o tamanho final antes do painel de rolagem calcular a câmera dele
+		resize( largura, (int)(y + altura) );
+
+		ScrollPane rolagem = new ScrollPane( conteudo ) {
+			@Override
+			public void onClick( float x, float y ) {
+				for (Linha l : linhas) {
+					if (l.clicar( x, y )) return;
+				}
+			}
+		};
+		add( rolagem );
+		rolagem.setRect( 0, y, largura, altura );
+	}
+
+	private class Linha extends Component {
+
+		private final Mutacao m;
+		private final Hero hero;
+
+		private ColorBlock fundo;
+		private Image icone;
+		private RenderedTextBlock nome;
+		private RenderedTextBlock estado;
+		private NinePatch botao;
+		private RenderedTextBlock textoBotao;
+
+		Linha( Mutacao m, Hero hero ){
+			super();
+			this.m = m;
+			this.hero = hero;
+
+			fundo = new ColorBlock( 1, 1, 0x22FFFFFF );
+			add( fundo );
+
+			icone = IconesQudgeon.get( m.icone() );
+			add( icone );
+
+			String n = m.name();
+			if (m.nivelMax() > 1) n += " " + Messages.get( WndMutacoes.class, "nv", m.nivel, m.nivelMax() );
+			nome = PixelScene.renderTextBlock( n, 6 );
+			if (m.podeEvoluir( hero )) nome.hardlight( 0xFFE070 );
+			add( nome );
+
+			String e = m.parte().nome();
+			if (m.podeEvoluir( hero )) e = Messages.get( WndMutacoes.class, "pode_evoluir" );
+			estado = PixelScene.renderTextBlock( e, 5 );
+			estado.hardlight( 0xAAAAAA );
+			add( estado );
+
+			if (m instanceof MutacaoAtiva) {
+				MutacaoAtiva a = (MutacaoAtiva) m;
+				botao = Chrome.get( a.pronta() ? Chrome.Type.RED_BUTTON : Chrome.Type.GREY_BUTTON );
+				add( botao );
+				textoBotao = PixelScene.renderTextBlock( a.pronta()
+						? Messages.get( WndMutacoes.class, "usar" )
+						: Integer.toString( (int)Math.ceil( a.recarga ) ), 6 );
+				if (!a.pronta()) textoBotao.hardlight( 0x999999 );
+				add( textoBotao );
+			}
+		}
+
+		@Override
+		protected void layout() {
+			fundo.x = x;
+			fundo.y = y;
+			fundo.size( width, height );
+
+			icone.x = x + 2;
+			icone.y = y + (height - icone.height()) / 2f;
+			PixelScene.align( icone );
+
+			float direita = x + width;
+			if (botao != null) {
+				botao.size( 26, height - 4 );
+				botao.x = x + width - botao.width() - 1;
+				botao.y = y + 2;
+				textoBotao.setPos( botao.x + (botao.width() - textoBotao.width()) / 2f,
+						botao.y + (botao.height() - textoBotao.height()) / 2f );
+				PixelScene.align( textoBotao );
+				direita = botao.x - 2;
+			}
+
+			float tx = icone.x + 16 + 3;
+			nome.maxWidth( (int)(direita - tx) );
+			nome.setPos( tx, y + 2 );
+			estado.maxWidth( (int)(direita - tx) );
+			estado.setPos( tx, nome.bottom() + 1 );
+			PixelScene.align( nome );
+			PixelScene.align( estado );
+		}
+
+		boolean clicar( float px, float py ){
+			if (!inside( px, py )) return false;
+			if (botao != null && px >= botao.x) {
+				MutacaoAtiva a = (MutacaoAtiva) m;
+				if (a.pronta()) {
+					hide();
+					a.usar( hero );
+				} else {
+					a.usar( hero ); //só avisa quanto falta
+				}
+				return true;
+			}
+			Sample.INSTANCE.play( Assets.Sounds.CLICK );
+			GameScene.show( new WndMutacao( m, WndMutacoes.this ) );
+			return true;
+		}
+	}
+}

@@ -33,7 +33,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
-import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Fotossintese;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Ganchos;
 import com.watabou.utils.Bundle;
 
 public class Hunger extends Buff implements Hero.Doom {
@@ -92,7 +92,7 @@ public class Hunger extends Buff implements Hero.Doom {
 					hungerDelay *= 1.5f;
 				}
 				hungerDelay /= SaltCube.hungerGainMultiplier();
-				hungerDelay /= Fotossintese.fome(target);
+				hungerDelay /= Ganchos.fome(target);
 
 				float newLevel = level + (1f/hungerDelay);
 				if (newLevel >= STARVING) {
@@ -128,7 +128,7 @@ public class Hunger extends Buff implements Hero.Doom {
 	}
 
 	public void satisfy( float energy ) {
-		affectHunger( energy, false );
+		affectHunger( energy * Ganchos.saciedade(target), false );
 	}
 
 	public void affectHunger(float energy ){

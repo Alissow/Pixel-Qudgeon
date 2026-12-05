@@ -1,0 +1,144 @@
+/*
+ * Pixel Qudgeon
+ * Copyright (C) 2026 Pixel Qudgeon contributors
+ *
+ * Baseado no Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * e no Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package com.shatteredpixel.shatteredpixeldungeon.qudgeon;
+
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.AsasDeMembrana;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Clarividencia;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.CoracaoDuplo;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Criocinese;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Discordia;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.EspinhosDorsais;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Fotossintese;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.GlandulaCorrosiva;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.MembranaDeEco;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.MetabolismoAcelerado;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Miopia;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.OlhosDeBrasa;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.OrgaoEletrico;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.OssosFrageis;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.PavorProjetado;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.PeleCamaleonica;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.PeleDeCasca;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.PernasDeMola;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Pirocinese;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.PontosDeMutacao;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Precognicao;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.PulsoTelecinetico;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Tremores;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.ModArma;
+
+//Pontos de entrada do conteúdo do Pixel Qudgeon no código do Shattered.
+//Cada arquivo do jogo base chama só uma linha daqui, para os merges com o Shattered ficarem simples.
+public class Ganchos {
+
+	// ---- herói ----
+
+	//somado à rolagem de armadura (Hero.drRoll)
+	public static int armadura( Hero hero ){
+		int dr = PeleDeCasca.armaduraExtra( hero );
+		dr -= PeleCamaleonica.armaduraPerdida( hero );
+		dr += ModArma.bloqueio( hero );
+		return dr;
+	}
+
+	//multiplica a velocidade de movimento (Hero.speed)
+	public static float velocidade( Hero hero ){
+		return PeleDeCasca.velocidade( hero ) * Criocinese.velocidade( hero );
+	}
+
+	//somado à vida máxima (Hero.updateHT)
+	public static int vidaMax( Hero hero ){
+		return CoracaoDuplo.vidaExtra( hero );
+	}
+
+	//multiplica a precisão (Hero.attackSkill)
+	public static float precisao( Hero hero ){
+		return PulsoTelecinetico.precisao( hero ) * Tremores.precisao( hero );
+	}
+
+	//multiplica a evasão (Hero.defenseSkill)
+	public static float evasao( Hero hero ){
+		return Precognicao.evasao( hero ) * PernasDeMola.evasao( hero ) * Discordia.evasao( hero );
+	}
+
+	//multiplica o dano recebido de qualquer fonte (Hero.damage)
+	public static float danoRecebido( Hero hero, Object src ){
+		return AsasDeMembrana.danoRecebido( hero )
+				* OssosFrageis.danoRecebido( hero )
+				* OrgaoEletrico.vulnerabilidade( hero, src )
+				* Pirocinese.vulnerabilidade( hero, src );
+	}
+
+	//quando o herói é atingido por um inimigo (Hero.defenseProc)
+	public static void atingido( Hero hero, Char atacante, int dano ){
+		EspinhosDorsais.espetar( hero, atacante, dano );
+	}
+
+	//quando o herói sobe de nível (Hero.earnExp)
+	public static void subiuDeNivel( Hero hero ){
+		PontosDeMutacao.subiuDeNivel( hero );
+	}
+
+	//força extra exigida pelas armaduras (Armor.STRReq)
+	public static int forcaArmadura( Char ch ){
+		return EspinhosDorsais.forcaExtra( ch );
+	}
+
+	// ---- qualquer personagem (na prática só o herói tem mutações) ----
+
+	//multiplica a fome ganha por turno (Hunger)
+	public static float fome( Char ch ){
+		return Fotossintese.fome( ch ) * CoracaoDuplo.fome( ch ) * MetabolismoAcelerado.fome( ch );
+	}
+
+	//multiplica o quanto a comida sacia (Hunger.satisfy)
+	public static float saciedade( Char ch ){
+		return GlandulaCorrosiva.saciedade( ch );
+	}
+
+	//multiplica a velocidade de regeneração (Regeneration)
+	public static float regeneracao( Char ch ){
+		return Fotossintese.regeneracao( ch ) * Precognicao.regeneracao( ch ) * PavorProjetado.regeneracao( ch );
+	}
+
+	//alcance da visão (Level.updateFieldOfView)
+	public static float visao( Char ch, float visao ){
+		int perda = OlhosDeBrasa.visaoPerdida( ch ) + Miopia.visaoPerdida( ch ) + Clarividencia.visaoPerdida( ch );
+		if (perda == 0) return visao;
+		return Math.max( 1, visao - perda );
+	}
+
+	//inimigos vistos através das paredes (Level.updateFieldOfView)
+	public static int visaoTermica( Char ch ){
+		return OlhosDeBrasa.alcanceTermico( ch );
+	}
+
+	//somado à furtividade (Char.stealth)
+	public static float furtividade( Char ch ){
+		return MembranaDeEco.furtividade( ch );
+	}
+}

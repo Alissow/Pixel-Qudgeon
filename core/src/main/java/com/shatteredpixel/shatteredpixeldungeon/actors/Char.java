@@ -150,7 +150,8 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MobSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TargetHealthIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
-import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.MembranaDeEco;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Ganchos;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.ModArma;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundlable;
@@ -389,6 +390,7 @@ public abstract class Char extends Actor {
 		} else if (hit( this, enemy, accMulti, false )) {
 			
 			int dr = Math.round(enemy.drRoll() * AscensionChallenge.statModifier(enemy));
+			dr = ModArma.armaduraDoAlvo(this, dr);
 			
 			if (this instanceof Hero){
 				Hero h = (Hero)this;
@@ -1285,7 +1287,7 @@ public abstract class Char extends Actor {
 		float stealth = 0;
 
 		stealth += Obfuscation.stealthBoost(this, glyphLevel(Obfuscation.class));
-		stealth += MembranaDeEco.furtividade(this);
+		stealth += Ganchos.furtividade(this);
 
 		return stealth;
 	}
