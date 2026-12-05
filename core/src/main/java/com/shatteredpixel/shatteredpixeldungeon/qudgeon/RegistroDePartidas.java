@@ -205,7 +205,9 @@ public class RegistroDePartidas {
 			carregar();
 			partidas.add( linha );
 			resumos.add( resumo );
-			marcas.add( inicio > 0 ? inicio : agora() );
+			//o envio é contado pela hora em que a partida terminou: com vários jogos salvos,
+			//uma partida que começou antes pode terminar depois de um envio
+			marcas.add( agora() );
 			while (partidas.size() > MAXIMO) {
 				partidas.remove( 0 );
 				resumos.remove( 0 );
@@ -323,6 +325,7 @@ public class RegistroDePartidas {
 	private static String equipamento( Hero h ){
 		Obj e = new Obj();
 		e.raw( "arma", item( h.belongings.weapon() ) );
+		if (h.belongings.secondWep() != null) e.raw( "arma2", item( h.belongings.secondWep() ) );
 		e.raw( "armadura", item( h.belongings.armor() ) );
 		e.raw( "artefato", item( h.belongings.artifact() ) );
 		e.raw( "anel", item( h.belongings.ring() ) );
@@ -413,14 +416,14 @@ public class RegistroDePartidas {
 	private static boolean carregado = false;
 	private static final ArrayList<String> partidas = new ArrayList<>();
 	private static final ArrayList<String> resumos = new ArrayList<>();
-	//começo de cada partida (identifica a partida mesmo se o Abrigo for zerado)
+	//hora em que cada partida terminou (o começo, que identifica a partida, fica no "ts" do JSON)
 	private static final ArrayList<Long> marcas = new ArrayList<>();
-	//começo da última partida que já foi compartilhada ou copiada
+	//fim da última partida que já foi compartilhada ou copiada
 	private static long enviadoAte;
 
 	private static final String PARTIDAS = "partidas";
 	private static final String RESUMOS  = "resumos";
-	private static final String MARCAS   = "marcas";
+	private static final String MARCAS   = "fins";
 	private static final String ENVIADO  = "enviado_ate";
 
 	public static void carregar(){
