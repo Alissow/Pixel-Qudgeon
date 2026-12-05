@@ -21,7 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.scrolls;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Identification;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
@@ -32,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.audio.Sample;
 
 public class ScrollOfIdentify extends InventoryScroll {
 
@@ -52,6 +55,18 @@ public class ScrollOfIdentify extends InventoryScroll {
 		curUser.sprite.parent.add( new Identification( curUser.sprite.center().offset( 0, -16 ) ) );
 
 		IDItem(item);
+	}
+
+	//Pixel Qudgeon: atalho "Identificar" na janela do item. Faz o mesmo que ler o pergaminho
+	//e escolher o item na mochila: gasta um pergaminho, identifica e passa o tempo de leitura.
+	//Só chamar com o pergaminho já conhecido e o herói podendo ler (ver qudgeon.Identificar).
+	public void identificarDireto( Hero hero, Item alvo ){
+		curUser = hero;
+		curItem = detach( hero.belongings.backpack );
+		identifiedByUse = false;
+		((ScrollOfIdentify) curItem).onItemSelected( alvo );
+		((ScrollOfIdentify) curItem).readAnimation();
+		Sample.INSTANCE.play( Assets.Sounds.READ );
 	}
 
 	public static void IDItem( Item item ){
