@@ -47,6 +47,8 @@ import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
+import com.watabou.noosa.Game;
 import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
@@ -349,9 +351,15 @@ public abstract class Enxerto extends Buff {
 	}
 
 	//refaz o sprite do herói (pele e partes) e o indicador de mutações
-	public static void atualizarCorpo( Hero hero ){
+	public static void atualizarCorpo( final Hero hero ){
 		if (hero == Dungeon.hero && hero.sprite instanceof HeroSprite) {
-			((HeroSprite) hero.sprite).atualizarCorpo();
+			//trocar a textura do sprite precisa da thread de desenho (a rejeição chama isto da thread dos atores)
+			Game.runOnRenderThread( new Callback() {
+				@Override
+				public void call() {
+					if (hero.sprite instanceof HeroSprite) ((HeroSprite) hero.sprite).atualizarCorpo();
+				}
+			} );
 		}
 		MutacaoIndicator.atualizar();
 		if (hero == Dungeon.hero && Dungeon.level != null && hero.sprite != null) {

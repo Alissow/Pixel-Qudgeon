@@ -73,6 +73,13 @@ public class MutacaoIndicator extends Tag {
 
 	public static void atualizar(){
 		if (instancia != null) instancia.sujo = true;
+		BarraDeMutacoes.atualizar();
+	}
+
+	//base da etiqueta, onde começa a barra de poderes
+	public static float fundo(){
+		if (instancia != null) return instancia.top() + SIZE;
+		return (PixelScene.landscape() ? 46 : 62) + SIZE;
 	}
 
 	@Override
