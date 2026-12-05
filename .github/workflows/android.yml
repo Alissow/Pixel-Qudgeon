@@ -1,14 +1,32 @@
 name: Android test APK
 
+# Where each test APK goes:
+# - a push to main publishes to the "teste" pre-release. That is the build the phone
+#   follows and the only one the in-game update notice offers.
+# - a push to any other branch publishes a preview to its own pre-release,
+#   "teste-<branch>", so work in progress never replaces the main build. Its notes
+#   leave out the internal version number, so the in-game notice ignores it.
+# - closing a pull request deletes the preview of its branch.
+
 on:
   push:
+    branches: ['**']
+  pull_request:
+    types: [closed]
   workflow_dispatch:
 
 permissions:
   contents: write
 
+# Runs of the same branch go one at a time, in push order, so an older build can never
+# finish last and land on the release over a newer one.
+concurrency:
+  group: apk-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   apk:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,6 +51,7 @@ jobs:
           keytool -list -keystore android/teste.keystore -storepass android -alias teste >/dev/null \
             || { echo "::error::O secret TESTE_KEYSTORE não é uma chave válida."; exit 1; }
       # The version code grows with the run number, which the in-game update notice compares.
+      # The run number is shared by every branch, so a later build always has a higher code.
       - name: Build debug APK
         run: ./gradlew :android:assembleDebug --no-daemon -PbuildNumber=${{ github.run_number }}
       - name: Rename APK
@@ -41,24 +60,56 @@ jobs:
         with:
           name: pixel-qudgeon-apk
           path: pixel-qudgeon-teste.apk
-      # A pre-release on a fixed tag gives a stable page to download the
-      # latest test build from the phone. Each push replaces the APK there.
-      # The notes keep the format the game's update check reads: a description,
+      # A pre-release on a fixed tag gives a stable page to download the latest
+      # test build from the phone. Each push replaces the APK there.
+      # The notes of "teste" keep the format the game's update check reads: a description,
       # a blank line, "---", then "internal version number: <version code>".
-      - name: Publish to the "teste" pre-release
+      - name: Publish to the pre-release
         env:
           GH_TOKEN: ${{ github.token }}
           BUILD: ${{ github.run_number }}
         run: |
           BASE=$(grep -oP 'appVersionCode = \K[0-9]+' build.gradle)
           CODE=$((BASE * 1000 + BUILD))
-          TITLE="Teste no celular, build $BUILD"
-          NOTES=$(printf '%s\n\n---\ninternal version number: %s\n' \
-            "Build $BUILD de teste, do commit ${GITHUB_SHA::7} (branch ${GITHUB_REF_NAME}). Instale o APK por cima da versão anterior: o save continua. No celular ele aparece como Shattered Pixel Dungeon INDEV e não substitui o Shattered original." \
-            "$CODE")
-          if gh release view teste >/dev/null 2>&1; then
-            gh release upload teste pixel-qudgeon-teste.apk --clobber
-            gh release edit teste --title "$TITLE" --notes "$NOTES"
+          COMMIT=${GITHUB_SHA::7}
+          INSTALL="Instale o APK por cima da versão anterior: o save continua. No celular ele aparece como Shattered Pixel Dungeon INDEV e não substitui o Shattered original."
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            TAG=teste
+            TITLE="Teste no celular, build $BUILD"
+            NOTES=$(printf '%s\n\n---\ninternal version number: %s\n' \
+              "Build $BUILD de teste, do commit $COMMIT (main). $INSTALL" "$CODE")
           else
-            gh release create teste pixel-qudgeon-teste.apk --prerelease --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA"
+            SLUG=$(echo "${GITHUB_REF_NAME##*/}" | sed 's/^project-thread-//; s/[^A-Za-z0-9._-]/-/g')
+            TAG="teste-$SLUG"
+            TITLE="Prévia do branch $SLUG, build $BUILD"
+            NOTES=$(printf '%s\n\n%s\n' \
+              "Prévia do branch ${GITHUB_REF_NAME}, build $BUILD (commit $COMMIT). Ainda não está na main. $INSTALL" \
+              "O aviso de atualização do jogo ignora esta prévia. A versão com tudo o que já está na main fica em https://github.com/${GITHUB_REPOSITORY}/releases/tag/teste")
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" pixel-qudgeon-teste.apk --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
+            # Keep the tag on the commit the APK was built from.
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=true >/dev/null \
+              || echo "::warning::Não deu para mover a tag $TAG para $COMMIT."
+          else
+            gh release create "$TAG" pixel-qudgeon-teste.apk --prerelease --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA"
+          fi
+
+  # A branch's preview is only useful while its pull request is open.
+  remove-preview:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete the branch's preview release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if [ "$BRANCH" = "main" ]; then exit 0; fi
+          SLUG=$(echo "${BRANCH##*/}" | sed 's/^project-thread-//; s/[^A-Za-z0-9._-]/-/g')
+          if gh release view "teste-$SLUG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release delete "teste-$SLUG" --cleanup-tag --yes -R "$GITHUB_REPOSITORY"
+          else
+            echo "Branch $BRANCH não tinha prévia."
           fi
