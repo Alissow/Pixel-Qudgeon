@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon;
 
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.moradores.Moradores;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
@@ -843,6 +844,9 @@ public class Badges {
 	}
 	
 	public static void validateBossSlain() {
+		//Pixel Qudgeon: missões dos moradores que pedem um chefe derrotado
+		Moradores.chefeDerrotado( Dungeon.depth );
+
 		Badge badge = null;
 		switch (Dungeon.depth) {
 		case 5:

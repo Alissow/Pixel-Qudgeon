@@ -25,6 +25,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.robos;
 
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.moradores.Moradores;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -105,6 +106,7 @@ public class Oficina {
 		Robo r = surgir( hero, chassi, lugar );
 		RegistroDePartidas.evento( "robo", chassi.name() );
 		GLog.p( Messages.get( Oficina.class, "montou", r.name() ) );
+		Moradores.evento( Moradores.Evento.ROBO );
 		return true;
 	}
 

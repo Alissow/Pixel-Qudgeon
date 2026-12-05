@@ -75,6 +75,7 @@ public class Messages {
 			Assets.Messages.WINDOWS,
 			Assets.Messages.QUDGEON,
 			Assets.Messages.ROBOS,
+			Assets.Messages.MORADORES,
 			Assets.Messages.HISTORICO
 	};
 

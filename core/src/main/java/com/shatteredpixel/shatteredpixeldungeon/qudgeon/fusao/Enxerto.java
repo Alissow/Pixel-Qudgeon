@@ -24,6 +24,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao;
 
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.moradores.Moradores;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
@@ -371,6 +372,7 @@ public abstract class Enxerto extends Buff {
 		if (estado != Estado.ESTAVEL && estado != antes) {
 			GLog.w( Messages.get( Enxerto.class, "estado_agora", estado.nome() ) );
 		}
+		Moradores.evento( Moradores.Evento.ENXERTO );
 	}
 
 	public static void arrancar( Hero hero, Enxerto e ){

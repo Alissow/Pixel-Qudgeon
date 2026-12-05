@@ -24,6 +24,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon;
 
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.moradores.Moradores;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -49,6 +50,9 @@ public class MemoriaDoArquivo {
 	public static void anunciar() {
 		//Pixel Qudgeon: e o que a Câmara de Enxerto imprimiu nesta cópia
 		CamaraDeEnxerto.anunciar();
+		//as missões dos moradores: lembrete no primeiro andar e conferir o andar novo
+		Moradores.anunciar();
+		Moradores.verificar();
 		if (!anunciar) return;
 		anunciar = false;
 		GLog.p(Messages.get(MemoriaDoArquivo.class, "lembrou", pocoes, pergaminhos));
