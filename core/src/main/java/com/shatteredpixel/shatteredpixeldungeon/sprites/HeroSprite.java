@@ -213,11 +213,18 @@ public class HeroSprite extends CharSprite {
 	}
 
 	public static Image avatar( Hero hero ){
+		HeroClass cl = hero.heroClass;
 		if (hero.buff(HeroDisguise.class) != null){
-			return avatar(hero.buff(HeroDisguise.class).getDisguise(), hero.tier());
-		} else {
-			return avatar(hero.heroClass, hero.tier());
+			cl = hero.buff(HeroDisguise.class).getDisguise();
 		}
+		//Pixel Qudgeon: o retrato mostra a pele trocada e as partes enxertadas
+		RectF patch = tiers().get( hero.tier() );
+		CamadasDoCorpo.Retrato avatar = new CamadasDoCorpo.Retrato( CamadasDoCorpo.folha( hero, cl ) );
+		RectF frame = avatar.texture.uvRect( 1, 0, FRAME_WIDTH, FRAME_HEIGHT );
+		frame.shift( patch.left, patch.top );
+		avatar.frame( frame );
+		avatar.camadas( CamadasDoCorpo.camadas( hero ) );
+		return avatar;
 	}
 	
 	public static Image avatar( HeroClass cl, int armorTier ) {

@@ -2208,6 +2208,9 @@ public class Hero extends Char {
 		
 		curAction = null;
 
+		//Pixel Qudgeon: a Glândula de Fúria segura o herói de pé uma vez por andar
+		if (Ganchos.evitarMorte( this )) return;
+
 		Ankh ankh = null;
 
 		//look for ankhs in player inventory, prioritize ones which are blessed.

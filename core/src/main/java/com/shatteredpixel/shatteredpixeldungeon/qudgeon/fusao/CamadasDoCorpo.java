@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
+import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.Scene;
@@ -45,12 +46,20 @@ public class CamadasDoCorpo {
 	public static final int CABECA_CAO = 0;
 	public static final int RABO_RATO  = 1;
 	public static final int PINCA      = 2;
+	public static final int CABECA_MORCEGO = 3;
+	public static final int PATAS_ARANHA   = 4;
+	public static final int RABO_LAGARTO   = 5;
+	public static final int VENTOSA        = 6;
 
 	//por camada: largura, altura, x e y em relação ao quadro, e se fica atrás do corpo
 	private static final int[][] DADOS = {
 			{ 13, 9,  2, -1, 0 },  //cabeça de cão
 			{  6, 7, -3,  5, 1 },  //rabo de rato
 			{  7, 7,  8,  6, 0 },  //pinça de caranguejo
+			{ 14,10,  1, -2, 0 },  //cabeça de morcego
+			{ 16, 9, -3,  6, 1 },  //patas de aranha
+			{  8, 6, -5,  8, 1 },  //rabo de lagarto
+			{  6, 6,  9,  7, 0 },  //ventosa de sanguessuga
 	};
 
 	//deslocamento de cada quadro da animação do herói (o corpo balança ao andar e ao atacar)
@@ -99,6 +108,11 @@ public class CamadasDoCorpo {
 	}
 
 	public static void desenhar( CharSprite s, int[] camadas, int quadro, boolean atras ){
+		desenhar( s, s.camera(), camadas, quadro, atras, 0 );
+	}
+
+	//desenha as camadas em volta de qualquer imagem do herói; dx desloca as partes (o retrato corta 1 pixel à esquerda)
+	public static void desenhar( Image s, Camera camera, int[] camadas, int quadro, boolean atras, int dx ){
 		if (quadro >= MORTE_INICIO && quadro <= MORTE_FIM) return;
 		if (quadro < 0 || quadro >= DX.length) quadro = 0;
 		for (int c : camadas) {
@@ -110,16 +124,53 @@ public class CamadasDoCorpo {
 			boolean virado = s.flipHorizontal;
 			int ox = d[2] + (virado ? -DX[quadro] : DX[quadro]);
 			int oy = d[3] + DY[quadro];
-			float px = virado ? (LARGURA_HEROI - ox - d[0]) : ox;
+			float px = (virado ? (LARGURA_HEROI - ox - d[0]) : ox) + dx;
 
-			img.flipHorizontal = virado;
+			if (img.flipHorizontal != virado) {
+				//o espelhamento só entra nos vértices quando o quadro é refeito
+				img.flipHorizontal = virado;
+				img.frame( img.frame() );
+			}
 			img.x = s.x + px * s.scale.x;
 			img.y = s.y + oy * s.scale.y;
 			img.scale.set( s.scale );
 			img.rm = s.rm; img.gm = s.gm; img.bm = s.bm; img.am = s.am;
 			img.ra = s.ra; img.ga = s.ga; img.ba = s.ba; img.aa = s.aa;
-			img.camera = s.camera();
+			img.camera = camera;
 			img.draw();
+		}
+	}
+
+	//o retrato do herói (painel de status, janela do herói): o primeiro quadro com as partes enxertadas
+	public static class Retrato extends Image {
+
+		private int[] camadas = new int[0];
+
+		public Retrato( Object textura ){
+			super( textura );
+		}
+
+		public Retrato camadas( int[] camadas ){
+			this.camadas = camadas == null ? new int[0] : camadas;
+			return this;
+		}
+
+		@Override
+		public void copy( Image other ) {
+			super.copy( other );
+			camadas = other instanceof Retrato ? ((Retrato) other).camadas : new int[0];
+		}
+
+		@Override
+		public void draw() {
+			if (camadas.length == 0) {
+				super.draw();
+				return;
+			}
+			Camera cam = camera();
+			desenhar( this, cam, camadas, 0, true, -1 );
+			super.draw();
+			desenhar( this, cam, camadas, 0, false, -1 );
 		}
 	}
 }

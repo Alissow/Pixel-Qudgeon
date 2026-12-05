@@ -79,7 +79,12 @@ public abstract class Enxerto extends Buff {
 			EscamasDeSerpente.class,
 			EstomagoDeCarnica.class,
 			PincaDeCaranguejo.class,
-			PeleDeGosma.class
+			PeleDeGosma.class,
+			PresasDeMorcego.class,
+			GlandulaDeFuria.class,
+			PatasDeAranha.class,
+			RaboDeLagarto.class,
+			Ventosa.class
 	));
 
 	public abstract Mutacao.Parte parte();
@@ -358,6 +363,7 @@ public abstract class Enxerto extends Buff {
 				@Override
 				public void call() {
 					if (hero.sprite instanceof HeroSprite) ((HeroSprite) hero.sprite).atualizarCorpo();
+					GameScene.updateAvatar();
 				}
 			} );
 		}
