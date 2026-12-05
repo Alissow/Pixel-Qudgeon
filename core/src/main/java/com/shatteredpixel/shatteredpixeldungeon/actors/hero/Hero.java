@@ -1554,6 +1554,7 @@ public class Hero extends Char {
 		}
 
 		damage = Talent.onAttackProc( this, enemy, damage );
+		damage = Ganchos.atacou( this, enemy, damage );
 
 		if (wep != null) {
 			damage = wep.proc( this, enemy, damage );
@@ -1697,6 +1698,7 @@ public class Hero extends Char {
 		}
 
 		damage *= Ganchos.danoRecebido(this, src);
+		damage = Ganchos.limitarDano(this, damage);
 
 		dmg = Math.round(damage);
 

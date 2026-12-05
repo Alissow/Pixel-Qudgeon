@@ -50,6 +50,20 @@ import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Precognicao;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.PulsoTelecinetico;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Tremores;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.ModArma;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.CaoDeEsgoto;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.Amostra;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CabecaDeCao;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CargaQuimerica;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CubaDeEnxerto;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.EscamasDeSerpente;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.EstomagoDeCarnica;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.PeleDeGosma;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.PincaDeCaranguejo;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.RaboDeRato;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
+
+import java.util.ArrayList;
 
 //Pontos de entrada do conteúdo do Pixel Qudgeon no código do Shattered.
 //Cada arquivo do jogo base chama só uma linha daqui, para os merges com o Shattered ficarem simples.
@@ -62,12 +76,13 @@ public class Ganchos {
 		int dr = PeleDeCasca.armaduraExtra( hero );
 		dr -= PeleCamaleonica.armaduraPerdida( hero );
 		dr += ModArma.bloqueio( hero );
+		dr += EscamasDeSerpente.armadura( hero );
 		return dr;
 	}
 
 	//multiplica a velocidade de movimento (Hero.speed)
 	public static float velocidade( Hero hero ){
-		return PeleDeCasca.velocidade( hero ) * Criocinese.velocidade( hero );
+		return PeleDeCasca.velocidade( hero ) * Criocinese.velocidade( hero ) * RaboDeRato.velocidade( hero );
 	}
 
 	//somado à vida máxima (Hero.updateHT)
@@ -82,7 +97,8 @@ public class Ganchos {
 
 	//multiplica a evasão (Hero.defenseSkill)
 	public static float evasao( Hero hero ){
-		return Precognicao.evasao( hero ) * PernasDeMola.evasao( hero ) * Discordia.evasao( hero );
+		return Precognicao.evasao( hero ) * PernasDeMola.evasao( hero ) * Discordia.evasao( hero )
+				* RaboDeRato.evasao( hero );
 	}
 
 	//multiplica o dano recebido de qualquer fonte (Hero.damage)
@@ -93,9 +109,20 @@ public class Ganchos {
 				* Pirocinese.vulnerabilidade( hero, src );
 	}
 
+	//dano recebido já multiplicado, antes de arredondar (Hero.damage)
+	public static float limitarDano( Hero hero, float dano ){
+		return PeleDeGosma.limitar( hero, dano );
+	}
+
 	//quando o herói é atingido por um inimigo (Hero.defenseProc)
 	public static void atingido( Hero hero, Char atacante, int dano ){
 		EspinhosDorsais.espetar( hero, atacante, dano );
+		RaboDeRato.covardia( hero, atacante, dano );
+	}
+
+	//golpe do herói que acertou (Hero.attackProc)
+	public static int atacou( Hero hero, Char alvo, int dano ){
+		return PincaDeCaranguejo.atacou( hero, alvo, dano );
 	}
 
 	//quando o herói sobe de nível (Hero.earnExp)
@@ -122,7 +149,8 @@ public class Ganchos {
 
 	//multiplica a velocidade de regeneração (Regeneration)
 	public static float regeneracao( Char ch ){
-		return Fotossintese.regeneracao( ch ) * Precognicao.regeneracao( ch ) * PavorProjetado.regeneracao( ch );
+		return Fotossintese.regeneracao( ch ) * Precognicao.regeneracao( ch ) * PavorProjetado.regeneracao( ch )
+				* CargaQuimerica.regeneracao( ch );
 	}
 
 	//alcance da visão (Level.updateFieldOfView)
@@ -134,11 +162,41 @@ public class Ganchos {
 
 	//inimigos vistos através das paredes (Level.updateFieldOfView)
 	public static int visaoTermica( Char ch ){
-		return OlhosDeBrasa.alcanceTermico( ch );
+		return Math.max( OlhosDeBrasa.alcanceTermico( ch ), CabecaDeCao.faro( ch ) );
 	}
 
 	//somado à furtividade (Char.stealth)
 	public static float furtividade( Char ch ){
 		return MembranaDeEco.furtividade( ch );
+	}
+
+	//multiplica resistências: abaixo de 1 resiste, acima de 1 é vulnerável (Char.resist)
+	public static float resistencia( Char ch, Class efeito ){
+		return EscamasDeSerpente.resistencia( ch, efeito ) * PeleDeGosma.resistencia( ch, efeito );
+	}
+
+	//carne misteriosa não traz efeito ruim (MysteryMeat.satisfy)
+	public static boolean estomagoForte( Char ch ){
+		return EstomagoDeCarnica.estomagoForte( ch );
+	}
+
+	// ---- masmorra ----
+
+	//um inimigo morreu (Mob.die)
+	public static void inimigoMorreu( Mob mob ){
+		Amostra.talvezSoltar( mob );
+		EstomagoDeCarnica.aoMorrer( mob );
+	}
+
+	//bichos novos entram na rotação de cada andar (MobSpawner.getMobRotation)
+	public static void bichosDoAndar( int andar, ArrayList<Class<? extends Mob>> bichos ){
+		if (andar >= 2 && andar <= 5) {
+			bichos.add( CaoDeEsgoto.class );
+		}
+	}
+
+	//depois de criar os bichos de um andar comum (RegularLevel.createMobs)
+	public static void bichosCriados( RegularLevel level ){
+		CubaDeEnxerto.talvezColocar( level );
 	}
 }

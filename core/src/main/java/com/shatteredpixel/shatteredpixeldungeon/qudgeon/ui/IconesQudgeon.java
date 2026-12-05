@@ -66,6 +66,15 @@ public class IconesQudgeon {
 	//mods de arma, na ordem de ModArma
 	public static final int MODS                = 24;
 	public static final int ENCAIXE_VAZIO       = 35;
+	//enxertos da fusão com criaturas
+	public static final int CABECA_DE_CAO       = 36;
+	public static final int RABO_DE_RATO        = 37;
+	public static final int ESCAMAS             = 38;
+	public static final int ESTOMAGO            = 39;
+	public static final int PINCA               = 40;
+	public static final int PELE_DE_GOSMA       = 41;
+	public static final int ENXERTO             = 42;
+	public static final int CUBA                = 43;
 
 	private static TextureFilm film;
 

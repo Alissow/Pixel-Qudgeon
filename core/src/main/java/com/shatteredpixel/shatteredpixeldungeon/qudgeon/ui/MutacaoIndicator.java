@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.Enxerto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.MutacaoAtiva;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.PontosDeMutacao;
@@ -115,7 +116,8 @@ public class MutacaoIndicator extends Tag {
 		if (sujo) {
 			sujo = false;
 			boolean antes = visible;
-			visible = !Mutacao.doCorpo( hero ).isEmpty() || PontosDeMutacao.pontos( hero ) > 0;
+			visible = !Mutacao.doCorpo( hero ).isEmpty() || PontosDeMutacao.pontos( hero ) > 0
+					|| !Enxerto.doCorpo( hero ).isEmpty();
 			int prontas = 0;
 			for (Mutacao m : Mutacao.instancias( hero )) {
 				if (m instanceof MutacaoAtiva && ((MutacaoAtiva) m).pronta()) prontas++;
