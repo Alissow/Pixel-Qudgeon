@@ -261,6 +261,16 @@ public class Hero extends Char {
 		visibleEnemies = new ArrayList<>();
 	}
 	
+	//Pixel Qudgeon: o Elevador do Abrigo imprime a cópia já num nível mais alto (sem mensagens nem medalhas)
+	public void niveisDoElevador( int n ){
+		for (int i = 0; i < n && lvl < MAX_LEVEL; i++){
+			lvl++;
+			attackSkill++;
+			defenseSkill++;
+		}
+		updateHT( true );
+	}
+
 	public void updateHT( boolean boostHP ){
 		int curHT = HT;
 		

@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Abrigo;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Construcao;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Elevador;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CamaraDeEnxerto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.FragmentoDeMemoria;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
@@ -131,7 +132,13 @@ public class AbrigoScene extends PixelScene {
 					Messages.get( this, "nivel", nv, Construcao.NIVEL_MAX ) ) {
 				@Override
 				protected void onClick() {
-					ShatteredPixelDungeon.scene().addToFront( c == Construcao.CAMARA ? new WndCamara() : new WndConstrucao( c ) );
+					if (c == Construcao.CAMARA) {
+						ShatteredPixelDungeon.scene().addToFront( new WndCamara() );
+					} else if (c == Construcao.ELEVADOR) {
+						ShatteredPixelDungeon.scene().addToFront( new WndElevador() );
+					} else {
+						ShatteredPixelDungeon.scene().addToFront( new WndConstrucao( c ) );
+					}
 				}
 			};
 			if (c == Construcao.CAMARA && CamaraDeEnxerto.esperandoEscolha()) {
@@ -194,7 +201,10 @@ public class AbrigoScene extends PixelScene {
 			}
 		};
 
-		StyledButton descer = new StyledButton( Chrome.Type.GREY_BUTTON_TR, Messages.get( this, "descer" ) ) {
+		int andarInicial = Elevador.andarEscolhido();
+		StyledButton descer = new StyledButton( Chrome.Type.GREY_BUTTON_TR, andarInicial > 1
+				? Messages.get( this, "descer_elevador", andarInicial )
+				: Messages.get( this, "descer" ) ) {
 			@Override
 			protected void onClick() {
 				comecar();
