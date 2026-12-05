@@ -82,6 +82,8 @@ public class AutoExplorar {
 	private static int ultimaPos = -1;
 	private static boolean esperavaAndar = false;
 	private static boolean indoParaSaida = false;
+	//há itens ou partes do andar que só se alcançam passando por gás ou fogo
+	private static boolean restaAtrasDePerigo = false;
 	private static int passosParados = 0;
 
 	@SuppressWarnings("unchecked")
@@ -145,7 +147,7 @@ public class AutoExplorar {
 		//a última coleta não deu certo (mochila cheia, orvalho com vida cheia...)
 		if (itemAlvo != null) {
 			Heap heap = Dungeon.level.heaps.get(posItemAlvo);
-			if (heap != null && !heap.isEmpty() && heap.peek() == itemAlvo) {
+			if (hero.pos == posItemAlvo && heap != null && !heap.isEmpty() && heap.peek() == itemAlvo) {
 				ignorados.add(itemAlvo);
 			}
 			itemAlvo = null;
@@ -179,11 +181,11 @@ public class AutoExplorar {
 
 		HeroAction acao = proximaAcao(hero);
 		if (acao == null) {
-			pararCom(Messages.get(AutoExplorar.class, "fim"));
+			pararCom(Messages.get(AutoExplorar.class, restaAtrasDePerigo ? "fim_perigo" : "fim"));
 			return false;
 		}
 
-		esperavaAndar = acao instanceof HeroAction.Move;
+		esperavaAndar = acao.dst != hero.pos;
 		hero.curAction = acao;
 		hero.busy();
 		//sem isto o laço de atores continua esperando uma ordem do jogador
@@ -243,7 +245,7 @@ public class AutoExplorar {
 	}
 
 	//casas por onde o explorador aceita andar
-	private static boolean[] caminhavel(Hero hero) {
+	private static boolean[] caminhavel(Hero hero, boolean evitarPerigos) {
 		Level l = Dungeon.level;
 		int len = l.length();
 		boolean[] ok = new boolean[len];
@@ -256,6 +258,7 @@ public class AutoExplorar {
 		}
 
 		for (Blob b : l.blobs.values().toArray(new Blob[0])) {
+			if (!evitarPerigos) break;
 			if (b.volume <= 0 || b.cur == null || !perigoso(b)) continue;
 			for (int y = b.area.top; y < b.area.bottom; y++) {
 				for (int x = b.area.left; x < b.area.right; x++) {
@@ -303,8 +306,50 @@ public class AutoExplorar {
 		return false;
 	}
 
+	//resultado de uma busca em largura a partir do herói
+	private static class Busca {
+		int[] dist;
+		int[] veioDe;
+		int alvoItem = -1;
+		int alvoFronteira = -1;
+	}
+
+	private static Busca buscar(Hero hero, boolean evitarPerigos) {
+		Level l = Dungeon.level;
+		int len = l.length();
+		boolean[] ok = caminhavel(hero, evitarPerigos);
+
+		Busca b = new Busca();
+		b.dist = new int[len];
+		b.veioDe = new int[len];
+		Arrays.fill(b.dist, -1);
+
+		int[] fila = new int[len];
+		int ini = 0, fim = 0;
+		fila[fim++] = hero.pos;
+		b.dist[hero.pos] = 0;
+
+		while (ini < fim) {
+			int c = fila[ini++];
+			if (b.alvoItem == -1 && c != hero.pos && itemParaPegar(l, c)) b.alvoItem = c;
+			if (b.alvoFronteira == -1 && c != hero.pos && fronteira(l, c)) b.alvoFronteira = c;
+			//a busca é em largura, então o primeiro de cada tipo é o mais próximo
+			if (b.alvoItem != -1 && b.alvoFronteira != -1) break;
+
+			for (int n : PathFinder.NEIGHBOURS8) {
+				int viz = c + n;
+				if (viz < 0 || viz >= len || b.dist[viz] != -1 || !ok[viz]) continue;
+				b.dist[viz] = b.dist[c] + 1;
+				b.veioDe[viz] = c;
+				fila[fim++] = viz;
+			}
+		}
+		return b;
+	}
+
 	private static HeroAction proximaAcao(Hero hero) {
 		Level l = Dungeon.level;
+		restaAtrasDePerigo = false;
 
 		//item debaixo do herói
 		if (itemParaPegar(l, hero.pos)) {
@@ -312,60 +357,39 @@ public class AutoExplorar {
 		}
 
 		int len = l.length();
-		boolean[] ok = caminhavel(hero);
-		int[] dist = new int[len];
-		int[] veioDe = new int[len];
-		Arrays.fill(dist, -1);
-
-		int[] fila = new int[len];
-		int ini = 0, fim = 0;
-		fila[fim++] = hero.pos;
-		dist[hero.pos] = 0;
-
-		int alvoItem = -1, alvoFronteira = -1;
-		while (ini < fim) {
-			int c = fila[ini++];
-			if (alvoItem == -1 && c != hero.pos && itemParaPegar(l, c)) alvoItem = c;
-			if (alvoFronteira == -1 && c != hero.pos && fronteira(l, c)) alvoFronteira = c;
-			//a busca é em largura, então o primeiro de cada tipo é o mais próximo
-			if (alvoItem != -1 && alvoFronteira != -1) break;
-
-			for (int n : PathFinder.NEIGHBOURS8) {
-				int viz = c + n;
-				if (viz < 0 || viz >= len || dist[viz] != -1 || !ok[viz]) continue;
-				dist[viz] = dist[c] + 1;
-				veioDe[viz] = c;
-				fila[fim++] = viz;
-			}
-		}
+		Busca b = buscar(hero, true);
 
 		int alvo;
-		if (alvoItem != -1 && (alvoFronteira == -1 || dist[alvoItem] <= dist[alvoFronteira])) {
-			alvo = alvoItem;
+		if (b.alvoItem != -1 && (b.alvoFronteira == -1 || b.dist[b.alvoItem] <= b.dist[b.alvoFronteira])) {
+			alvo = b.alvoItem;
 			indoParaSaida = false;
-		} else if (alvoFronteira != -1) {
-			alvo = alvoFronteira;
+		} else if (b.alvoFronteira != -1) {
+			alvo = b.alvoFronteira;
 			indoParaSaida = false;
 		} else {
+			//o que falta só se alcança atravessando gás ou fogo? o explorador não faz isso sozinho
+			Busca semPerigo = buscar(hero, false);
+			restaAtrasDePerigo = semPerigo.alvoItem != -1 || semPerigo.alvoFronteira != -1;
+
 			//nada mais para descobrir: vai até a escada de descida, se ela já foi vista
 			int saida = l.exit();
-			if (saida <= 0 || saida == hero.pos || saida >= len || dist[saida] == -1) {
+			if (saida <= 0 || saida == hero.pos || saida >= len || b.dist[saida] == -1) {
 				return null;
 			}
 			if (!indoParaSaida) {
 				indoParaSaida = true;
-				GLog.i(Messages.get(AutoExplorar.class, "para_saida"));
+				GLog.i(Messages.get(AutoExplorar.class, restaAtrasDePerigo ? "para_saida_perigo" : "para_saida"));
 			}
 			alvo = saida;
 		}
 
 		//volta pelo caminho até achar o primeiro passo
 		int passo = alvo;
-		while (veioDe[passo] != hero.pos && passo != hero.pos) {
-			passo = veioDe[passo];
+		while (b.veioDe[passo] != hero.pos && passo != hero.pos) {
+			passo = b.veioDe[passo];
 		}
 
-		if (passo == alvo && alvo == alvoItem) {
+		if (passo == alvo && alvo == b.alvoItem) {
 			return pegar(l, alvo);
 		}
 		return new HeroAction.Move(passo);
