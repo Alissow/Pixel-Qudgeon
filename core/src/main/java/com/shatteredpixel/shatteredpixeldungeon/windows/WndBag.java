@@ -32,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.bags.PotionBandolier;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.ScrollHolder;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.VelvetPouch;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.WndDescricaoItem;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
@@ -335,18 +336,12 @@ public class WndBag extends WndTabbed {
 				}
 			}
 
+			//Pixel Qudgeon: segurar o dedo sobre um item mostra a descrição dele
 			@Override
 			protected boolean onLongClick() {
-				if (selector == null && item.defaultAction() != null) {
-					hide();
-					QuickSlotButton.set( item );
-					return true;
-				} else if (selector != null) {
-					Game.scene().addToFront(new WndInfoItem(item));
-					return true;
-				} else {
-					return false;
-				}
+				if (item == null) return false;
+				Game.scene().addToFront(new WndDescricaoItem(item, WndBag.this, selector == null));
+				return true;
 			}
 		};
 		slot.setRect( x, y, slotWidth, slotHeight );

@@ -179,6 +179,7 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndHero;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTradeItem;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.AutoExplorar;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Ganchos;
 import com.watabou.noosa.Game;
@@ -957,6 +958,9 @@ public class Hero extends Char {
 	}
 	
 	private void ready() {
+		//Pixel Qudgeon: durante o auto-explorar o herói escolhe o próximo passo em vez de esperar
+		if (AutoExplorar.continuar(this)) return;
+
 		if (sprite.looping()) sprite.idle();
 		curAction = null;
 		damageInterrupt = true;
@@ -1013,6 +1017,7 @@ public class Hero extends Char {
 		curAction = null;
 		GameScene.resetKeyHold();
 		resting = false;
+		AutoExplorar.aoInterromper(this);
 	}
 	
 	public void resume() {

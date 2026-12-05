@@ -80,6 +80,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Toolbar;
 import com.shatteredpixel.shatteredpixeldungeon.utils.DungeonSeed;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Abrigo;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.MemoriaDoArquivo;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.MembranaDeEco;
 import com.watabou.noosa.Game;
 import com.watabou.utils.BArray;
@@ -286,6 +287,10 @@ public class Dungeon {
 		Badges.reset();
 		
 		GamesInProgress.selectedClass.initHero( hero );
+
+		//Pixel Qudgeon: o que cópias anteriores identificaram continua conhecido
+		//(depois da classe, para contar só o que ela não traria de qualquer jeito)
+		MemoriaDoArquivo.inicioDaCopia();
 
 		//Pixel Qudgeon: construções do Abrigo e mutação do genoma
 		Abrigo.inicioDaCopia( hero );
