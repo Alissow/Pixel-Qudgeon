@@ -47,6 +47,8 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MissileSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.ModArma;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.Mods;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Callback;
@@ -176,6 +178,9 @@ public class SpiritBow extends Weapon {
 		}
 		
 		info += "\n\n" + Messages.get(MissileWeapon.class, "distance");
+
+		//Pixel Qudgeon: encaixes e mods de sucata
+		info += Mods.paragrafo(this);
 		
 		return info;
 	}
@@ -211,6 +216,8 @@ public class SpiritBow extends Weapon {
 	@Override
 	public int damageRoll(Char owner) {
 		int damage = augment.damageFactor(super.damageRoll(owner));
+		//Pixel Qudgeon: mods de sucata (gume temperado)
+		damage = ModArma.dano(this, damage);
 		
 		if (owner instanceof Hero) {
 			int exStr = ((Hero)owner).STR() - STRReq();
@@ -287,7 +294,10 @@ public class SpiritBow extends Weapon {
 	}
 	
 	public SpiritArrow knockArrow(){
-		return new SpiritArrow();
+		SpiritArrow flecha = new SpiritArrow();
+		//Pixel Qudgeon: a flecha leva os mods de sucata do arco
+		flecha.mods.addAll(mods);
+		return flecha;
 	}
 	
 	public class SpiritArrow extends MissileWeapon {

@@ -51,6 +51,7 @@ import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndUseItem;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.Mods;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.particles.PixelParticle;
@@ -295,6 +296,11 @@ public class MagesStaff extends MeleeWeapon {
 		}
 	}
 
+	//Pixel Qudgeon: a varinha imbuída, para receber mods de varinha
+	public Wand imbuedWand(){
+		return wand;
+	}
+
 	public Class<?extends Wand> wandClass(){
 		return wand != null ? wand.getClass() : null;
 	}
@@ -356,6 +362,9 @@ public class MagesStaff extends MeleeWeapon {
 			if (Dungeon.hero.subClass == HeroSubClass.BATTLEMAGE){
 				info += "\n\n" + Messages.get(wand, "bmage_desc");
 			}
+
+			//Pixel Qudgeon: mods de sucata da varinha imbuída
+			if (!wand.mods.isEmpty()) info += Mods.paragrafo(wand);
 		}
 
 		return info;

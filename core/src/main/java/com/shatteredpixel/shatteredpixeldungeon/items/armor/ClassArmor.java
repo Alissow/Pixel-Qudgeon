@@ -43,6 +43,7 @@ import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndChooseAbility;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.ModArmadura;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 
@@ -124,6 +125,8 @@ abstract public class ClassArmor extends Armor {
 		classArmor.tier = armor.tier;
 		classArmor.augment = armor.augment;
 		classArmor.inscribe(armor.glyph);
+		//Pixel Qudgeon: os mods de sucata passam para a armadura de classe
+		ModArmadura.copiar(armor, classArmor);
 		if (armor.seal != null) {
 			classArmor.seal = armor.seal;
 		}
@@ -240,6 +243,8 @@ abstract public class ClassArmor extends Armor {
 								level(armor.trueLevel());
 								tier = armor.tier;
 								augment = armor.augment;
+								//Pixel Qudgeon: os mods de sucata vêm junto
+								ModArmadura.copiar(armor, ClassArmor.this);
 								cursed = armor.cursed;
 								curseInfusionBonus = armor.curseInfusionBonus;
 								masteryPotionBonus = armor.masteryPotionBonus;
