@@ -187,15 +187,9 @@ public class ListaDaMochila extends ScrollPane {
 			}
 		}
 
-		//na mochila principal o conteúdo das bolsas entra junto, já que as categorias o separam
+		//o que está dentro de uma bolsa (sementes na bolsa de sementes etc.) aparece só na aba da bolsa
 		for (Item item : bag.items.toArray( new Item[0] )) {
-			if (item instanceof Bag) {
-				if (principal) {
-					for (Item dentro : ((Bag) item).items.toArray( new Item[0] )) {
-						if (!(dentro instanceof Bag)) adicionar( grupos, categoria( dentro ), dentro, selector );
-					}
-				}
-			} else {
+			if (!(item instanceof Bag)) {
 				adicionar( grupos, categoria( item ), item, selector );
 			}
 		}
