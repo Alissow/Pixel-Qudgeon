@@ -107,6 +107,11 @@ public class WndMutacoes extends Window {
 		}
 		conteudo.setSize( largura, cy );
 
+		float maxAltura = PixelScene.uiCamera.height * 0.8f - y - 10;
+		float altura = Math.min( cy, maxAltura );
+		//a janela precisa ter o tamanho final antes do painel de rolagem calcular a câmera dele
+		resize( largura, (int)(y + altura) );
+
 		ScrollPane rolagem = new ScrollPane( conteudo ) {
 			@Override
 			public void onClick( float x, float y ) {
@@ -116,11 +121,7 @@ public class WndMutacoes extends Window {
 			}
 		};
 		add( rolagem );
-
-		float maxAltura = PixelScene.uiCamera.height * 0.8f - y - 10;
-		float altura = Math.min( cy, maxAltura );
 		rolagem.setRect( 0, y, largura, altura );
-		resize( largura, (int)(y + altura) );
 	}
 
 	private class Linha extends Component {

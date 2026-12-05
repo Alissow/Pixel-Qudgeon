@@ -54,6 +54,12 @@ public class Lampejo extends MutacaoAtiva {
 
 	public static int distancia( int nivel ){ return 3 + nivel; }
 
+	//não é um ataque: voar, saltar no espaço ou enxergar longe não revela quem está camuflado
+	@Override
+	public boolean quebraInvisibilidade() {
+		return false;
+	}
+
 	@Override
 	public int recargaTotal( int nivel ) {
 		return 16 - 2 * nivel;

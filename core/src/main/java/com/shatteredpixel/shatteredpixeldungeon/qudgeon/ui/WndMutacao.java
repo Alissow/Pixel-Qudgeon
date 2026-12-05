@@ -36,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.windows.IconTitle;
+import com.watabou.noosa.tweeners.Delayer;
 
 //Detalhes de uma mutação: o que faz no nível atual e no próximo, o custo, e os botões de evoluir e usar.
 public class WndMutacao extends Window {
@@ -70,7 +71,17 @@ public class WndMutacao extends Window {
 					m.evoluir( hero );
 					hide();
 					if (pai != null) pai.hide();
-					GameScene.show( new WndMutacoes() );
+					//reabre a lista depois do efeito, para dar tempo de ver a evolução no herói
+					if (hero.sprite != null && hero.sprite.parent != null) {
+						hero.sprite.parent.add( new Delayer( 1.2f ) {
+							@Override
+							protected void onComplete() {
+								if (hero.isAlive()) GameScene.show( new WndMutacoes() );
+							}
+						} );
+					} else {
+						GameScene.show( new WndMutacoes() );
+					}
 				}
 			};
 			evoluir.enable( m.podeEvoluir( hero ) );

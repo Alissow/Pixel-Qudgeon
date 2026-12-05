@@ -48,6 +48,12 @@ public class AsasDeMembrana extends MutacaoAtiva {
 
 	public static int duracao( int nivel ){ return 6 + 3 * nivel; }
 
+	//não é um ataque: voar, saltar no espaço ou enxergar longe não revela quem está camuflado
+	@Override
+	public boolean quebraInvisibilidade() {
+		return false;
+	}
+
 	@Override
 	public int recargaTotal( int nivel ) {
 		return 50 - 5 * nivel;

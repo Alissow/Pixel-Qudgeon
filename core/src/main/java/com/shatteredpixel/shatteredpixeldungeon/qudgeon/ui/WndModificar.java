@@ -95,6 +95,9 @@ public class WndModificar extends Window {
 		}
 		conteudo.setSize( largura, cy );
 
+		float altura = Math.min( cy, PixelScene.uiCamera.height * 0.8f - y - 10 );
+		resize( largura, (int)(y + altura) );
+
 		ScrollPane rolagem = new ScrollPane( conteudo ) {
 			@Override
 			public void onClick( float x, float y ) {
@@ -107,9 +110,7 @@ public class WndModificar extends Window {
 			}
 		};
 		add( rolagem );
-		float altura = Math.min( cy, PixelScene.uiCamera.height * 0.8f - y - 10 );
 		rolagem.setRect( 0, y, largura, altura );
-		resize( largura, (int)(y + altura) );
 	}
 
 	public static int sucata( Hero hero ){

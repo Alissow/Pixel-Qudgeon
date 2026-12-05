@@ -87,15 +87,15 @@ public class Vertexbuffer {
 			if (DeviceCompat.isWeb()) {
 				// TeaVM's WebGL bridge uploads the entire typed-array view, so give it a
 				// buffer that contains exactly the dirty range for partial updates.
-				int position = vertices.position();
-				int limit = vertices.limit();
+				// The copy uses absolute indexes: TeaVM's bulk put(FloatBuffer) can read the
+				// source from index 0 and ignore its position, which uploaded the map's empty
+				// top-left tiles over the dirty range (whole bands of the level went missing).
 				FloatBuffer update = BufferUtils.newFloatBuffer(length);
-				((Buffer)vertices).position(updateStart);
-				((Buffer)vertices).limit(updateEnd);
-				update.put(vertices);
+				for (int i = 0; i < length; i++){
+					update.put(i, vertices.get(updateStart + i));
+				}
 				((Buffer)update).position(0);
-				((Buffer)vertices).limit(limit);
-				((Buffer)vertices).position(position);
+				((Buffer)update).limit(length);
 				Gdx.gl.glBufferSubData(Gdx.gl.GL_ARRAY_BUFFER, updateStart*4, length*4, update);
 			} else {
 				((Buffer)vertices).position(updateStart);

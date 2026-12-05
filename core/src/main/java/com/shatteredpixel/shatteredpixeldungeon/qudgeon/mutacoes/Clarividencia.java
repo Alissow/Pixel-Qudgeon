@@ -50,6 +50,12 @@ public class Clarividencia extends MutacaoAtiva {
 
 	public static int raio( int nivel ){ return 5 + 2 * nivel; }
 
+	//não é um ataque: voar, saltar no espaço ou enxergar longe não revela quem está camuflado
+	@Override
+	public boolean quebraInvisibilidade() {
+		return false;
+	}
+
 	@Override
 	public int recargaTotal( int nivel ) {
 		return 60 - 6 * nivel;
