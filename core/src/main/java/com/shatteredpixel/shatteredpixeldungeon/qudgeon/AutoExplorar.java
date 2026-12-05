@@ -25,6 +25,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blizzard;
@@ -49,7 +50,11 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroAction;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.keys.CrystalKey;
+import com.shatteredpixel.shatteredpixeldungeon.items.keys.GoldenKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.IronKey;
+import com.shatteredpixel.shatteredpixeldungeon.items.keys.Key;
+import com.shatteredpixel.shatteredpixeldungeon.items.keys.WornKey;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
@@ -57,6 +62,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.PathFinder;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
@@ -66,8 +72,10 @@ import java.util.Set;
 //Auto-explorar: o herói anda sozinho pelo andar, um passo por vez, até ver um inimigo,
 //se ferir, ficar faminto ou não ter mais nada para descobrir. No caminho ele recolhe
 //os itens soltos que enxerga, desvia de armadilhas, plantas, poços e gases perigosos,
-//abre portas trancadas quando tem a chave de ferro do andar,
 //e quando o andar acaba vai até a escada de descida (sem descer).
+//Diante do que pede uma decisão do jogador (baús, restos, tumbas, portas trancadas
+//com a chave na mão, itens sobre armadilhas) ele para uma vez e não toca em nada;
+//se o jogador explorar de novo, aquilo fica para trás e não faz parar outra vez.
 public class AutoExplorar {
 
 	private static volatile boolean ativo = false;
@@ -77,8 +85,8 @@ public class AutoExplorar {
 	private static final Set<Integer> pisados = new HashSet<>();
 	//itens que não couberam na mochila (os largados pelo jogador ficam marcados no próprio item)
 	private static final Set<Item> ignorados = Collections.newSetFromMap(new IdentityHashMap<Item, Boolean>());
-	//portas que o explorador já tentou destrancar, para não insistir se a chave não serviu
-	private static final Set<Integer> portasTentadas = new HashSet<>();
+	//casas com algo que pede decisão e que o jogador já viu (o explorador parou ali ou ele estava ao lado)
+	private static final Set<Integer> conhecidos = new HashSet<>();
 
 	//item que o último passo foi recolher, para saber se a coleta falhou
 	private static Item itemAlvo = null;
@@ -104,6 +112,23 @@ public class AutoExplorar {
 		return ativo;
 	}
 
+	//opção (segurar o botão de explorar): pisar em todo o mato alto para recolher o que cair dele
+	private static final String PISAR_MATO = "qudgeon_pisar_mato";
+
+	public static boolean pisarMato() {
+		return SPDSettings.getBoolean(PISAR_MATO, true);
+	}
+
+	public static void pisarMato(boolean valor) {
+		SPDSettings.put(PISAR_MATO, valor);
+	}
+
+	private static boolean matoParaPisar(Level l, int cell) {
+		return (l.map[cell] == Terrain.HIGH_GRASS || l.map[cell] == Terrain.FURROWED_GRASS)
+				//voando o herói não amassa o mato: uma visita basta
+				&& !pisados.contains(cell);
+	}
+
 	//botão de explorar apertado com o herói pronto
 	public static void iniciar() {
 		Hero hero = Dungeon.hero;
@@ -116,6 +141,8 @@ public class AutoExplorar {
 		}
 
 		prepararAndar();
+		//o que já está ao lado do herói o jogador está vendo: não precisa parar por isso
+		anotarInteressesPerto(hero);
 		vidaAnterior = vidaTotal(hero);
 		ultimaPos = hero.pos;
 		esperavaAndar = false;
@@ -186,6 +213,13 @@ public class AutoExplorar {
 
 		pisados.add(hero.pos);
 
+		//chegou perto de algo que pede decisão: para uma vez e deixa o jogador escolher
+		String achado = anotarInteressesPerto(hero);
+		if (achado != null) {
+			pararCom(Messages.get(AutoExplorar.class, "achou", achado));
+			return false;
+		}
+
 		HeroAction acao = proximaAcao(hero);
 		if (acao == null) {
 			String fim = restaAtrasDePerigo ? "fim_perigo" : (saidaEscondida ? "fim_sem_saida" : "fim");
@@ -193,8 +227,7 @@ public class AutoExplorar {
 			return false;
 		}
 
-		//destrancar acontece parado, ao lado da porta
-		esperavaAndar = !(acao instanceof HeroAction.Unlock) && acao.dst != hero.pos;
+		esperavaAndar = acao.dst != hero.pos;
 		hero.curAction = acao;
 		hero.busy();
 		//sem isto o laço de atores continua esperando uma ordem do jogador
@@ -212,7 +245,7 @@ public class AutoExplorar {
 			andar = Dungeon.level;
 			pisados.clear();
 			ignorados.clear();
-			portasTentadas.clear();
+			conhecidos.clear();
 		}
 	}
 
@@ -316,15 +349,84 @@ public class AutoExplorar {
 		return false;
 	}
 
-	//porta trancada que o herói consegue abrir agora com a chave de ferro deste andar.
-	//Portas de cristal ficam de fora: atrás delas há escolhas que são do jogador.
-	private static boolean portaParaAbrir(Level l, int cell) {
-		return l.map[cell] == Terrain.LOCKED_DOOR
-				&& (l.visited[cell] || l.mapped[cell])
-				&& !portasTentadas.contains(cell)
-				//chaves não valem em sub-andares, igual ao Hero.actUnlock
-				&& Dungeon.branch == 0
-				&& Notes.keyCount(new IronKey(Dungeon.depth)) > 0;
+	//chaves só valem no andar principal, igual ao Hero.actUnlock
+	private static boolean temChave(Key chave) {
+		return Dungeon.branch == 0 && Notes.keyCount(chave) > 0;
+	}
+
+	//o nome do que pede decisão nesta casa, ou null. Trancas só contam com a chave certa
+	//na mão: assim, quando o herói acha a chave, o explorador leva até a tranca e para.
+	private static String interesse(Level l, int cell) {
+		if (conhecidos.contains(cell)) return null;
+
+		Heap heap = l.heaps.get(cell);
+		if (heap != null && heap.seen && !heap.isEmpty()) {
+			switch (heap.type) {
+				case CHEST: case SKELETON: case REMAINS: case TOMB:
+					return heap.title();
+				case LOCKED_CHEST:
+					return temChave(new GoldenKey(Dungeon.depth)) ? heap.title() : null;
+				case CRYSTAL_CHEST:
+					return temChave(new CrystalKey(Dungeon.depth)) ? heap.title() : null;
+				case HEAP:
+					//item que o explorador não pega sozinho porque teria de pisar na armadilha ou na planta
+					Item item = heap.peek();
+					if (item.largadoPeloJogador || ignorados.contains(item)) return null;
+					if (l.avoid[cell] && l.traps.get(cell) != null) {
+						return Messages.get(AutoExplorar.class, "sobre_armadilha", item.title());
+					}
+					if (l.plants.get(cell) != null) {
+						return Messages.get(AutoExplorar.class, "sobre_planta", item.title());
+					}
+					return null;
+				default:
+					return null;
+			}
+		}
+
+		if (!l.visited[cell] && !l.mapped[cell]) return null;
+		int t = l.map[cell];
+		if ((t == Terrain.LOCKED_DOOR && temChave(new IronKey(Dungeon.depth)))
+				|| (t == Terrain.CRYSTAL_DOOR && temChave(new CrystalKey(Dungeon.depth)))
+				|| (t == Terrain.LOCKED_EXIT && temChave(new WornKey(Dungeon.depth)))) {
+			return l.tileName(t);
+		}
+		return null;
+	}
+
+	//há algo que pede decisão nesta casa ou ao lado dela?
+	private static boolean pertoDeInteresse(Level l, int cell) {
+		if (interesse(l, cell) != null) return true;
+		int len = l.length();
+		for (int n : PathFinder.NEIGHBOURS8) {
+			int viz = cell + n;
+			if (viz >= 0 && viz < len && interesse(l, viz) != null) return true;
+		}
+		return false;
+	}
+
+	//marca como vistos os interesses na casa do herói e ao lado; devolve os nomes, ou null se não havia nenhum
+	private static String anotarInteressesPerto(Hero hero) {
+		Level l = Dungeon.level;
+		int len = l.length();
+		ArrayList<String> nomes = new ArrayList<>();
+		int[] casas = new int[PathFinder.NEIGHBOURS9.length];
+		for (int i = 0; i < casas.length; i++) casas[i] = hero.pos + PathFinder.NEIGHBOURS9[i];
+		for (int cell : casas) {
+			if (cell < 0 || cell >= len) continue;
+			String nome = interesse(l, cell);
+			if (nome != null) {
+				nomes.add(nome);
+				conhecidos.add(cell);
+			}
+		}
+		if (nomes.isEmpty()) return null;
+		StringBuilder sb = new StringBuilder();
+		for (String nome : nomes) {
+			if (sb.length() > 0) sb.append(", ");
+			sb.append(nome);
+		}
+		return sb.toString();
 	}
 
 	//resultado de uma busca em largura a partir do herói
@@ -333,13 +435,15 @@ public class AutoExplorar {
 		int[] veioDe;
 		int alvoItem = -1;
 		int alvoFronteira = -1;
-		int alvoPorta = -1;
+		int alvoInteresse = -1;
+		int alvoMato = -1;
 	}
 
 	private static Busca buscar(Hero hero, boolean evitarPerigos) {
 		Level l = Dungeon.level;
 		int len = l.length();
 		boolean[] ok = caminhavel(hero, evitarPerigos);
+		boolean mato = pisarMato();
 
 		Busca b = new Busca();
 		b.dist = new int[len];
@@ -355,21 +459,14 @@ public class AutoExplorar {
 			int c = fila[ini++];
 			if (b.alvoItem == -1 && c != hero.pos && itemParaPegar(l, c)) b.alvoItem = c;
 			if (b.alvoFronteira == -1 && c != hero.pos && fronteira(l, c)) b.alvoFronteira = c;
+			if (b.alvoInteresse == -1 && c != hero.pos && pertoDeInteresse(l, c)) b.alvoInteresse = c;
+			if (mato && b.alvoMato == -1 && c != hero.pos && matoParaPisar(l, c)) b.alvoMato = c;
 			//a busca é em largura, então o primeiro de cada tipo é o mais próximo
 			if (b.alvoItem != -1 && b.alvoFronteira != -1) break;
 
 			for (int n : PathFinder.NEIGHBOURS8) {
 				int viz = c + n;
-				if (viz < 0 || viz >= len || b.dist[viz] != -1) continue;
-				if (!ok[viz]) {
-					//a porta trancada não entra na fila: o herói destranca de fora
-					if (b.alvoPorta == -1 && portaParaAbrir(l, viz)) {
-						b.dist[viz] = b.dist[c] + 1;
-						b.veioDe[viz] = c;
-						b.alvoPorta = viz;
-					}
-					continue;
-				}
+				if (viz < 0 || viz >= len || b.dist[viz] != -1 || !ok[viz]) continue;
 				b.dist[viz] = b.dist[c] + 1;
 				b.veioDe[viz] = c;
 				fila[fim++] = viz;
@@ -391,9 +488,10 @@ public class AutoExplorar {
 		int len = l.length();
 		Busca b = buscar(hero, true);
 
-		//o mais próximo entre item, canto não visto e porta trancada; no empate o item vence, depois o canto
+		//o mais próximo entre item, canto não visto, algo que pede decisão e mato alto;
+		//no empate vale esta ordem
 		int alvo = -1;
-		for (int candidato : new int[]{b.alvoItem, b.alvoFronteira, b.alvoPorta}) {
+		for (int candidato : new int[]{b.alvoItem, b.alvoFronteira, b.alvoInteresse, b.alvoMato}) {
 			if (candidato != -1 && (alvo == -1 || b.dist[candidato] < b.dist[alvo])) {
 				alvo = candidato;
 			}
@@ -403,7 +501,7 @@ public class AutoExplorar {
 		} else {
 			//o que falta só se alcança atravessando gás ou fogo? o explorador não faz isso sozinho
 			Busca semPerigo = buscar(hero, false);
-			restaAtrasDePerigo = semPerigo.alvoItem != -1 || semPerigo.alvoFronteira != -1 || semPerigo.alvoPorta != -1;
+			restaAtrasDePerigo = semPerigo.alvoItem != -1 || semPerigo.alvoFronteira != -1 || semPerigo.alvoInteresse != -1 || semPerigo.alvoMato != -1;
 
 			//nada mais para descobrir: vai até a escada de descida, se ela já foi vista
 			int saida = l.exit();
@@ -426,10 +524,6 @@ public class AutoExplorar {
 
 		if (passo == alvo && alvo == b.alvoItem) {
 			return pegar(l, alvo);
-		}
-		if (passo == alvo && alvo == b.alvoPorta) {
-			portasTentadas.add(alvo);
-			return new HeroAction.Unlock(alvo);
 		}
 		return new HeroAction.Move(passo);
 	}
