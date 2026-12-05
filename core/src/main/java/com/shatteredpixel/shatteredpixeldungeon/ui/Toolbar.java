@@ -553,10 +553,12 @@ public class Toolbar extends Component {
 			}
 		}
 
+		//Pixel Qudgeon: o relógio de esperar e a mochila trocaram de lugar em relação ao Shattered,
+		//para jogar com uma mão (pedido do Alisson)
 		if (SPDSettings.interfaceSize() > 0){
-			btnInventory.setPos(right - btnInventory.width(), y);
-			btnWait.setPos(btnInventory.left() - btnWait.width(), y);
-			btnSearch.setPos(btnWait.left() - btnSearch.width(), y);
+			btnWait.setPos(right - btnWait.width(), y);
+			btnInventory.setPos(btnWait.left() - btnInventory.width(), y);
+			btnSearch.setPos(btnInventory.left() - btnSearch.width(), y);
 
 			right = btnSearch.left();
 			for(int i = endingSlot; i >= startingSlot; i--) {
@@ -604,14 +606,14 @@ public class Toolbar extends Component {
 		}
 		switch(mode){
 			case SPLIT:
-				btnWait.setPos(x, y);
-				btnSearch.setPos(btnWait.right(), y);
+				btnInventory.setPos(x, y);
+				btnSearch.setPos(btnInventory.right(), y);
 
-				btnInventory.setPos(right - btnInventory.width(), y);
+				btnWait.setPos(right - btnWait.width(), y);
 
 				float left = 0;
 
-				btnQuick[startingSlot].setPos(btnInventory.left() - btnQuick[startingSlot].width(), y + 2);
+				btnQuick[startingSlot].setPos(btnWait.left() - btnQuick[startingSlot].width(), y + 2);
 				for (int i = startingSlot+1; i <= endingSlot; i++) {
 					btnQuick[i].setPos(btnQuick[i-1].left() - btnQuick[i].width(), y + 2);
 					shift = btnSearch.right() - btnQuick[i].left();
@@ -634,11 +636,11 @@ public class Toolbar extends Component {
 				right = (width + toolbarWidth)/2;
 
 			case GROUP:
-				btnWait.setPos(right - btnWait.width(), y);
-				btnSearch.setPos(btnWait.left() - btnSearch.width(), y);
-				btnInventory.setPos(btnSearch.left() - btnInventory.width(), y);
+				btnInventory.setPos(right - btnInventory.width(), y);
+				btnSearch.setPos(btnInventory.left() - btnSearch.width(), y);
+				btnWait.setPos(btnSearch.left() - btnWait.width(), y);
 
-				btnQuick[startingSlot].setPos(btnInventory.left() - btnQuick[startingSlot].width(), y + 2);
+				btnQuick[startingSlot].setPos(btnWait.left() - btnQuick[startingSlot].width(), y + 2);
 				for (int i = startingSlot+1; i <= endingSlot; i++) {
 					btnQuick[i].setPos(btnQuick[i-1].left() - btnQuick[i].width(), y + 2);
 					shift = -btnQuick[i].left();

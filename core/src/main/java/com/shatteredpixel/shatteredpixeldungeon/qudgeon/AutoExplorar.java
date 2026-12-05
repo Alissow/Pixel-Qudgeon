@@ -59,7 +59,9 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.Camera;
 import com.watabou.utils.PathFinder;
 
 import java.util.ArrayList;
@@ -67,6 +69,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Set;
 
 //Auto-explorar: o herói anda sozinho pelo andar, um passo por vez, até ver um inimigo,
@@ -272,19 +275,45 @@ public class AutoExplorar {
 		return null;
 	}
 
-	//inimigos à vista que não estão parados como estátuas ou baús disfarçados
+	//inimigos à vista: no campo de visão do herói e dentro da tela, no zoom atual,
+	//sem contar os parados como estátuas ou baús disfarçados
 	public static boolean inimigoVisivel(Hero hero) {
 		if (Dungeon.level == null) return false;
-		boolean[] fov = Dungeon.level.heroFOV;
 		for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])) {
-			if (m.alignment == Char.Alignment.ENEMY
-					&& m.pos >= 0 && m.pos < fov.length && fov[m.pos]
-					&& m.invisible <= 0
-					&& m.state != m.PASSIVE) {
-				return true;
-			}
+			if (relevante(m)) return true;
 		}
 		return false;
+	}
+
+	private static boolean relevante(Mob m) {
+		boolean[] fov = Dungeon.level.heroFOV;
+		return m.alignment == Char.Alignment.ENEMY
+				&& m.pos >= 0 && m.pos < fov.length && fov[m.pos]
+				&& m.invisible <= 0
+				&& m.state != m.PASSIVE
+				&& naTela(m.pos);
+	}
+
+	//o centro da casa aparece na tela agora? Com zoom afastado cabe mais coisa, com zoom perto, menos.
+	public static boolean naTela(int cell) {
+		Camera cam = Camera.main;
+		Level l = Dungeon.level;
+		if (cam == null || l == null || cell < 0 || cell >= l.length()) return true;
+		float cx = (cell % l.width() + 0.5f) * DungeonTilemap.SIZE;
+		float cy = (cell / l.width() + 0.5f) * DungeonTilemap.SIZE;
+		return cx >= cam.scroll.x && cx <= cam.scroll.x + cam.width
+				&& cy >= cam.scroll.y && cy <= cam.scroll.y + cam.height;
+	}
+
+	//Hero.checkVisibleMobs pergunta isto quando aparecem inimigos novos no campo de visão:
+	//durante a exploração, os que estão fora da tela (ou parados) não interrompem.
+	//Quando um deles entrar na tela, continuar() para a exploração pelo motivo "inimigos".
+	public static boolean ignorarNovosInimigos(List<Mob> novos) {
+		if (!ativo || Dungeon.level == null) return false;
+		for (Mob m : novos) {
+			if (relevante(m)) return false;
+		}
+		return true;
 	}
 
 	//casas por onde o explorador aceita andar
