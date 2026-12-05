@@ -24,6 +24,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods;
 
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.moradores.Moradores;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
@@ -31,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.RegistroDePartidas;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -109,6 +111,7 @@ public class Mods {
 	}
 
 	public static void instalar( Item item, Mod m ){
+		RegistroDePartidas.evento( "mod", item.getClass().getSimpleName() + ":" + m.name() );
 		if (item instanceof Weapon && m instanceof ModArma) {
 			ModArma.instalar( (Weapon) item, (ModArma) m );
 		} else if (item instanceof Wand && m instanceof ModVarinha) {
@@ -116,6 +119,7 @@ public class Mods {
 		} else if (item instanceof Armor && m instanceof ModArmadura) {
 			ModArmadura.instalar( (Armor) item, (ModArmadura) m );
 		}
+		Moradores.evento( Moradores.Evento.MOD );
 	}
 
 	public static void remover( Item item, Mod m ){

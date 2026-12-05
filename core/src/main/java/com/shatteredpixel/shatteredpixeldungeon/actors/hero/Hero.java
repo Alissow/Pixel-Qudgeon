@@ -181,6 +181,8 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTradeItem;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.AutoExplorar;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.PontosDeMutacao;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.Enxerto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Ganchos;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.ModVarinha;
 import com.watabou.noosa.Game;
@@ -1761,6 +1763,7 @@ public class Hero extends Char {
 		ArrayList<Mob> visible = new ArrayList<>();
 
 		boolean newMob = false;
+		ArrayList<Mob> novos = new ArrayList<>();
 
 		Mob target = null;
 		for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])) {
@@ -1772,6 +1775,7 @@ public class Hero extends Char {
 				visible.add(m);
 				if (!visibleEnemies.contains( m )) {
 					newMob = true;
+					novos.add( m );
 				}
 
 				//only do a simple check for mind visioned enemies, better performance
@@ -1800,7 +1804,8 @@ public class Hero extends Char {
 			QuickSlotButton.target(target);
 		}
 		
-		if (newMob) {
+		//Pixel Qudgeon: no auto-explorar só interrompe quem aparece na tela
+		if (newMob && !AutoExplorar.ignorarNovosInimigos( novos )) {
 			if (resting){
 				Dungeon.observe();
 			}
@@ -2206,8 +2211,10 @@ public class Hero extends Char {
 	protected synchronized void onRemove() {
 		//same as super, except we retain charger for rankings purposes
 		//and mutations, which the Abrigo reads after death to fill the genome
+		//(e os enxertos e os Pontos de Mutação, que a Câmara de Enxerto e o histórico das cópias leem depois da morte)
 		for (Buff buff : buffs()) {
-			if (buff instanceof MeleeWeapon.Charger || buff instanceof Mutacao){
+			if (buff instanceof MeleeWeapon.Charger || buff instanceof Mutacao || buff instanceof Enxerto
+					|| buff instanceof PontosDeMutacao){
 				Actor.remove(buff);
 			} else {
 				buff.detach();

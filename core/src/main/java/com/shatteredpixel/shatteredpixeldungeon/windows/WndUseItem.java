@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.windows;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Identificar;
 import com.shatteredpixel.shatteredpixeldungeon.ui.InventoryPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ItemJournalButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
@@ -76,6 +77,23 @@ public class WndUseItem extends WndInfoItem {
 				}
 
 			}
+
+			//Pixel Qudgeon: identificar direto no item, sem ler o pergaminho e escolher depois
+			if (Identificar.disponivel(Dungeon.hero, item)) {
+				RedButton btn = new RedButton(Identificar.nomeDoBotao(), 8) {
+					@Override
+					protected void onClick() {
+						hide();
+						if (owner != null && owner.parent != null) owner.hide();
+						Identificar.identificar(Dungeon.hero, item);
+						Item.updateQuickslot();
+					}
+				};
+				btn.setSize(btn.reqWidth(), BUTTON_HEIGHT);
+				buttons.add(btn);
+				add(btn);
+			}
+
 			y = layoutButtons(buttons, width, y);
 
 			ItemJournalButton btn = new ItemJournalButton(item, this);

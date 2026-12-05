@@ -24,12 +24,15 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes;
 
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.moradores.Moradores;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.RegistroDePartidas;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.efeitos.MutacaoFX;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.Enxerto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.IconesQudgeon;
@@ -209,6 +212,7 @@ public abstract class Mutacao extends Buff {
 		if (!podeEvoluir( hero )) return;
 		PontosDeMutacao.gastar( hero, custoEvolucao() );
 		nivel++;
+		RegistroDePartidas.evento( "evo", getClass().getSimpleName() + ":" + nivel );
 		aoEvoluir( hero );
 		MutacaoFX.evolucao( hero, this );
 		GLog.p( Messages.get( Mutacao.class, "evoluiu", name(), nivel ) );
@@ -314,20 +318,22 @@ public abstract class Mutacao extends Buff {
 
 		Mutacao m = Buff.affect( hero, mutacao );
 		m.aoGanhar( hero );
+		RegistroDePartidas.evento( m.tipo() == Tipo.DEFEITO ? "def" : "mut", mutacao );
 
 		if (m.tipo() == Tipo.DEFEITO) {
 			PontosDeMutacao.ganhar( hero, PONTOS_DO_DEFEITO );
 			GLog.w( Messages.get( Mutacao.class, "ganhou_defeito", m.name(), PONTOS_DO_DEFEITO ) );
-			Sample.INSTANCE.play( Assets.Sounds.DEGRADE, 1f, 0.8f );
+			Sample.INSTANCE.play( SonsQudgeon.DEFEITO );
 		} else {
 			GLog.p( Messages.get( Mutacao.class, "ganhou", m.name() ) );
-			Sample.INSTANCE.play( Assets.Sounds.DRINK, 1f, 0.8f );
+			Sample.INSTANCE.play( SonsQudgeon.MUTAR );
 		}
 		MutacaoFX.ganho( hero, m );
 		MutacaoIndicator.atualizar();
 
 		//refaz o sprite (algumas mutações aparecem no corpo) e o que o herói enxerga
 		Enxerto.atualizarCorpo( hero );
+		Moradores.verificar();
 	}
 
 	//várias mutações mudam o que o herói enxerga na hora

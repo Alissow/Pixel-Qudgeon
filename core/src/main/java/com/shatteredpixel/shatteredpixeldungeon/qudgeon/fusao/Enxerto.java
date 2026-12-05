@@ -24,7 +24,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao;
 
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.moradores.Moradores;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -34,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.RegistroDePartidas;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.efeitos.MutacaoFX;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.efeitos.Onda;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
@@ -377,6 +380,7 @@ public abstract class Enxerto extends Buff {
 			GLog.p( Messages.get( Enxerto.class, "enxertou", e.name(), e.parte().nome() ) );
 		}
 		e.quando = Statistics.duration;
+		RegistroDePartidas.evento( "enx", c.getSimpleName() + ":" + e.nivel );
 		e.aoMudar( hero );
 		e.sincronizarPoder( hero );
 		Buff.affect( hero, CargaQuimerica.class );
@@ -388,6 +392,7 @@ public abstract class Enxerto extends Buff {
 		if (estado != Estado.ESTAVEL && estado != antes) {
 			GLog.w( Messages.get( Enxerto.class, "estado_agora", estado.nome() ) );
 		}
+		Moradores.evento( Moradores.Evento.ENXERTO );
 	}
 
 	public static void arrancar( Hero hero, Enxerto e ){
@@ -416,7 +421,7 @@ public abstract class Enxerto extends Buff {
 		hero.sprite.showStatus( COR, nome );
 		GameScene.flash( 0x5540AA40 );
 		PixelScene.shake( 2, 0.5f );
-		Sample.INSTANCE.play( Assets.Sounds.DRINK, 1f, 0.7f );
+		Sample.INSTANCE.play( SonsQudgeon.COSTURA );
 	}
 
 	//refaz o sprite do herói (pele e partes) e o indicador de mutações

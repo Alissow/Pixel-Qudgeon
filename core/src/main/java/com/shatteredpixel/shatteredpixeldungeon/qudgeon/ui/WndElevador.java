@@ -25,6 +25,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Abrigo;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Construcao;
@@ -135,7 +136,7 @@ public class WndElevador extends Window {
 				@Override
 				protected void onClick() {
 					if (Abrigo.melhorar( c )) {
-						Sample.INSTANCE.play( Assets.Sounds.LEVELUP );
+						Sample.INSTANCE.play( SonsQudgeon.CONSTRUIR );
 						//a parada recém-aberta já fica escolhida, se alguma cópia chegou lá
 						int nova = Abrigo.nivel( c );
 						if (Elevador.liberada( nova )) Abrigo.escolherParada( nova );

@@ -24,6 +24,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens;
 
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.moradores.Moradores;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -88,6 +89,7 @@ public class SeivaMutagenica extends Item {
 		}
 
 		detach( hero.belongings.backpack );
+		Moradores.evento( Moradores.Evento.SEIVA );
 		hero.spend( TEMPO_PARA_BEBER );
 		hero.busy();
 		hero.sprite.operate( hero.pos );

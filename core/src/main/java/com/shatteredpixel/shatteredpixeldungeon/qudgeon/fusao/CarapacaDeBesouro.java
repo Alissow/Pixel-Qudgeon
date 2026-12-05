@@ -24,6 +24,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -123,7 +124,7 @@ public class CarapacaDeBesouro extends Enxerto {
 			if (hero.sprite != null) {
 				hero.sprite.showStatus( CharSprite.WARNING, Messages.get( CarapacaDeBesouro.class, "encolheu_status" ) );
 			}
-			Sample.INSTANCE.play( Assets.Sounds.HIT_STRONG, 0.6f, 0.7f );
+			Sample.INSTANCE.play( SonsQudgeon.CARAPACA );
 		}
 	}
 

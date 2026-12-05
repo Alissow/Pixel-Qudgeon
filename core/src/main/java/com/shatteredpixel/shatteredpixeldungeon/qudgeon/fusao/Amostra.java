@@ -24,6 +24,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao;
 
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.moradores.Moradores;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -99,6 +100,7 @@ public class Amostra extends Item {
 	public boolean doPickUp( Hero hero, int pos ) {
 		if (super.doPickUp( hero, pos )) {
 			CamaraDeEnxerto.registrar( enxerto, true );
+			Moradores.evento( Moradores.Evento.AMOSTRA );
 			return true;
 		}
 		return false;

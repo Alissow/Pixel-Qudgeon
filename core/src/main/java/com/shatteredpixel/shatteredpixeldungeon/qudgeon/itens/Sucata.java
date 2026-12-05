@@ -24,7 +24,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens;
 
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.moradores.Moradores;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM100;
@@ -37,6 +39,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -169,7 +172,7 @@ public class Sucata extends Item {
 		hero.busy();
 		hero.sprite.centerEmitter().burst( SparkParticle.FACTORY, 12 );
 		CellEmitter.get( hero.pos ).burst( Speck.factory( Speck.WOOL ), 3 );
-		Sample.INSTANCE.play( Assets.Sounds.UNLOCK, 1f, 0.8f );
+		Sample.INSTANCE.play( SonsQudgeon.SUCATA );
 		GLog.p( Messages.get( Sucata.class, "desmontou", item.name(), n ) );
 		updateQuickslot();
 	}
@@ -193,6 +196,16 @@ public class Sucata extends Item {
 	//pilha encontrada no chão de um andar
 	public static Sucata pilha(){
 		return new Sucata( Random.NormalIntRange( 2, 4 ) + Dungeon.depth / 5 );
+	}
+
+	//juntar sucata na mochila pode cumprir a missão de Tia Rebite
+	@Override
+	public boolean collect( Bag container ) {
+		if (super.collect( container )) {
+			Moradores.verificar();
+			return true;
+		}
+		return false;
 	}
 
 	@Override

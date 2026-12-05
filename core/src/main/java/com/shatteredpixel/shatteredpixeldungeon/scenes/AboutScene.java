@@ -64,6 +64,20 @@ public class AboutScene extends PixelScene {
 		Component content = list.content();
 		content.clear();
 
+		//*** Pixel Qudgeon ***
+
+		CreditsBlock qudgeon = new CreditsBlock(true, 0x6CD45A,
+				"Pixel Qudgeon",
+				new Image( "sprites/qudgeon_cuba.png", 0, 0, 16, 16 ),
+				"Um fork do Shattered Pixel Dungeon com mutações, enxertos, robôs de sucata e o Abrigo. Arte, sons e código novos sob a mesma licença GPLv3.",
+				"github.com/Alissow/Pixel-Qudgeon",
+				"https://github.com/Alissow/Pixel-Qudgeon");
+		qudgeon.setRect((w - fullWidth)/2f, insets.top + 6, fullWidth, 0);
+		content.add(qudgeon);
+		addLine(qudgeon.bottom() + 4, content);
+		//o resto dos créditos desce para abrir espaço
+		final float topo = qudgeon.bottom() + 6;
+
 		//*** Shattered Pixel Dungeon Credits ***
 
 		CreditsBlock shpx = new CreditsBlock(true, Window.SHPX_COLOR,
@@ -73,9 +87,9 @@ public class AboutScene extends PixelScene {
 				"ShatteredPixel.com",
 				"https://ShatteredPixel.com");
 		if (landscape()){
-			shpx.setRect((w - fullWidth)/2f - 6, insets.top + 26, 120, 0);
+			shpx.setRect((w - fullWidth)/2f - 6, topo + 26, 120, 0);
 		} else {
-			shpx.setRect((w - fullWidth)/2f, insets.top + 6, 120, 0);
+			shpx.setRect((w - fullWidth)/2f, topo + 6, 120, 0);
 		}
 		content.add(shpx);
 
@@ -87,7 +101,7 @@ public class AboutScene extends PixelScene {
 				"https://www.alekskomitov.com/");
 		aleks.setSize(colWidth/2f, 0);
 		if (landscape()){
-			aleks.setPos(shpx.right(), insets.top+6);
+			aleks.setPos(shpx.right(), topo+6);
 		} else {
 			aleks.setPos(w/2f - colWidth/2f, shpx.bottom()+6);
 		}

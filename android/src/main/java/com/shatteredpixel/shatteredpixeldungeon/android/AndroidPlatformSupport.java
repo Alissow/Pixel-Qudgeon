@@ -22,6 +22,8 @@
 package com.shatteredpixel.shatteredpixeldungeon.android;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
@@ -195,6 +197,48 @@ public class AndroidPlatformSupport extends PlatformSupport {
 		
 	}
 	
+	//Pixel Qudgeon: compartilhar e copiar o histórico das cópias
+	@Override
+	public boolean canShareText() {
+		return true;
+	}
+
+	@Override
+	public boolean shareText( final String title, final String text ) {
+		AndroidLauncher.instance.runOnUiThread(new Runnable() {
+			@Override
+			public void run() {
+				try {
+					Intent intent = new Intent(Intent.ACTION_SEND);
+					intent.setType("text/plain");
+					intent.putExtra(Intent.EXTRA_SUBJECT, title);
+					intent.putExtra(Intent.EXTRA_TITLE, title);
+					intent.putExtra(Intent.EXTRA_TEXT, text);
+					AndroidLauncher.instance.startActivity(Intent.createChooser(intent, title));
+				} catch (Exception e) {
+					Game.reportException(e);
+				}
+			}
+		});
+		return true;
+	}
+
+	@Override
+	public void copyText( final String text ) {
+		//o ClipboardManager direto, com rótulo curto (o do libGDX repete o texto inteiro no rótulo)
+		AndroidLauncher.instance.runOnUiThread(new Runnable() {
+			@Override
+			public void run() {
+				try {
+					ClipboardManager clipboard = (ClipboardManager) AndroidLauncher.instance.getSystemService(Context.CLIPBOARD_SERVICE);
+					clipboard.setPrimaryClip(ClipData.newPlainText("Pixel Qudgeon", text));
+				} catch (Exception e) {
+					Game.reportException(e);
+				}
+			}
+		});
+	}
+
 	@Override
 	public boolean connectedToUnmeteredNetwork() {
 		//Returns true if using unmetered connection
