@@ -27,6 +27,7 @@ package com.shatteredpixel.shatteredpixeldungeon.qudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CamaraDeEnxerto;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 
 //O Arquivo guarda o que as cópias anteriores aprenderam: poções e pergaminhos
@@ -46,6 +47,8 @@ public class MemoriaDoArquivo {
 
 	//chamado quando a cena do jogo abre o primeiro andar da run
 	public static void anunciar() {
+		//Pixel Qudgeon: e o que a Câmara de Enxerto imprimiu nesta cópia
+		CamaraDeEnxerto.anunciar();
 		if (!anunciar) return;
 		anunciar = false;
 		GLog.p(Messages.get(MemoriaDoArquivo.class, "lembrou", pocoes, pergaminhos));

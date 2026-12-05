@@ -25,6 +25,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -76,6 +77,16 @@ public class Amostra extends Item {
 		return Messages.get( this, "desc", e.name(), e.parte().nome() )
 				+ "\n\n" + e.vantagem( 1 )
 				+ "\n\n" + Messages.get( Enxerto.class, "instinto", e.instinto( 1 ) );
+	}
+
+	//pegar a amostra registra o tecido do bicho na Câmara de Enxerto do Abrigo
+	@Override
+	public boolean doPickUp( Hero hero, int pos ) {
+		if (super.doPickUp( hero, pos )) {
+			CamaraDeEnxerto.registrar( enxerto, true );
+			return true;
+		}
+		return false;
 	}
 
 	@Override

@@ -32,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CamaraDeEnxerto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.SeivaMutagenica;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
 import com.watabou.utils.Bundle;
@@ -281,6 +282,8 @@ public class Abrigo {
 		if (estufa >= 1) {
 			new SeivaMutagenica().quantity( estufa >= 3 ? 2 : 1 ).collect();
 		}
+
+		CamaraDeEnxerto.aplicar( hero );
 	}
 
 	//chamado quando a cópia morre (Dungeon.fail) ou vence (Dungeon.win)
@@ -301,6 +304,7 @@ public class Abrigo {
 			for (Class<? extends Mutacao> m : Mutacao.doCorpo( Dungeon.hero )) {
 				if (Mutacao.exemplo( m ).tipo() != Mutacao.Tipo.DEFEITO) r.mutacoes.add( m );
 			}
+			CamaraDeEnxerto.registrarCorpo( Dungeon.hero );
 		}
 		r.genomaDecidido = r.mutacoes.isEmpty();
 
@@ -400,6 +404,8 @@ public class Abrigo {
 				ultima = r;
 			}
 
+			CamaraDeEnxerto.carregar( b );
+
 		} catch (IOException e) {
 			//primeira vez: o Abrigo começa com alguns fragmentos para a primeira construção
 			fragmentos = FRAGMENTOS_INICIAIS;
@@ -409,6 +415,7 @@ public class Abrigo {
 			genoma = null;
 			moldes.clear();
 			ultima = null;
+			CamaraDeEnxerto.limpar();
 		}
 	}
 
@@ -441,6 +448,8 @@ public class Abrigo {
 			u.put( R_DECIDIDO, ultima.genomaDecidido );
 			b.put( ULTIMA, u );
 		}
+
+		CamaraDeEnxerto.salvar( b );
 
 		try {
 			FileUtils.bundleToFile( ARQUIVO, b );
