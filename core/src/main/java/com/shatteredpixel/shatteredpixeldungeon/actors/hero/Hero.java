@@ -179,6 +179,9 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndHero;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTradeItem;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.AutoExplorar;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Ganchos;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.tweeners.Delayer;
@@ -267,6 +270,8 @@ public class Hero extends Char {
 		if (buff(ElixirOfMight.HTBoost.class) != null){
 			HT += buff(ElixirOfMight.HTBoost.class).boost();
 		}
+
+		HT += Ganchos.vidaMax(this);
 		
 		if (boostHP){
 			HP += Math.max(HT - curHT, 0);
@@ -560,6 +565,8 @@ public class Hero extends Char {
 		if (buff(Scimitar.SwordDance.class) != null){
 			accuracy *= 1.50f;
 		}
+
+		accuracy *= Ganchos.precisao(this);
 		
 		if (!RingOfForce.fightingUnarmed(this)) {
 			return Math.max(1, Math.round(attackSkill * accuracy * wep.accuracyFactor( this, target )));
@@ -585,6 +592,7 @@ public class Hero extends Char {
 		float evasion = defenseSkill;
 		
 		evasion *= RingOfEvasion.evasionMultiplier( this );
+		evasion *= Ganchos.evasao( this );
 
 		if (buff(Talent.LiquidAgilEVATracker.class) != null){
 			if (pointsInTalent(Talent.LIQUID_AGILITY) == 1){
@@ -665,6 +673,8 @@ public class Hero extends Char {
 		if (buff(HoldFast.class) != null){
 			dr += buff(HoldFast.class).armorBonus();
 		}
+
+		dr = Math.max(0, dr + Ganchos.armadura(this));
 		
 		return dr;
 	}
@@ -743,6 +753,8 @@ public class Hero extends Char {
 		}
 
 		speed = AscensionChallenge.modifyHeroSpeed(speed);
+
+		speed *= Ganchos.velocidade(this);
 		
 		return speed;
 		
@@ -946,6 +958,9 @@ public class Hero extends Char {
 	}
 	
 	private void ready() {
+		//Pixel Qudgeon: durante o auto-explorar o herói escolhe o próximo passo em vez de esperar
+		if (AutoExplorar.continuar(this)) return;
+
 		if (sprite.looping()) sprite.idle();
 		curAction = null;
 		damageInterrupt = true;
@@ -1002,6 +1017,7 @@ public class Hero extends Char {
 		curAction = null;
 		GameScene.resetKeyHold();
 		resting = false;
+		AutoExplorar.aoInterromper(this);
 	}
 	
 	public void resume() {
@@ -1543,6 +1559,7 @@ public class Hero extends Char {
 		}
 
 		damage = Talent.onAttackProc( this, enemy, damage );
+		damage = Ganchos.atacou( this, enemy, damage );
 
 		if (wep != null) {
 			damage = wep.proc( this, enemy, damage );
@@ -1619,6 +1636,8 @@ public class Hero extends Char {
 			damage = rockArmor.absorb(damage);
 		}
 		
+		Ganchos.atingido( this, enemy, damage );
+		
 		return super.defenseProc( enemy, damage );
 	}
 
@@ -1682,6 +1701,9 @@ public class Hero extends Char {
 			if (pointsInTalent(Talent.IRON_STOMACH) == 1)       damage /= 4f;
 			else if (pointsInTalent(Talent.IRON_STOMACH) == 2)  damage = 0;
 		}
+
+		damage *= Ganchos.danoRecebido(this, src);
+		damage = Ganchos.limitarDano(this, damage);
 
 		dmg = Math.round(damage);
 
@@ -2086,6 +2108,7 @@ public class Hero extends Char {
 				updateHT( true );
 				attackSkill++;
 				defenseSkill++;
+				Ganchos.subiuDeNivel(this);
 
 			} else {
 				Buff.prolong(this, Bless.class, Bless.DURATION);
@@ -2170,8 +2193,9 @@ public class Hero extends Char {
 	@Override
 	protected synchronized void onRemove() {
 		//same as super, except we retain charger for rankings purposes
+		//and mutations, which the Abrigo reads after death to fill the genome
 		for (Buff buff : buffs()) {
-			if (buff instanceof MeleeWeapon.Charger){
+			if (buff instanceof MeleeWeapon.Charger || buff instanceof Mutacao){
 				Actor.remove(buff);
 			} else {
 				buff.detach();
@@ -2183,6 +2207,9 @@ public class Hero extends Char {
 	public void die( Object cause ) {
 		
 		curAction = null;
+
+		//Pixel Qudgeon: a Glândula de Fúria segura o herói de pé uma vez por andar
+		if (Ganchos.evitarMorte( this )) return;
 
 		Ankh ankh = null;
 

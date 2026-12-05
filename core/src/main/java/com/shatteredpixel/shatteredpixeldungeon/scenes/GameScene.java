@@ -125,6 +125,15 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndMessage;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndUpgrade;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Abrigo;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.AutoExplorar;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.MemoriaDoArquivo;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.BarraDeMutacoes;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.ExplorarIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.AbrigoScene;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.MutacaoIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.WndGenoma;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.input.ControllerHandler;
 import com.watabou.input.KeyBindings;
@@ -139,9 +148,11 @@ import com.watabou.noosa.SkinnedBlock;
 import com.watabou.noosa.Tilemap;
 import com.watabou.noosa.Visual;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.noosa.tweeners.Delayer;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.tweeners.Tweener;
 import com.watabou.utils.Callback;
+import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.PlatformSupport;
 import com.watabou.utils.Point;
@@ -212,6 +223,7 @@ public class GameScene extends PixelScene {
 	private LootIndicator loot;
 	private ActionIndicator action;
 	private ResumeIndicator resume;
+	private ExplorarIndicator explorar;
 
 	{
 		inGameScene = true;
@@ -508,6 +520,11 @@ public class GameScene extends PixelScene {
 		attack.camera = uiCamera;
 		add( attack );
 
+		//Pixel Qudgeon: botão de auto-explorar
+		explorar = new ExplorarIndicator();
+		explorar.camera = uiCamera;
+		add( explorar );
+
 		log = new GameLog();
 		log.camera = uiCamera;
 		log.newLine();
@@ -520,6 +537,8 @@ public class GameScene extends PixelScene {
 		toolbar = new Toolbar();
 		toolbar.camera = uiCamera;
 		add( toolbar );
+		MutacaoIndicator.criar( this, uiCamera );
+		BarraDeMutacoes.criar( this, uiCamera );
 
 		if (uiSize == 2) {
 			inventory = new InventoryPane();
@@ -610,6 +629,8 @@ public class GameScene extends PixelScene {
 					&& (InterlevelScene.mode == InterlevelScene.Mode.DESCEND || InterlevelScene.mode == InterlevelScene.Mode.FALL)) {
 				GLog.h(Messages.get(this, "descend"), Dungeon.depth);
 				Sample.INSTANCE.play(Assets.Sounds.DESCEND);
+				//Pixel Qudgeon: avisa quantas poções e pergaminhos o Arquivo lembrou
+				MemoriaDoArquivo.anunciar();
 				
 				for (Char ch : Actor.chars()){
 					if (ch instanceof DriedRose.GhostHero){
@@ -781,7 +802,9 @@ public class GameScene extends PixelScene {
 	public void destroy() {
 		
 		//tell the actor thread to finish, then wait for it to complete any actions it may be doing.
-		if (!waitForActorThread( 4500, true )){
+		if (DeviceCompat.isWeb()) {
+			endActorThread();
+		} else if (!waitForActorThread( 4500, true )){
 			Throwable t = new Throwable();
 			t.setStackTrace(actorThread.getStackTrace());
 			throw new RuntimeException("timeout waiting for actor thread! ", t);
@@ -799,7 +822,14 @@ public class GameScene extends PixelScene {
 	public static void endActorThread(){
 		if (actorThread != null && actorThread.isAlive()){
 			Actor.keepActorThreadAlive = false;
-			actorThread.interrupt();
+			if (DeviceCompat.isWeb()) {
+				// TeaVM can report a JavaError when interrupting a thread during monitor unwinding.
+				synchronized (actorThread) {
+					actorThread.notify();
+				}
+			} else {
+				actorThread.interrupt();
+			}
 		}
 	}
 
@@ -821,7 +851,11 @@ public class GameScene extends PixelScene {
 	@Override
 	public synchronized void onPause() {
 		try {
-			if (!Dungeon.hero.ready) waitForActorThread(500, false);
+			if (DeviceCompat.isWeb() && Actor.processing()) {
+				return;
+			} else if (!Dungeon.hero.ready) {
+				waitForActorThread(500, false);
+			}
 			Dungeon.saveAll();
 			Badges.saveGlobal();
 			Journal.saveGlobal();
@@ -881,7 +915,19 @@ public class GameScene extends PixelScene {
 				actorThread = new Thread() {
 					@Override
 					public void run() {
-						Actor.process();
+						try {
+							Actor.process();
+						} catch (Throwable t) {
+							if (DeviceCompat.isWeb() && !Actor.keepActorThreadAlive) {
+								return;
+							}
+							if (t instanceof RuntimeException) {
+								throw (RuntimeException)t;
+							} else if (t instanceof Error) {
+								throw (Error)t;
+							}
+							throw new RuntimeException(t);
+						}
 					}
 				};
 
@@ -907,6 +953,7 @@ public class GameScene extends PixelScene {
 
 		if (updateTags){
 			tagAttack = attack.active;
+			tagExplorar = explorar.visible;
 			tagLoot = loot.visible;
 			tagAction = action.visible;
 			tagResume = resume.visible;
@@ -914,16 +961,19 @@ public class GameScene extends PixelScene {
 			layoutTags();
 
 		} else if (tagAttack != attack.active ||
+				tagExplorar != explorar.visible ||
 				tagLoot != loot.visible ||
 				tagAction != action.visible ||
 				tagResume != resume.visible) {
 
 			boolean tagAppearing = (attack.active && !tagAttack) ||
+									(explorar.visible && !tagExplorar) ||
 									(loot.visible && !tagLoot) ||
 									(action.visible && !tagAction) ||
 									(resume.visible && !tagResume);
 
 			tagAttack = attack.active;
+			tagExplorar = explorar.visible;
 			tagLoot = loot.visible;
 			tagAction = action.visible;
 			tagResume = resume.visible;
@@ -957,6 +1007,7 @@ public class GameScene extends PixelScene {
 	}
 
 	private boolean tagAttack    = false;
+	private boolean tagExplorar  = false;
 	private boolean tagLoot      = false;
 	private boolean tagAction    = false;
 	private boolean tagResume    = false;
@@ -1005,6 +1056,14 @@ public class GameScene extends PixelScene {
 			pos = scene.status.top();
 		}
 
+		//Pixel Qudgeon: o botão de explorar fica sempre no canto, e os outros empilham acima dele,
+		//para que tocar de novo nele quando um inimigo aparece não vire um ataque sem querer
+		if (scene.tagExplorar) {
+			scene.explorar.setRect( tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE );
+			scene.explorar.flip(tagsOnLeft);
+			pos = scene.explorar.top();
+		}
+
 		if (scene.tagAttack){
 			scene.attack.setRect( tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE );
 			scene.attack.flip(tagsOnLeft);
@@ -1026,7 +1085,11 @@ public class GameScene extends PixelScene {
 		if (scene.tagResume) {
 			scene.resume.setRect( tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE );
 			scene.resume.flip(tagsOnLeft);
+			pos = scene.resume.top();
 		}
+
+		//Pixel Qudgeon: a barra de poderes não desce além das etiquetas de baixo
+		BarraDeMutacoes.limiteInferior = pos - 2;
 	}
 	
 	@Override
@@ -1597,6 +1660,45 @@ public class GameScene extends PixelScene {
 				restart.bottom() + 2
 		);
 		scene.add(menu);
+
+		//Pixel Qudgeon: o que voltou para o Abrigo e a escolha da mutação do genoma
+		StyledButton abrigo = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(AbrigoScene.class, "title"), 9){
+			@Override
+			protected void onClick() {
+				if (Abrigo.ultima != null) {
+					GameScene.show(new WndGenoma(true));
+				} else {
+					ShatteredPixelDungeon.switchScene(AbrigoScene.class);
+				}
+			}
+
+			@Override
+			public void update() {
+				alpha((float)Math.pow(gameOver.am, 2));
+				super.update();
+			}
+		};
+		abrigo.icon(new ItemSprite(ItemSpriteSheet.FRAGMENTO));
+		abrigo.textColor(Window.TITLE_COLOR);
+		abrigo.alpha(0);
+		abrigo.camera = uiCamera;
+		abrigo.setSize(Math.max(80, abrigo.reqWidth()), 20);
+		abrigo.setPos(
+				align(uiCamera, (abrigo.camera.width - abrigo.width()) / 2),
+				menu.bottom() + 2
+		);
+		scene.add(abrigo);
+
+		Delayer espera = new Delayer(2.5f);
+		espera.listener = new Tweener.Listener() {
+			@Override
+			public void onComplete(Tweener tweener) {
+				if (scene != null && Abrigo.ultima != null && Abrigo.ultima.copia == Abrigo.Copia.numero) {
+					GameScene.show(new WndGenoma(true));
+				}
+			}
+		};
+		scene.add(espera);
 	}
 	
 	public static void bossSlain() {
@@ -1691,6 +1793,8 @@ public class GameScene extends PixelScene {
 
 	public static boolean cancel() {
 		cellSelector.resetKeyHold();
+		//Pixel Qudgeon: tocar na tela durante o auto-explorar faz o herói parar
+		AutoExplorar.parar();
 		if (Dungeon.hero != null && (Dungeon.hero.curAction != null || Dungeon.hero.resting)) {
 			
 			Dungeon.hero.curAction = null;

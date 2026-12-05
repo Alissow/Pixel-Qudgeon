@@ -79,6 +79,9 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Toolbar;
 import com.shatteredpixel.shatteredpixeldungeon.utils.DungeonSeed;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Abrigo;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.MemoriaDoArquivo;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.MembranaDeEco;
 import com.watabou.noosa.Game;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundlable;
@@ -284,6 +287,13 @@ public class Dungeon {
 		Badges.reset();
 		
 		GamesInProgress.selectedClass.initHero( hero );
+
+		//Pixel Qudgeon: o que cópias anteriores identificaram continua conhecido
+		//(depois da classe, para contar só o que ela não traria de qualquer jeito)
+		MemoriaDoArquivo.inicioDaCopia();
+
+		//Pixel Qudgeon: construções do Abrigo e mutação do genoma
+		Abrigo.inicioDaCopia( hero );
 	}
 
 	public static boolean isChallenged( int mask ) {
@@ -640,6 +650,7 @@ public class Dungeon {
 
 			bundle.put( GOLD, gold );
 			bundle.put( ENERGY, energy );
+			Abrigo.Copia.storeInBundle( bundle );
 
 			for (int d : droppedItems.keyArray()) {
 				bundle.put(Messages.format(DROPPED, d), droppedItems.get(d));
@@ -817,6 +828,7 @@ public class Dungeon {
 
 		gold = bundle.getInt( GOLD );
 		energy = bundle.getInt( ENERGY );
+		Abrigo.Copia.restoreFromBundle( bundle );
 
 		Statistics.restoreFromBundle( bundle );
 		Generator.restoreFromBundle( bundle );
@@ -873,6 +885,8 @@ public class Dungeon {
 		if (WndResurrect.instance == null) {
 			updateLevelExplored();
 			Statistics.gameWon = false;
+			//antes do ranking, que remove os buffs do herói (e com eles as mutações)
+			Abrigo.fimDaCopia( false );
 			Rankings.INSTANCE.submit( false, cause );
 		}
 	}
@@ -884,6 +898,7 @@ public class Dungeon {
 
 		hero.belongings.identify();
 
+		Abrigo.fimDaCopia( true );
 		Rankings.INSTANCE.submit( true, cause );
 	}
 
@@ -912,6 +927,7 @@ public class Dungeon {
 		}
 		
 		level.updateFieldOfView(hero, level.heroFOV);
+		MembranaDeEco.ecoar( hero );
 
 		int x = hero.pos % level.width();
 		int y = hero.pos / level.width();

@@ -95,6 +95,9 @@ public class Item implements Bundlable {
 	// this is largely set by the resurrection window, items can override this to always be kept
 	public boolean keptThoughLostInvent = false;
 
+	//Pixel Qudgeon: item largado de propósito pelo jogador, que o auto-explorar não recolhe
+	public boolean largadoPeloJogador = false;
+
 	// whether an item can be included in heroes remains
 	public boolean bones = false;
 
@@ -138,7 +141,9 @@ public class Item implements Bundlable {
 	public void doDrop( Hero hero ) {
 		hero.spendAndNext(TIME_TO_DROP);
 		int pos = hero.pos;
-		Dungeon.level.drop(detachAll(hero.belongings.backpack), pos).sprite.drop(pos);
+		Item largado = detachAll(hero.belongings.backpack);
+		largado.largadoPeloJogador = true;
+		Dungeon.level.drop(largado, pos).sprite.drop(pos);
 	}
 
 	//resets an item's properties, to ensure consistency between runs
@@ -271,6 +276,7 @@ public class Item implements Bundlable {
 			}
 		}
 
+		largadoPeloJogador = false;
 		items.add( this );
 		Dungeon.quickslot.replacePlaceholder(this);
 		Collections.sort( items, itemComparator );
@@ -585,6 +591,7 @@ public class Item implements Bundlable {
 	private static final String QUICKSLOT		= "quickslotpos";
 	private static final String KEPT_LOST       = "kept_lost";
 	private static final String CUSTOM_NOTE_ID = "custom_note_id";
+	private static final String LARGADO     = "qudgeon_largado";
 	
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -598,6 +605,7 @@ public class Item implements Bundlable {
 		}
 		bundle.put( KEPT_LOST, keptThoughLostInvent );
 		if (customNoteID != -1)     bundle.put(CUSTOM_NOTE_ID, customNoteID);
+		if (largadoPeloJogador)     bundle.put(LARGADO, true);
 	}
 	
 	@Override
@@ -623,6 +631,7 @@ public class Item implements Bundlable {
 		}
 
 		keptThoughLostInvent = bundle.getBoolean( KEPT_LOST );
+		largadoPeloJogador = bundle.getBoolean( LARGADO );
 		if (bundle.contains(CUSTOM_NOTE_ID))    customNoteID = bundle.getInt(CUSTOM_NOTE_ID);
 	}
 

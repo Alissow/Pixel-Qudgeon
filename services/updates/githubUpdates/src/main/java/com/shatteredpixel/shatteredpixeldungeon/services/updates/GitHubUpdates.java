@@ -60,7 +60,8 @@ public class GitHubUpdates extends UpdateService {
 		}
 
 		Net.HttpRequest httpGet = new Net.HttpRequest(Net.HttpMethods.GET);
-		httpGet.setUrl("https://api.github.com/repos/00-Evan/shattered-pixel-dungeon/releases");
+		//Pixel Qudgeon: procura nas releases do próprio repositório (hoje só a release 'teste')
+		httpGet.setUrl("https://api.github.com/repos/Alissow/Pixel-Qudgeon/releases");
 		httpGet.setHeader("Accept", "application/vnd.github.v3+json");
 
 		Gdx.net.sendHttpRequest(httpGet, new Net.HttpResponseListener() {
@@ -81,8 +82,8 @@ public class GitHubUpdates extends UpdateService {
 							if (releaseVersion <= latestVersionCode) {
 								continue;
 
-							// or that are betas when we haven't opted in
-							} else if (!includeBetas && b.getBoolean("prerelease")){
+							// or that are betas when we haven't opted in (test builds always see test releases)
+							} else if (!includeBetas && !Game.version.contains("INDEV") && b.getBoolean("prerelease")){
 								continue;
 
 							// or that aren't compatible
@@ -113,9 +114,20 @@ public class GitHubUpdates extends UpdateService {
 						update.versionName = latestRelease.getString("name");
 						update.versionCode = latestVersionCode;
 						Matcher m = descPattern.matcher(latestRelease.getString("body"));
-						m.find();
-						update.desc = m.group(1);
+						update.desc = m.find() ? m.group(1) : null;
 						update.URL = latestRelease.getString("html_url");
+
+						//Pixel Qudgeon: on Android, link straight to the APK so the browser downloads it
+						Bundle[] assets = latestRelease.getBundleArray("assets");
+						if (DeviceCompat.isAndroid() && assets != null){
+							for (Bundle asset : assets){
+								String url = asset.getString("browser_download_url");
+								if (url.endsWith(".apk")){
+									update.URL = url;
+									break;
+								}
+							}
+						}
 
 						callback.onUpdateAvailable(update);
 					}

@@ -80,6 +80,7 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.ModArma;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
@@ -130,6 +131,8 @@ abstract public class Weapon extends KindOfWeapon {
 	
 	public Enchantment enchantment;
 	public boolean enchantHardened = false;
+	//Pixel Qudgeon: mods montados com sucata
+	public ArrayList<ModArma> mods = new ArrayList<>();
 	public boolean curseInfusionBonus = false;
 	public boolean masteryPotionBonus = false;
 	
@@ -176,6 +179,8 @@ abstract public class Weapon extends KindOfWeapon {
 				defender.damage(Smite.bonusDmg((Hero) attacker, defender), Smite.INSTANCE);
 			}
 		}
+
+		damage = ModArma.proc(this, attacker, defender, damage);
 
 		//do not progress toward ID in the specific case of a missile weapon with no parent using
 		// up it's last shot, as in this case there's nothing left to ID anyway
@@ -233,6 +238,7 @@ abstract public class Weapon extends KindOfWeapon {
 		bundle.put( CURSE_INFUSION_BONUS, curseInfusionBonus );
 		bundle.put( MASTERY_POTION_BONUS, masteryPotionBonus );
 		bundle.put( AUGMENT, augment );
+		ModArma.guardar( this, bundle );
 	}
 	
 	@Override
@@ -246,6 +252,7 @@ abstract public class Weapon extends KindOfWeapon {
 		masteryPotionBonus = bundle.getBoolean( MASTERY_POTION_BONUS );
 
 		augment = bundle.getEnum(AUGMENT, Augment.class);
+		ModArma.restaurar( this, bundle );
 	}
 	
 	@Override
@@ -294,7 +301,7 @@ abstract public class Weapon extends KindOfWeapon {
 			encumbrance = STRReq() - ((Hero)owner).STR();
 		}
 
-		float ACC = this.ACC;
+		float ACC = this.ACC * ModArma.precisao(this);
 
 		if (owner.buff(Wayward.WaywardBuff.class) != null && enchantment instanceof Wayward){
 			ACC /= 5;
@@ -327,12 +334,14 @@ abstract public class Weapon extends KindOfWeapon {
 			multi += 0.6f;
 		}
 
+		multi += ModArma.velocidade(this);
+
 		return multi;
 	}
 
 	@Override
 	public int reachFactor(Char owner) {
-		int reach = RCH;
+		int reach = RCH + ModArma.alcance(this);
 		if (owner instanceof Hero && RingOfForce.fightingUnarmed((Hero) owner)){
 			reach = 1; //brawlers stance benefits from enchantments, but not innate reach
 			if (!RingOfForce.unarmedGetsWeaponEnchantment((Hero) owner)){
@@ -350,7 +359,7 @@ abstract public class Weapon extends KindOfWeapon {
 	}
 
 	public int STRReq(){
-		return STRReq(level());
+		return STRReq(level()) - ModArma.forca(this);
 	}
 
 	public abstract int STRReq(int lvl);

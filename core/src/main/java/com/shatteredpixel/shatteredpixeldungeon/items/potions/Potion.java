@@ -155,6 +155,22 @@ public class Potion extends Item {
 	public static void clearColors() {
 		handler = null;
 	}
+
+	//Pixel Qudgeon: poções já identificadas em cópias anteriores começam conhecidas.
+	//O catálogo do diário é global entre as runs e só marca uma poção quando ela é identificada.
+	public static int lembrarDeCopiasAnteriores() {
+		if (handler == null) return 0;
+		int lembradas = 0;
+		for (Class<?> cls : Generator.Category.POTION.classes) {
+			Class<? extends Potion> reg = (Class<? extends Potion>) cls;
+			Class<? extends ExoticPotion> exo = ExoticPotion.regToExo.get(reg);
+			if (!handler.isKnown(reg) && (Catalog.isSeen(reg) || (exo != null && Catalog.isSeen(exo)))) {
+				handler.know(reg);
+				lembradas++;
+			}
+		}
+		return lembradas;
+	}
 	
 	public static void save( Bundle bundle ) {
 		handler.save( bundle );

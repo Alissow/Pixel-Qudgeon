@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroDisguise;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CamadasDoCorpo;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
@@ -49,10 +50,15 @@ public class HeroSprite extends CharSprite {
 	private Animation fly;
 	private Animation read;
 
+	//partes enxertadas desenhadas junto com o herói (Pixel Qudgeon)
+	private int[] camadas = new int[0];
+	private TextureFilm filme;
+
 	public HeroSprite() {
 		super();
 		
-		texture( Dungeon.hero.heroClass.spritesheet() );
+		texture( CamadasDoCorpo.folha( Dungeon.hero, Dungeon.hero.heroClass ) );
+		camadas = CamadasDoCorpo.camadas( Dungeon.hero );
 		updateArmor();
 		
 		link( Dungeon.hero );
@@ -64,13 +70,45 @@ public class HeroSprite extends CharSprite {
 	}
 
 	public void disguise(HeroClass cls){
-		texture( cls.spritesheet() );
+		texture( CamadasDoCorpo.folha( Dungeon.hero, cls ) );
 		updateArmor();
+	}
+
+	//refaz a pele e as partes enxertadas depois de uma fusão
+	public void atualizarCorpo(){
+		HeroClass cls = Dungeon.hero.heroClass;
+		if (Dungeon.hero.buff(HeroDisguise.class) != null){
+			cls = Dungeon.hero.buff(HeroDisguise.class).getDisguise();
+		}
+		texture( CamadasDoCorpo.folha( Dungeon.hero, cls ) );
+		camadas = CamadasDoCorpo.camadas( Dungeon.hero );
+		updateArmor();
+	}
+
+	private int quadroAtual(){
+		if (filme == null || frame == null) return 0;
+		for (int i = 0; i <= 20; i++){
+			if (filme.get( i ) == frame) return i;
+		}
+		return 0;
+	}
+
+	@Override
+	public void draw() {
+		if (camadas.length == 0) {
+			super.draw();
+			return;
+		}
+		int quadro = quadroAtual();
+		CamadasDoCorpo.desenhar( this, camadas, quadro, true );
+		super.draw();
+		CamadasDoCorpo.desenhar( this, camadas, quadro, false );
 	}
 	
 	public void updateArmor() {
 
 		TextureFilm film = new TextureFilm( tiers(), Dungeon.hero.tier(), FRAME_WIDTH, FRAME_HEIGHT );
+		filme = film;
 		
 		idle = new Animation( 1, true );
 		idle.frames( film, 0, 0, 0, 1, 0, 0, 1, 1 );
@@ -175,11 +213,18 @@ public class HeroSprite extends CharSprite {
 	}
 
 	public static Image avatar( Hero hero ){
+		HeroClass cl = hero.heroClass;
 		if (hero.buff(HeroDisguise.class) != null){
-			return avatar(hero.buff(HeroDisguise.class).getDisguise(), hero.tier());
-		} else {
-			return avatar(hero.heroClass, hero.tier());
+			cl = hero.buff(HeroDisguise.class).getDisguise();
 		}
+		//Pixel Qudgeon: o retrato mostra a pele trocada e as partes enxertadas
+		RectF patch = tiers().get( hero.tier() );
+		CamadasDoCorpo.Retrato avatar = new CamadasDoCorpo.Retrato( CamadasDoCorpo.folha( hero, cl ) );
+		RectF frame = avatar.texture.uvRect( 1, 0, FRAME_WIDTH, FRAME_HEIGHT );
+		frame.shift( patch.left, patch.top );
+		avatar.frame( frame );
+		avatar.camadas( CamadasDoCorpo.camadas( hero ) );
+		return avatar;
 	}
 	
 	public static Image avatar( HeroClass cl, int armorTier ) {

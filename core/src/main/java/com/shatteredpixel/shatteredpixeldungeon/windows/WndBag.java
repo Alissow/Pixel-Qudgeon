@@ -32,6 +32,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.bags.PotionBandolier;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.ScrollHolder;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.VelvetPouch;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.ListaDaMochila;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.WndDescricaoItem;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
@@ -83,6 +85,13 @@ public class WndBag extends WndTabbed {
 	
 	private static Bag lastBag;
 
+	//Pixel Qudgeon: visão em lista (alternável com a grade pelo botão no título)
+	private Bag bag;
+	private ListaDaMochila lista;
+	private RenderedTextBlock rodape;
+
+	protected static final int FOOTER_HEIGHT = 9;
+
 	public WndBag( Bag bag ) {
 		this(bag, null);
 	}
@@ -99,6 +108,7 @@ public class WndBag extends WndTabbed {
 		this.selector = selector;
 		
 		lastBag = bag;
+		this.bag = bag;
 
 		slotWidth = PixelScene.landscape() ? SLOT_WIDTH_L : SLOT_WIDTH_P;
 		slotHeight = PixelScene.landscape() ? SLOT_HEIGHT_L : SLOT_HEIGHT_P;
@@ -121,11 +131,19 @@ public class WndBag extends WndTabbed {
 			}
 		}
 
-		placeTitle( bag, windowWidth );
-		
-		placeItems( bag );
+		if (ListaDaMochila.ativa()) {
 
-		resize( windowWidth, windowHeight );
+			montarLista( bag, windowWidth, windowHeight );
+
+		} else {
+
+			placeTitle( bag, windowWidth );
+
+			placeItems( bag );
+
+			resize( windowWidth, windowHeight );
+
+		}
 
 		int i = 1;
 		for (Bag b : Dungeon.hero.belongings.getBags()) {
@@ -144,6 +162,121 @@ public class WndBag extends WndTabbed {
 
 	public ItemSelector getSelector() {
 		return selector;
+	}
+
+	//Pixel Qudgeon: a lista é mais larga que a grade, para caber a descrição, e cresce
+	//na altura até quase a tela toda; o que não couber rola.
+	private void montarLista( Bag bag, int larguraGrade, int alturaGrade ) {
+
+		int maxLargura = (int)PixelScene.uiCamera.width - chrome.marginHor() - 2;
+		int largura = Math.max( larguraGrade, Math.min( PixelScene.landscape() ? 240 : 200, maxLargura ) );
+
+		int maxAltura = (int)PixelScene.uiCamera.height - chrome.marginVer() - tabHeight() - 2;
+		if (!PixelScene.landscape()) {
+			maxAltura = Math.round( maxAltura * 0.85f );
+		}
+		maxAltura = Math.max( alturaGrade, maxAltura );
+
+		placeTitle( bag, largura );
+
+		lista = new ListaDaMochila( this, bag, selector );
+		add( lista );
+		float alturaConteudo = lista.montar( largura );
+
+		//as bolsas ocupam um espaço mas também o acrescentam, então ficam fora da conta, como na grade
+		int bolsas = 0;
+		for (Item i : bag.items) if (i instanceof Bag) bolsas++;
+		int livres = bag.capacity() - bag.items.size();
+		rodape = PixelScene.renderTextBlock( Messages.get( ListaDaMochila.class, "espaco", livres, bag.capacity() - bolsas ), 6 );
+		rodape.hardlight( 0xB4B4AA );
+		add( rodape );
+
+		int altura = (int)Math.ceil( TITLE_HEIGHT + alturaConteudo + 2 + FOOTER_HEIGHT );
+		altura = Math.max( alturaGrade, Math.min( maxAltura, altura ) );
+
+		resize( largura, altura );
+		posicionarLista();
+	}
+
+	private void posicionarLista() {
+		if (lista == null) return;
+		lista.setRect( 0, TITLE_HEIGHT, width, height - TITLE_HEIGHT - FOOTER_HEIGHT - 1 );
+		rodape.setPos( width - rodape.width() - 1, height - FOOTER_HEIGHT + (FOOTER_HEIGHT - rodape.height()) / 2f );
+		PixelScene.align( rodape );
+	}
+
+	@Override
+	public void offset( int xOffset, int yOffset ) {
+		super.offset( xOffset, yOffset );
+		posicionarLista();
+	}
+
+	//reabre a mochila na outra visão, na mesma bolsa e com o mesmo seletor
+	private void alternarVisao() {
+		ListaDaMochila.ativa( !ListaDaMochila.ativa() );
+		hide();
+		Window w = new WndBag( bag, selector );
+		if (Game.scene() instanceof GameScene){
+			GameScene.show(w);
+		} else {
+			Game.scene().addToFront(w);
+		}
+	}
+
+	//o que acontece ao tocar, clicar com o botão direito ou segurar um item, na grade ou na lista
+	public void tocarItem( Item item ) {
+		if (lastBag != item && !lastBag.contains(item) && !item.isEquipped(Dungeon.hero)){
+
+			hide();
+
+		} else if (selector != null) {
+
+			if (selector.hideAfterSelecting()){
+				hide();
+			}
+			selector.onSelect( item );
+
+		} else {
+
+			Game.scene().addToFront(new WndUseItem( WndBag.this, item ) );
+
+		}
+	}
+
+	public void tocarItemDireito( Item item ) {
+		if (lastBag != item && !lastBag.contains(item) && !item.isEquipped(Dungeon.hero)){
+
+			hide();
+
+		} else if (selector != null) {
+
+			if (selector.hideAfterSelecting()){
+				hide();
+			}
+			selector.onSelect( item );
+
+		} else {
+
+			RightClickMenu r = new RightClickMenu(item){
+				@Override
+				public void onSelect(int index) {
+					WndBag.this.hide();
+				}
+			};
+			addToFront(r);
+			r.camera = camera();
+			PointF mousePos = PointerEvent.currentHoverPos();
+			mousePos = camera.screenToCamera((int)mousePos.x, (int)mousePos.y);
+			r.setPos(mousePos.x-3, mousePos.y-3);
+
+		}
+	}
+
+	//Pixel Qudgeon: segurar o dedo sobre um item mostra a descrição dele
+	public boolean segurarItem( Item item ) {
+		if (item == null) return false;
+		Game.scene().addToFront(new WndDescricaoItem(item, WndBag.this, selector == null));
+		return true;
 	}
 
 	public static WndBag lastBag(ItemSelector selector ) {
@@ -227,6 +360,18 @@ public class WndBag extends WndTabbed {
 			titleWidth = Math.min(titleWidth, amt.x);
 		}
 
+		//Pixel Qudgeon: botão que alterna entre a grade e a lista, antes do ouro
+		ListaDaMochila.BotaoVisao btnVisao = new ListaDaMochila.BotaoVisao( !ListaDaMochila.ativa() ){
+			@Override
+			protected void onClick() {
+				alternarVisao();
+			}
+		};
+		btnVisao.setPos( titleWidth - btnVisao.width() - 1, 0 );
+		PixelScene.align( btnVisao );
+		add( btnVisao );
+		titleWidth = btnVisao.left() - 1;
+
 		String title = selector != null ? selector.textPrompt() : null;
 		RenderedTextBlock txtTitle = PixelScene.renderTextBlock(
 				title != null ? Messages.titleCase(title) : Messages.titleCase( bag.name() ), 8 );
@@ -287,66 +432,18 @@ public class WndBag extends WndTabbed {
 		InventorySlot slot = new InventorySlot( item ){
 			@Override
 			protected void onClick() {
-				if (lastBag != item && !lastBag.contains(item) && !item.isEquipped(Dungeon.hero)){
-
-					hide();
-
-				} else if (selector != null) {
-
-					if (selector.hideAfterSelecting()){
-						hide();
-					}
-					selector.onSelect( item );
-
-				} else {
-
-					Game.scene().addToFront(new WndUseItem( WndBag.this, item ) );
-
-				}
+				tocarItem( item );
 			}
 
 			@Override
 			protected void onRightClick() {
-				if (lastBag != item && !lastBag.contains(item) && !item.isEquipped(Dungeon.hero)){
-
-					hide();
-
-				} else if (selector != null) {
-
-					if (selector.hideAfterSelecting()){
-						hide();
-					}
-					selector.onSelect( item );
-
-				} else {
-
-					RightClickMenu r = new RightClickMenu(item){
-						@Override
-						public void onSelect(int index) {
-							WndBag.this.hide();
-						}
-					};
-					parent.addToFront(r);
-					r.camera = camera();
-					PointF mousePos = PointerEvent.currentHoverPos();
-					mousePos = camera.screenToCamera((int)mousePos.x, (int)mousePos.y);
-					r.setPos(mousePos.x-3, mousePos.y-3);
-
-				}
+				tocarItemDireito( item );
 			}
 
+			//Pixel Qudgeon: segurar o dedo sobre um item mostra a descrição dele
 			@Override
 			protected boolean onLongClick() {
-				if (selector == null && item.defaultAction() != null) {
-					hide();
-					QuickSlotButton.set( item );
-					return true;
-				} else if (selector != null) {
-					Game.scene().addToFront(new WndInfoItem(item));
-					return true;
-				} else {
-					return false;
-				}
+				return segurarItem( item );
 			}
 		};
 		slot.setRect( x, y, slotWidth, slotHeight );

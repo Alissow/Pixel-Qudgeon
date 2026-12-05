@@ -1,3 +1,30 @@
+# Pixel Qudgeon
+
+Fork do [Shattered Pixel Dungeon](https://github.com/00-Evan/shattered-pixel-dungeon) (v4.0.3) com mutações, modificações de equipamento, robôs e progressão entre runs. O jogo abre em português por padrão.
+
+## Jogar no navegador
+
+A versão web é compilada com [TeaVM](https://teavm.org/) e [gdx-teavm](https://github.com/xpenatan/gdx-teavm), a partir do port da comunidade [shattered-pixel-dungeon-web](https://github.com/glassesmonkey/shattered-pixel-dungeon-web). Precisa de JDK 17 ou mais novo.
+
+```
+./gradlew :web:webRun -PskipMobile     # compila e abre em http://localhost:8080
+./gradlew :web:webBuild -PskipMobile   # só compila, saída em web/build/dist/webapp
+```
+
+`-PskipMobile` pula os módulos Android e iOS, então o build não precisa baixar o plugin Android. A versão web ainda é experimental: o áudio só começa depois do primeiro clique e o save fica no navegador.
+
+O workflow `Web build` do GitHub Actions compila a versão web a cada push e deixa o resultado para download na aba Actions.
+
+## Testar no celular (Android)
+
+A cada push, o workflow `Android test APK` compila um APK de teste e o coloca na release [teste](../../releases/tag/teste). No celular, abra essa página logado no GitHub, baixe `pixel-qudgeon-teste.apk` e instale (o Android pede para permitir instalar de fonte desconhecida). Ele aparece como Shattered Pixel Dungeon INDEV e convive com o Shattered original.
+
+## Licença e créditos
+
+GPLv3, como o projeto original. Baseado no Shattered Pixel Dungeon, de Evan Debenham, que por sua vez é baseado no Pixel Dungeon, de Watabou. O texto original do Shattered segue abaixo.
+
+---
+
 # Shattered Pixel Dungeon
 
 [Shattered Pixel Dungeon](https://shatteredpixel.com/shatteredpd/) is an open-source traditional roguelike dungeon crawler with randomized levels and enemies, and hundreds of items to collect and use. It's based on the [source code of Pixel Dungeon](https://github.com/00-Evan/pixel-dungeon-gradle), by [Watabou](https://watabou.itch.io/).

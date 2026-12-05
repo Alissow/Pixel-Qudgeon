@@ -109,6 +109,22 @@ public abstract class Scroll extends Item {
 	public static void clearLabels(){
 		handler = null;
 	}
+
+	//Pixel Qudgeon: pergaminhos já identificados em cópias anteriores começam conhecidos.
+	//O catálogo do diário é global entre as runs e só marca um pergaminho quando ele é identificado.
+	public static int lembrarDeCopiasAnteriores() {
+		if (handler == null) return 0;
+		int lembrados = 0;
+		for (Class<?> cls : Generator.Category.SCROLL.classes) {
+			Class<? extends Scroll> reg = (Class<? extends Scroll>) cls;
+			Class<? extends ExoticScroll> exo = ExoticScroll.regToExo.get(reg);
+			if (!handler.isKnown(reg) && (Catalog.isSeen(reg) || (exo != null && Catalog.isSeen(exo)))) {
+				handler.know(reg);
+				lembrados++;
+			}
+		}
+		return lembrados;
+	}
 	
 	public static void save( Bundle bundle ) {
 		handler.save( bundle );

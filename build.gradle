@@ -1,10 +1,13 @@
 buildscript {
     repositories {
-        google()
+        if (!project.hasProperty('skipMobile')) google()
         mavenCentral()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:9.3.3'
+        //-PskipMobile builds only desktop/web, without fetching the Android plugin
+        if (!project.hasProperty('skipMobile')) {
+            classpath 'com.android.tools.build:gradle:9.3.3'
+        }
     }
 }
 
@@ -31,9 +34,10 @@ allprojects {
     version = appVersionName
 
     repositories {
-        google()
+        if (!project.hasProperty('skipMobile')) google()
         mavenCentral()
         maven { url 'https://central.sonatype.com/repository/maven-snapshots/' }
+        maven { url 'https://teavm.org/maven/repository/' }
     }
 
 }

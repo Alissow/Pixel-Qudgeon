@@ -1,0 +1,200 @@
+/*
+ * Pixel Qudgeon
+ * Copyright (C) 2026 Pixel Qudgeon contributors
+ *
+ * Baseado no Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * e no Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens;
+
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM100;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM200;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM300;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Golem;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
+import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.ModArma;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.WndModificar;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
+import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.Random;
+
+import java.util.ArrayList;
+
+//Sucata: peças, molas e fios. Com ela se montam mods nas armas corpo a corpo.
+//Vem do chão dos andares, de inimigos (muito dos robôs) e de desmontar armas e armaduras.
+public class Sucata extends Item {
+
+	public static final String AC_MODIFICAR = "MODIFICAR";
+	public static final String AC_DESMONTAR = "DESMONTAR";
+
+	public static final float CHANCE_INIMIGO = 0.10f;
+
+	{
+		image = ItemSpriteSheet.SUCATA;
+		stackable = true;
+		defaultAction = AC_MODIFICAR;
+		bones = false;
+	}
+
+	public Sucata(){
+		this( 1 );
+	}
+
+	public Sucata( int quantidade ){
+		quantity = quantidade;
+	}
+
+	@Override
+	public ArrayList<String> actions( Hero hero ) {
+		ArrayList<String> actions = super.actions( hero );
+		actions.add( AC_MODIFICAR );
+		actions.add( AC_DESMONTAR );
+		return actions;
+	}
+
+	@Override
+	public void execute( final Hero hero, String action ) {
+		super.execute( hero, action );
+
+		if (action.equals( AC_MODIFICAR )) {
+			GameScene.selectItem( new WndBag.ItemSelector() {
+				@Override
+				public String textPrompt() {
+					return Messages.get( Sucata.class, "prompt_modificar" );
+				}
+
+				@Override
+				public boolean itemSelectable( Item item ) {
+					return item instanceof Weapon && ModArma.aceita( (Weapon) item );
+				}
+
+				@Override
+				public void onSelect( Item item ) {
+					if (item instanceof Weapon) {
+						GameScene.show( new WndModificar( (Weapon) item ) );
+					}
+				}
+			} );
+
+		} else if (action.equals( AC_DESMONTAR )) {
+			GameScene.selectItem( new WndBag.ItemSelector() {
+				@Override
+				public String textPrompt() {
+					return Messages.get( Sucata.class, "prompt_desmontar" );
+				}
+
+				@Override
+				public boolean itemSelectable( Item item ) {
+					return rende( item ) > 0 && !item.isEquipped( hero );
+				}
+
+				@Override
+				public void onSelect( Item item ) {
+					if (item != null) desmontar( hero, item );
+				}
+			} );
+		}
+	}
+
+	//quanta sucata um item rende ao ser desmontado (0 = não pode)
+	public static int rende( Item item ){
+		if (item == null || item.unique) return 0;
+		int nivel = Math.max( 0, item.level() );
+		if (item instanceof MeleeWeapon) {
+			MeleeWeapon w = (MeleeWeapon) item;
+			int total = w.tier + nivel + (w.enchantment != null ? 2 : 0);
+			for (ModArma m : w.mods) total += m.custo / 2;
+			return total;
+		}
+		if (item instanceof Armor) {
+			Armor a = (Armor) item;
+			return a.tier + nivel + (a.glyph != null ? 2 : 0);
+		}
+		return 0;
+	}
+
+	public static void desmontar( Hero hero, Item item ){
+		int n = rende( item );
+		if (n <= 0) return;
+		item.detachAll( hero.belongings.backpack );
+		Sucata s = new Sucata( n );
+		if (!s.collect()) {
+			Dungeon.level.drop( s, hero.pos ).sprite.drop();
+		}
+		hero.sprite.operate( hero.pos );
+		hero.spend( 1f );
+		hero.busy();
+		hero.sprite.centerEmitter().burst( SparkParticle.FACTORY, 12 );
+		CellEmitter.get( hero.pos ).burst( Speck.factory( Speck.WOOL ), 3 );
+		Sample.INSTANCE.play( Assets.Sounds.UNLOCK, 1f, 0.8f );
+		GLog.p( Messages.get( Sucata.class, "desmontou", item.name(), n ) );
+		updateQuickslot();
+	}
+
+	//inimigos às vezes deixam sucata; robôs e golens sempre
+	public static void talvezSoltar( Mob mob ){
+		if (Dungeon.hero == null) return;
+		int qtd = 0;
+		if (mob instanceof DM100 || mob instanceof DM200 || mob instanceof Golem) {
+			qtd = Random.NormalIntRange( 2, 4 );
+		} else if (mob instanceof DM300) {
+			qtd = 10;
+		} else if (mob.EXP > 0 && Dungeon.hero.lvl <= mob.maxLvl && Random.Float() < CHANCE_INIMIGO) {
+			qtd = Random.IntRange( 1, 2 );
+		}
+		if (qtd > 0) {
+			Dungeon.level.drop( new Sucata( qtd ), mob.pos ).sprite.drop();
+		}
+	}
+
+	//pilha encontrada no chão de um andar
+	public static Sucata pilha(){
+		return new Sucata( Random.NormalIntRange( 2, 4 ) + Dungeon.depth / 5 );
+	}
+
+	@Override
+	public boolean isUpgradable() {
+		return false;
+	}
+
+	@Override
+	public boolean isIdentified() {
+		return true;
+	}
+
+	@Override
+	public int value() {
+		return 5 * quantity;
+	}
+}

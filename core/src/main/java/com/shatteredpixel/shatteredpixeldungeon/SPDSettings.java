@@ -435,7 +435,8 @@ public class SPDSettings extends GameSettings {
 	public static Languages language() {
 		String code = getString(KEY_LANG, null);
 		if (code == null){
-			return Languages.matchLocale(Locale.getDefault());
+			//Pixel Qudgeon: o jogo abre em português por padrão
+			return Languages.PORTUGUESE;
 		} else {
 			return Languages.matchCode(code);
 		}
