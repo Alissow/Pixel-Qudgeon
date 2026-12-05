@@ -34,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Construcao;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Elevador;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CamaraDeEnxerto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.FragmentoDeMemoria;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.moradores.Moradores;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.HeroSelectScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -103,8 +104,37 @@ public class AbrigoScene extends PixelScene {
 		align( info );
 		add( info );
 
-		// ---- linhas: moldes de classe, construções e genoma ----
+		// ---- moradores do Abrigo, lado a lado ----
+		FaixaMoradores faixa = new FaixaMoradores();
+		float fimDoTopo = info.bottom();
+		if (!faixa.vazia()) {
+			faixa.setRect( esquerda, info.bottom() + 4, largura, FaixaMoradores.ALTURA );
+			add( faixa );
+			fimDoTopo = faixa.bottom();
+		}
+
+		// ---- linhas: Amuleto, moldes de classe, construções e genoma ----
 		ArrayList<LinhaAbrigo> linhas = new ArrayList<>();
+
+		//depois de uma vitória, o Amuleto espera uma decisão; depois, a linha guarda os finais vistos
+		if (Moradores.amuletoPendente || Moradores.finaisVistos() > 0) {
+			boolean pendenteAmuleto = Moradores.amuletoPendente;
+			LinhaAbrigo linhaAmuleto = new LinhaAbrigo( new ItemSprite( ItemSpriteSheet.AMULET ),
+					Messages.get( WndAmuleto.class, "title" ),
+					pendenteAmuleto ? Messages.get( this, "amuleto_pendente" )
+							: Messages.get( this, "amuleto_finais", Moradores.finaisVistos(), Moradores.Final.values().length ),
+					pendenteAmuleto ? "!" : "" ) {
+				@Override
+				protected void onClick() {
+					ShatteredPixelDungeon.scene().addToFront( new WndAmuleto() );
+				}
+			};
+			if (pendenteAmuleto) {
+				linhaAmuleto.corDoDetalhe( Window.TITLE_COLOR );
+				linhaAmuleto.corDoMarcador( Window.TITLE_COLOR );
+			}
+			linhas.add( linhaAmuleto );
+		}
 
 		int prontos = Abrigo.moldesProntos();
 		int totalMoldes = HeroClass.values().length;
@@ -215,7 +245,7 @@ public class AbrigoScene extends PixelScene {
 
 		// ---- distribuição vertical ----
 		int linhasDeLinhas = (linhas.size() + colunas - 1) / colunas;
-		float topo = info.bottom() + 4;
+		float topo = fimDoTopo + 4;
 		float fundo = insets.top + h - 3;
 		float necessario = linhasDeLinhas * alturaLinha + BTN_HEIGHT * 2;
 		float folga = Math.max( GAP, Math.min( 8, (fundo - topo - necessario) / (linhasDeLinhas + 2) ) );
@@ -248,6 +278,10 @@ public class AbrigoScene extends PixelScene {
 		add( btnExit );
 
 		fadeIn();
+
+		//a fala de uma entrega ou o final escolhido, depois que o Abrigo foi refeito
+		WndMorador.mostrarPendente();
+		WndAmuleto.mostrarPendente();
 	}
 
 	private static void comecar(){
