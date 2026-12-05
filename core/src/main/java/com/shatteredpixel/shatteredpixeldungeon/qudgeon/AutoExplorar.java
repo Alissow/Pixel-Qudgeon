@@ -49,6 +49,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroAction;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.keys.IronKey;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -64,6 +66,7 @@ import java.util.Set;
 //Auto-explorar: o herói anda sozinho pelo andar, um passo por vez, até ver um inimigo,
 //se ferir, ficar faminto ou não ter mais nada para descobrir. No caminho ele recolhe
 //os itens soltos que enxerga, desvia de armadilhas, plantas, poços e gases perigosos,
+//abre portas trancadas quando tem a chave de ferro do andar,
 //e quando o andar acaba vai até a escada de descida (sem descer).
 public class AutoExplorar {
 
@@ -74,6 +77,8 @@ public class AutoExplorar {
 	private static final Set<Integer> pisados = new HashSet<>();
 	//itens que não couberam na mochila (os largados pelo jogador ficam marcados no próprio item)
 	private static final Set<Item> ignorados = Collections.newSetFromMap(new IdentityHashMap<Item, Boolean>());
+	//portas que o explorador já tentou destrancar, para não insistir se a chave não serviu
+	private static final Set<Integer> portasTentadas = new HashSet<>();
 
 	//item que o último passo foi recolher, para saber se a coleta falhou
 	private static Item itemAlvo = null;
@@ -84,6 +89,8 @@ public class AutoExplorar {
 	private static boolean indoParaSaida = false;
 	//há itens ou partes do andar que só se alcançam passando por gás ou fogo
 	private static boolean restaAtrasDePerigo = false;
+	//acabou o que dava para ver e a escada de descida ainda não apareceu
+	private static boolean saidaEscondida = false;
 	private static int passosParados = 0;
 
 	@SuppressWarnings("unchecked")
@@ -181,11 +188,13 @@ public class AutoExplorar {
 
 		HeroAction acao = proximaAcao(hero);
 		if (acao == null) {
-			pararCom(Messages.get(AutoExplorar.class, restaAtrasDePerigo ? "fim_perigo" : "fim"));
+			String fim = restaAtrasDePerigo ? "fim_perigo" : (saidaEscondida ? "fim_sem_saida" : "fim");
+			pararCom(Messages.get(AutoExplorar.class, fim));
 			return false;
 		}
 
-		esperavaAndar = acao.dst != hero.pos;
+		//destrancar acontece parado, ao lado da porta
+		esperavaAndar = !(acao instanceof HeroAction.Unlock) && acao.dst != hero.pos;
 		hero.curAction = acao;
 		hero.busy();
 		//sem isto o laço de atores continua esperando uma ordem do jogador
@@ -203,6 +212,7 @@ public class AutoExplorar {
 			andar = Dungeon.level;
 			pisados.clear();
 			ignorados.clear();
+			portasTentadas.clear();
 		}
 	}
 
@@ -306,12 +316,24 @@ public class AutoExplorar {
 		return false;
 	}
 
+	//porta trancada que o herói consegue abrir agora com a chave de ferro deste andar.
+	//Portas de cristal ficam de fora: atrás delas há escolhas que são do jogador.
+	private static boolean portaParaAbrir(Level l, int cell) {
+		return l.map[cell] == Terrain.LOCKED_DOOR
+				&& (l.visited[cell] || l.mapped[cell])
+				&& !portasTentadas.contains(cell)
+				//chaves não valem em sub-andares, igual ao Hero.actUnlock
+				&& Dungeon.branch == 0
+				&& Notes.keyCount(new IronKey(Dungeon.depth)) > 0;
+	}
+
 	//resultado de uma busca em largura a partir do herói
 	private static class Busca {
 		int[] dist;
 		int[] veioDe;
 		int alvoItem = -1;
 		int alvoFronteira = -1;
+		int alvoPorta = -1;
 	}
 
 	private static Busca buscar(Hero hero, boolean evitarPerigos) {
@@ -338,7 +360,16 @@ public class AutoExplorar {
 
 			for (int n : PathFinder.NEIGHBOURS8) {
 				int viz = c + n;
-				if (viz < 0 || viz >= len || b.dist[viz] != -1 || !ok[viz]) continue;
+				if (viz < 0 || viz >= len || b.dist[viz] != -1) continue;
+				if (!ok[viz]) {
+					//a porta trancada não entra na fila: o herói destranca de fora
+					if (b.alvoPorta == -1 && portaParaAbrir(l, viz)) {
+						b.dist[viz] = b.dist[c] + 1;
+						b.veioDe[viz] = c;
+						b.alvoPorta = viz;
+					}
+					continue;
+				}
 				b.dist[viz] = b.dist[c] + 1;
 				b.veioDe[viz] = c;
 				fila[fim++] = viz;
@@ -350,6 +381,7 @@ public class AutoExplorar {
 	private static HeroAction proximaAcao(Hero hero) {
 		Level l = Dungeon.level;
 		restaAtrasDePerigo = false;
+		saidaEscondida = false;
 
 		//item debaixo do herói
 		if (itemParaPegar(l, hero.pos)) {
@@ -359,21 +391,24 @@ public class AutoExplorar {
 		int len = l.length();
 		Busca b = buscar(hero, true);
 
-		int alvo;
-		if (b.alvoItem != -1 && (b.alvoFronteira == -1 || b.dist[b.alvoItem] <= b.dist[b.alvoFronteira])) {
-			alvo = b.alvoItem;
-			indoParaSaida = false;
-		} else if (b.alvoFronteira != -1) {
-			alvo = b.alvoFronteira;
+		//o mais próximo entre item, canto não visto e porta trancada; no empate o item vence, depois o canto
+		int alvo = -1;
+		for (int candidato : new int[]{b.alvoItem, b.alvoFronteira, b.alvoPorta}) {
+			if (candidato != -1 && (alvo == -1 || b.dist[candidato] < b.dist[alvo])) {
+				alvo = candidato;
+			}
+		}
+		if (alvo != -1) {
 			indoParaSaida = false;
 		} else {
 			//o que falta só se alcança atravessando gás ou fogo? o explorador não faz isso sozinho
 			Busca semPerigo = buscar(hero, false);
-			restaAtrasDePerigo = semPerigo.alvoItem != -1 || semPerigo.alvoFronteira != -1;
+			restaAtrasDePerigo = semPerigo.alvoItem != -1 || semPerigo.alvoFronteira != -1 || semPerigo.alvoPorta != -1;
 
 			//nada mais para descobrir: vai até a escada de descida, se ela já foi vista
 			int saida = l.exit();
 			if (saida <= 0 || saida == hero.pos || saida >= len || b.dist[saida] == -1) {
+				saidaEscondida = saida > 0 && saida < len && !l.visited[saida] && !l.mapped[saida];
 				return null;
 			}
 			if (!indoParaSaida) {
@@ -391,6 +426,10 @@ public class AutoExplorar {
 
 		if (passo == alvo && alvo == b.alvoItem) {
 			return pegar(l, alvo);
+		}
+		if (passo == alvo && alvo == b.alvoPorta) {
+			portasTentadas.add(alvo);
+			return new HeroAction.Unlock(alvo);
 		}
 		return new HeroAction.Move(passo);
 	}
