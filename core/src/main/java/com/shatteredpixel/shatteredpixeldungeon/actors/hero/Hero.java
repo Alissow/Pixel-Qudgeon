@@ -181,6 +181,7 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTradeItem;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.AutoExplorar;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.PontosDeMutacao;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.Enxerto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Ganchos;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.ModVarinha;
@@ -2210,9 +2211,10 @@ public class Hero extends Char {
 	protected synchronized void onRemove() {
 		//same as super, except we retain charger for rankings purposes
 		//and mutations, which the Abrigo reads after death to fill the genome
-		//(e os enxertos, que a Câmara de Enxerto registra e o histórico das cópias anota depois da morte)
+		//(e os enxertos e os Pontos de Mutação, que a Câmara de Enxerto e o histórico das cópias leem depois da morte)
 		for (Buff buff : buffs()) {
-			if (buff instanceof MeleeWeapon.Charger || buff instanceof Mutacao || buff instanceof Enxerto){
+			if (buff instanceof MeleeWeapon.Charger || buff instanceof Mutacao || buff instanceof Enxerto
+					|| buff instanceof PontosDeMutacao){
 				Actor.remove(buff);
 			} else {
 				buff.detach();

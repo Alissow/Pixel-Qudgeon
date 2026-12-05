@@ -55,7 +55,7 @@ classes ou dos enums no código (ex. `PeleDeCasca`, `PresasDeMorcego`, `Rat`, `F
 | `corpo_ini` | o mesmo no começo da partida (genoma e Câmara de Enxerto) |
 | `pm` | Pontos de Mutação que sobraram |
 | `sucata` | sucata na mochila no fim |
-| `equip` | `arma`, `armadura`, `artefato`, `anel`, `extra`: `i` classe, `nv` nível, `qtd`, `enc` encantamento ou glifo, `maldito`, `mods` |
+| `equip` | `arma`, `arma2` (segunda arma da Duelista), `armadura`, `artefato`, `anel`, `extra`: `i` classe, `nv` nível, `qtd`, `enc` encantamento ou glifo, `maldito`, `mods` |
 | `mods_mochila` | itens com mods que não estavam equipados |
 | `robo` | `chassi`, `modulos`, `vivo` (se o robô estava inteiro no fim) |
 | `usos` | {poder ativo: vezes usado}, mutações e enxertos |
