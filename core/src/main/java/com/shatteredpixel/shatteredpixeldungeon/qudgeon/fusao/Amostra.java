@@ -36,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.CorvoDeForja;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.SalamandraDeForja;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.LagartoCarcereiro;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.Sanguessuga;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
@@ -45,6 +46,8 @@ public class Amostra extends Item {
 
 	public static final float CHANCE = 0.10f;
 	public static final float CHANCE_BICHO_NOVO = 0.15f;
+	//amostra de chefe brilha dourado
+	private static final ItemSprite.Glowing BRILHO_RARO = new ItemSprite.Glowing( 0xFFCC44, 1.5f );
 
 	{
 		image = ItemSpriteSheet.AMOSTRA;
@@ -72,15 +75,24 @@ public class Amostra extends Item {
 
 	@Override
 	public String name() {
-		return Messages.get( this, "name", exemplo().nomeDoBicho() );
+		return Messages.get( this, exemplo().raro() ? "name_rara" : "name", exemplo().nomeDoBicho() );
 	}
 
 	@Override
 	public String desc() {
 		Enxerto e = exemplo();
-		return Messages.get( this, "desc", e.name(), e.parte().nome() )
+		String d = Messages.get( this, "desc", e.name(), e.parte().nome() );
+		if (e.raro()) {
+			d += "\n\n" + Messages.get( this, "desc_rara", e.cargaPorNivel() );
+		}
+		return d
 				+ "\n\n" + e.vantagem( 1 )
 				+ "\n\n" + Messages.get( Enxerto.class, "instinto", e.instinto( 1 ) );
+	}
+
+	@Override
+	public ItemSprite.Glowing glowing() {
+		return exemplo().raro() ? BRILHO_RARO : null;
 	}
 
 	//pegar a amostra registra o tecido do bicho na Câmara de Enxerto do Abrigo
@@ -130,7 +142,8 @@ public class Amostra extends Item {
 	public static void talvezSoltar( Mob mob ){
 		if (Dungeon.hero == null || mob.EXP <= 0) return;
 		Class<? extends Enxerto> e = Enxerto.doBicho( mob.getClass() );
-		if (e == null) return;
+		//tecido de chefe não cai ao acaso: QuimerasDosChefes solta sempre, na morte dele
+		if (e == null || Enxerto.exemplo( e ).raro()) return;
 		float chance = bichoNovo( mob ) ? CHANCE_BICHO_NOVO : CHANCE;
 		if (Random.Float() < chance) {
 			Dungeon.level.drop( new Amostra( e ), mob.pos ).sprite.drop();

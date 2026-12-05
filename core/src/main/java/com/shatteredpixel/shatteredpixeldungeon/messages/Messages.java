@@ -76,7 +76,8 @@ public class Messages {
 			Assets.Messages.QUDGEON,
 			Assets.Messages.ROBOS,
 			Assets.Messages.MORADORES,
-			Assets.Messages.HISTORICO
+			Assets.Messages.HISTORICO,
+			Assets.Messages.CHEFES
 	};
 
 	static{

@@ -153,6 +153,7 @@ public abstract class Mob extends Char {
 			HP = Math.round(HT * percent);
 			firstAdded = false;
 		}
+		Ganchos.bichoEntrou(this);
 	}
 
 	private static final String STATE	= "state";
@@ -1203,6 +1204,7 @@ public abstract class Mob extends Char {
 		for (Buff b : buffs(ChampionEnemy.class)){
 			desc += "\n\n_" + Messages.titleCase(b.name()) + "_\n" + b.desc();
 		}
+		desc += Ganchos.infoDoBicho(this);
 
 		return desc;
 	}

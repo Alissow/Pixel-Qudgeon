@@ -58,8 +58,8 @@ public class OlhoMaligno extends Enxerto {
 	}
 
 	@Override
-	public int carga() {
-		return 2 * nivel;
+	public int cargaPorNivel() {
+		return 2;
 	}
 
 	@Override

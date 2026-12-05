@@ -87,10 +87,28 @@ public class IconesQudgeon {
 	public static final int COURO_DE_SALAMANDRA = 66;
 	public static final int CAUDA_DE_ESCORPIAO  = 67;
 	public static final int OLHO_MALIGNO        = 68;
+	//enxertos raros dos chefes: atlas próprio (interfaces/qudgeon_chefes.png, tools/qudgeon/chefes.py),
+	//índice - CHEFES = célula, para não disputar células do atlas principal com outros trabalhos
+	public static final String ATLAS_CHEFES = "interfaces/qudgeon_chefes.png";
+	public static final int CHEFES              = 200;
+	public static final int BRACO_DE_GOO        = 200;
+	public static final int PERNAS_DE_TENGU     = 201;
+	public static final int FOLE_DE_FORNALHA    = 202;
+	public static final int MAO_DO_REI          = 203;
+	public static final int OLHO_DE_YOG         = 204;
 
 	private static TextureFilm film;
+	private static TextureFilm filmChefes;
 
 	public static Image get( int indice ){
+		if (indice >= CHEFES) {
+			Image img = new Image( ATLAS_CHEFES );
+			if (filmChefes == null) {
+				filmChefes = new TextureFilm( TextureCache.get( ATLAS_CHEFES ), TAMANHO, TAMANHO );
+			}
+			img.frame( filmChefes.get( indice - CHEFES ) );
+			return img;
+		}
 		Image img = new Image( ATLAS );
 		if (film == null) {
 			film = new TextureFilm( TextureCache.get( ATLAS ), TAMANHO, TAMANHO );

@@ -75,6 +75,15 @@ import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.PresasDeMorcego;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.RaboDeLagarto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.RaboDeRato;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.Ventosa;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.BracoDeGoo;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.FoleDeFornalha;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.MaoDoRei;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.OlhoDeYog;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.PernasDeTengu;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.chefes.CamadasDoChefe;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.chefes.EnxertoDeChefe;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.chefes.QuimerasDosChefes;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
@@ -147,6 +156,7 @@ public class Ganchos {
 		PatasDeAranha.atingido( hero, atacante, dano );
 		RaboDeLagarto.atingido( hero, atacante, dano );
 		CarapacaDeBesouro.atingido( hero, atacante, dano );
+		PernasDeTengu.atingido( hero, atacante, dano );
 	}
 
 	//golpe do herói que acertou (Hero.attackProc)
@@ -154,6 +164,8 @@ public class Ganchos {
 		dano = PincaDeCaranguejo.atacou( hero, alvo, dano );
 		dano = PresasDeMorcego.atacou( hero, alvo, dano );
 		dano = CouroDeSalamandra.atacou( hero, alvo, dano );
+		dano = BracoDeGoo.atacou( hero, alvo, dano );
+		MaoDoRei.atacou( hero, alvo );
 		return Ventosa.atacou( hero, alvo, dano );
 	}
 
@@ -176,7 +188,8 @@ public class Ganchos {
 
 	//multiplica a fome ganha por turno (Hunger)
 	public static float fome( Char ch ){
-		return Fotossintese.fome( ch ) * CoracaoDuplo.fome( ch ) * MetabolismoAcelerado.fome( ch );
+		return Fotossintese.fome( ch ) * CoracaoDuplo.fome( ch ) * MetabolismoAcelerado.fome( ch )
+				* FoleDeFornalha.fome( ch );
 	}
 
 	//multiplica o quanto a comida sacia (Hunger.satisfy)
@@ -193,7 +206,7 @@ public class Ganchos {
 	//alcance da visão (Level.updateFieldOfView)
 	public static float visao( Char ch, float visao ){
 		int perda = OlhosDeBrasa.visaoPerdida( ch ) + Miopia.visaoPerdida( ch ) + Clarividencia.visaoPerdida( ch )
-				- OlhosDeCorvo.visaoExtra( ch );
+				- OlhosDeCorvo.visaoExtra( ch ) - OlhoDeYog.visaoExtra( ch );
 		if (perda == 0) return visao;
 		return Math.max( 1, visao - perda );
 	}
@@ -216,7 +229,7 @@ public class Ganchos {
 	//multiplica resistências: abaixo de 1 resiste, acima de 1 é vulnerável (Char.resist)
 	public static float resistencia( Char ch, Class efeito ){
 		return EscamasDeSerpente.resistencia( ch, efeito ) * PeleDeGosma.resistencia( ch, efeito )
-				* CouroDeSalamandra.resistencia( ch, efeito );
+				* CouroDeSalamandra.resistencia( ch, efeito ) * EnxertoDeChefe.resistencia( ch, efeito );
 	}
 
 	//carne misteriosa não traz efeito ruim (MysteryMeat.satisfy)
@@ -230,6 +243,55 @@ public class Ganchos {
 	public static void inimigoMorreu( Mob mob ){
 		Amostra.talvezSoltar( mob );
 		EstomagoDeCarnica.aoMorrer( mob );
+		QuimerasDosChefes.aoMorrer( mob );
+		MaoDoRei.aoMorrer( mob );
+	}
+
+	// ---- chefes com enxertos (qudgeon/chefes) e golpes entre quaisquer personagens ----
+
+	//um bicho entrou na lista de atores (Mob.onAdd): os chefes recebem os enxertos deles
+	public static void bichoEntrou( Mob mob ){
+		QuimerasDosChefes.preparar( mob );
+	}
+
+	//somado à armadura do alvo de um golpe (Char.attack)
+	public static int armaduraDoBicho( Char alvo ){
+		return EnxertoDeChefe.armadura( alvo );
+	}
+
+	//dano de um golpe antes da armadura do alvo (Char.attack)
+	public static float danoDoGolpe( Char atacante, Char alvo, float dano ){
+		return EnxertoDeChefe.danoDoGolpe( atacante, alvo, dano );
+	}
+
+	//golpe que acertou, depois do dano entrar (Char.attack)
+	public static void golpeAcertou( Char atacante, Char alvo, int dano ){
+		EnxertoDeChefe.golpeAcertou( atacante, alvo, dano );
+	}
+
+	//multiplica a rolagem de precisão de quem ataca (Char.hit)
+	public static float precisaoDoBicho( Char atacante ){
+		return EnxertoDeChefe.precisao( atacante );
+	}
+
+	//multiplica a rolagem de esquiva de quem defende (Char.hit)
+	public static float evasaoDoBicho( Char defensor ){
+		return EnxertoDeChefe.evasao( defensor );
+	}
+
+	//qualquer dano já com resistências (Char.damage)
+	public static int danoNoBicho( Char ch, int dano, Object src ){
+		return EnxertoDeChefe.danoTomado( ch, dano, src );
+	}
+
+	//texto a mais ao examinar um bicho (Mob.info)
+	public static String infoDoBicho( Mob mob ){
+		return EnxertoDeChefe.info( mob );
+	}
+
+	//desenha o que vai por cima do sprite, depois dele (CharSprite.draw)
+	public static void desenharBicho( CharSprite sprite ){
+		CamadasDoChefe.desenhar( sprite );
 	}
 
 	//bichos novos entram na rotação de cada andar (MobSpawner.getMobRotation)

@@ -44,6 +44,9 @@ import java.util.Comparator;
 public class CamadasDoCorpo {
 
 	public static final String ATLAS = "sprites/qudgeon_enxertos.png";
+	//partes dos enxertos raros (de chefe), num atlas próprio desenhado por tools/qudgeon/chefes.py
+	public static final String ATLAS_RAROS = "sprites/qudgeon_enxertos_raros.png";
+	public static final int RAROS = 100;
 	private static final int LARGURA_HEROI = 12;
 
 	public static final int CABECA_CAO = 0;
@@ -68,6 +71,14 @@ public class CamadasDoCorpo {
 	public static final int BRASA_MORCEGO       = 17;
 	public static final int ECO                 = 18;
 	public static final int BROTOS              = 19;
+	//enxertos raros (camada - RAROS = célula do ATLAS_RAROS)
+	public static final int BRACO_GOO        = 100;
+	public static final int PERNAS_TENGU     = 101;
+	public static final int FOLE             = 102;
+	public static final int MAO_REI          = 103;
+	public static final int OLHO_YOG         = 104;
+	public static final int OLHO_YOG_CAO     = 105;
+	public static final int OLHO_YOG_MORCEGO = 106;
 
 	//cabeça sem enxerto (cabeca() devolve a camada da cabeça enxertada, ou isto)
 	public static final int CABECA_HUMANA = -1;
@@ -96,6 +107,24 @@ public class CamadasDoCorpo {
 			{  5, 3,  6, -2, 0 },  //brotos de folha no alto da cabeça
 	};
 
+	private static final int[][] DADOS_RAROS = {
+			{  7, 7,  8,  6, 0 },  //braço de goo: gosma escura inchada no lugar da mão
+			{ 12, 4,  0, 11, 1 },  //pernas de tengu: tufos de pena nas canelas
+			{  6,10, -3,  2, 1 },  //fole de fornalha nas costas, com a chaminé para cima
+			{  5, 5,  9,  8, 0 },  //mão do rei: luva de ferro com anel
+			{  5, 4,  6,  1, 0 },  //olho de yog na testa
+			{  4, 3,  8,  0, 0 },  //olho de yog na cabeça de cão
+			{  4, 3,  9,  0, 0 },  //olho de yog na cabeça de morcego
+	};
+
+	private static int[] dados( int camada ){
+		if (camada >= RAROS) {
+			camada -= RAROS;
+			return camada < DADOS_RAROS.length ? DADOS_RAROS[camada] : null;
+		}
+		return camada >= 0 && camada < DADOS.length ? DADOS[camada] : null;
+	}
+
 	//deslocamento de cada quadro da animação do herói (o corpo balança ao andar e ao atacar)
 	private static final int[] DX = { 0, 0, 0, 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  -1, 0, 1,  0, 0,  0,  0, 0 };
 	private static final int[] DY = { 0, 0, 0, 0, 1, 0, 0, 1,  0, 0, 0, 0, 0,   0, 0, 0,  0, 0,  0,  0, 0 };
@@ -104,20 +133,26 @@ public class CamadasDoCorpo {
 	private static final int MORTE_FIM = 12;
 
 	private static Image[] imagens;
+	private static Image[] imagensRaras;
 	private static Scene cenaDasImagens;
 
 	private static Image imagem( int camada ){
 		//refeitas a cada cena, para não guardar texturas de uma cena que já acabou
 		if (imagens == null || cenaDasImagens != Game.scene()) {
 			imagens = new Image[DADOS.length];
+			imagensRaras = new Image[DADOS_RAROS.length];
 			cenaDasImagens = Game.scene();
 		}
-		if (imagens[camada] == null) {
-			Image img = new Image( ATLAS );
-			img.frame( (camada % 16) * 16, (camada / 16) * 16, DADOS[camada][0], DADOS[camada][1] );
-			imagens[camada] = img;
+		boolean rara = camada >= RAROS;
+		Image[] cache = rara ? imagensRaras : imagens;
+		int i = rara ? camada - RAROS : camada;
+		if (cache[i] == null) {
+			int[] d = dados( camada );
+			Image img = new Image( rara ? ATLAS_RAROS : ATLAS );
+			img.frame( (i % 16) * 16, (i / 16) * 16, d[0], d[1] );
+			cache[i] = img;
 		}
-		return imagens[camada];
+		return cache[i];
 	}
 
 	//qual cabeça o herói tem agora: a camada da cabeça enxertada (cão, morcego) ou CABECA_HUMANA
@@ -152,8 +187,8 @@ public class CamadasDoCorpo {
 	}
 
 	private static int area( int camada ){
-		if (camada < 0 || camada >= DADOS.length) return 0;
-		return DADOS[camada][0] * DADOS[camada][1];
+		int[] d = dados( camada );
+		return d == null ? 0 : d[0] * d[1];
 	}
 
 	//a folha de sprites do herói, com a pele trocada se houver um enxerto de pele (ou, sem ele, uma mutação de pele)
@@ -186,8 +221,8 @@ public class CamadasDoCorpo {
 		if (quadro >= MORTE_INICIO && quadro <= MORTE_FIM) return;
 		if (quadro < 0 || quadro >= DX.length) quadro = 0;
 		for (int c : camadas) {
-			if (c < 0 || c >= DADOS.length) continue;
-			int[] d = DADOS[c];
+			int[] d = dados( c );
+			if (d == null) continue;
 			if ((d[4] == 1) != atras) continue;
 
 			Image img = imagem( c );

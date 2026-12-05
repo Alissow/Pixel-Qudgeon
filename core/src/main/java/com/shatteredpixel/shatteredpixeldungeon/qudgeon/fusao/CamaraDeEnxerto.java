@@ -120,22 +120,38 @@ public class CamaraDeEnxerto {
 		return result;
 	}
 
-	//o tecido que sairia se este fosse escolhido agora, ou null
-	public static Class<? extends Enxerto> substituido( Class<? extends Enxerto> c ){
-		if (escolhido( c )) return null;
+	//os tecidos que sairiam se este fosse escolhido agora (vazio se nenhum)
+	public static ArrayList<Class<? extends Enxerto>> substituidos( Class<? extends Enxerto> c ){
+		ArrayList<Class<? extends Enxerto>> saem = new ArrayList<>();
+		if (escolhido( c )) return saem;
 		ArrayList<Class<? extends Enxerto>> atuais = escolhidos();
+		Enxerto novo = Enxerto.exemplo( c );
 		for (Class<? extends Enxerto> e : atuais) {
-			if (Enxerto.exemplo( e ).parte() == Enxerto.exemplo( c ).parte()) return e;
+			Enxerto velho = Enxerto.exemplo( e );
+			//a mesma parte do corpo não cabe duas vezes, e tecido de chefe é forte demais para dois na mesma cópia
+			if (velho.parte() == novo.parte() || (novo.raro() && velho.raro())) saem.add( e );
 		}
-		if (atuais.size() >= vagas() && !atuais.isEmpty()) return atuais.get( 0 );
-		return null;
+		if (atuais.size() - saem.size() >= vagas()) {
+			for (Class<? extends Enxerto> e : atuais) {
+				if (!saem.contains( e )) {
+					saem.add( e );
+					break;
+				}
+			}
+		}
+		return saem;
+	}
+
+	//o primeiro tecido que sairia, ou null
+	public static Class<? extends Enxerto> substituido( Class<? extends Enxerto> c ){
+		ArrayList<Class<? extends Enxerto>> saem = substituidos( c );
+		return saem.isEmpty() ? null : saem.get( 0 );
 	}
 
 	public static void escolher( Class<? extends Enxerto> c ){
 		if (!registrado( c ) || vagas() == 0 || escolhido( c )) return;
 		ArrayList<Class<? extends Enxerto>> atuais = escolhidos();
-		Class<? extends Enxerto> sai = substituido( c );
-		if (sai != null) atuais.remove( sai );
+		atuais.removeAll( substituidos( c ) );
 		atuais.add( c );
 		escolhidos.clear();
 		escolhidos.addAll( atuais );
@@ -183,6 +199,7 @@ public class CamaraDeEnxerto {
 				e.nivel = 1;
 				e.quando = 0;
 				e.aoMudar( hero );
+				e.sincronizarPoder( hero );
 				if (nomes.length() > 0) nomes.append( ", " );
 				nomes.append( e.name() );
 			}
