@@ -74,7 +74,8 @@ public class Messages {
 			Assets.Messages.UI,
 			Assets.Messages.WINDOWS,
 			Assets.Messages.QUDGEON,
-			Assets.Messages.ROBOS
+			Assets.Messages.ROBOS,
+			Assets.Messages.CHEFES
 	};
 
 	static{

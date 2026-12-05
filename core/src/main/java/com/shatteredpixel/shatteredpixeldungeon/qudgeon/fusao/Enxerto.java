@@ -92,7 +92,13 @@ public abstract class Enxerto extends Buff {
 			OlhosDeCorvo.class,
 			CouroDeSalamandra.class,
 			CaudaDeEscorpiao.class,
-			OlhoMaligno.class
+			OlhoMaligno.class,
+			//raros: um de cada chefe, só caem quando ele morre (qudgeon/chefes/QuimerasDosChefes)
+			BracoDeGoo.class,
+			PernasDeTengu.class,
+			FoleDeFornalha.class,
+			MaoDoRei.class,
+			OlhoDeYog.class
 	));
 
 	public abstract Mutacao.Parte parte();
@@ -113,7 +119,17 @@ public abstract class Enxerto extends Buff {
 	}
 
 	public int carga(){
-		return nivel;
+		return cargaPorNivel() * nivel;
+	}
+
+	//quanto cada nível soma na carga quimérica (carne de chefe e o olho maligno pesam mais)
+	public int cargaPorNivel(){
+		return 1;
+	}
+
+	//tecido raro: vem de um chefe, a amostra brilha e a Câmara do Abrigo só aceita um por cópia
+	public boolean raro(){
+		return false;
 	}
 
 	//poder ativo que o enxerto dá (fica na barra de poderes como uma mutação ativa), ou null
@@ -177,6 +193,9 @@ public abstract class Enxerto extends Buff {
 	public String desc() {
 		StringBuilder sb = new StringBuilder();
 		sb.append( Messages.get( Enxerto.class, "linha", parte().nome(), nomeDoBicho(), nivel, NIVEL_MAX ) );
+		if (raro()) {
+			sb.append( "\n" ).append( Messages.get( Enxerto.class, "raro_linha", cargaPorNivel() ) );
+		}
 		sb.append( "\n\n" ).append( vantagem( nivel ) );
 		sb.append( "\n\n" ).append( Messages.get( Enxerto.class, "instinto", instinto( nivel ) ) );
 		if (nivel < NIVEL_MAX) {

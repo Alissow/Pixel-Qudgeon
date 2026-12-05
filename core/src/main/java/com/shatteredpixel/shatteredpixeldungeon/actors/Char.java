@@ -392,6 +392,7 @@ public abstract class Char extends Actor {
 			
 			int dr = Math.round(enemy.drRoll() * AscensionChallenge.statModifier(enemy));
 			dr = ModArma.armaduraDoAlvo(this, dr);
+			dr += Ganchos.armaduraDoBicho(enemy);
 			
 			if (this instanceof Hero){
 				Hero h = (Hero)this;
@@ -484,6 +485,7 @@ public abstract class Char extends Actor {
 				dmg *= 0.67f;
 			}
 
+			dmg = Ganchos.danoDoGolpe(this, enemy, dmg);
 			int effectiveDamage = enemy.defenseProc( this, Math.round(dmg) );
 			//do not trigger on-hit logic if defenseProc returned a negative value
 			if (effectiveDamage >= 0) {
@@ -514,6 +516,7 @@ public abstract class Char extends Actor {
 			}
 
 			enemy.damage( effectiveDamage, this );
+			Ganchos.golpeAcertou(this, enemy, effectiveDamage);
 
 			if (buff(FireImbue.class) != null)  buff(FireImbue.class).proc(enemy);
 			if (buff(FrostImbue.class) != null) buff(FrostImbue.class).proc(enemy);
@@ -662,6 +665,7 @@ public abstract class Char extends Actor {
 			acuRoll *= 1.01f + 0.02f*Dungeon.hero.pointsInTalent(Talent.BLESS);
 		}
 		acuRoll *= accMulti;
+		acuRoll *= Ganchos.precisaoDoBicho(attacker);
 
 		float defRoll = Random.Float( defStat );
 		if (defender.buff(Bless.class) != null) defRoll *= 1.25f;
@@ -678,6 +682,7 @@ public abstract class Char extends Actor {
 			defRoll *= 1.01f + 0.02f*Dungeon.hero.pointsInTalent(Talent.BLESS);
 		}
 		defRoll *= FerretTuft.evasionMultiplier();
+		defRoll *= Ganchos.evasaoDoBicho(defender);
 
 		if (acuRoll >= defRoll){
 			hitMissIcon = FloatingText.getHitReasonIcon(attacker, acuRoll, defender, defRoll);
@@ -944,6 +949,7 @@ public abstract class Char extends Actor {
 		for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
 			dmg = (int) Math.ceil(dmg * buff.damageTakenFactor());
 		}
+		dmg = Ganchos.danoNoBicho(this, dmg, src);
 		
 		//TODO improve this when I have proper damage source logic
 		if (AntiMagic.RESISTS.contains(src.getClass())){

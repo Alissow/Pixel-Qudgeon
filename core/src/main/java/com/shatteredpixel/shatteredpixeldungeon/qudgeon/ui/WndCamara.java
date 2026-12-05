@@ -172,8 +172,10 @@ public class WndCamara extends Window {
 			boolean registrado = CamaraDeEnxerto.registrado( enxerto );
 			boolean escolhido = CamaraDeEnxerto.escolhido( enxerto );
 
+			boolean raro = Enxerto.exemplo( enxerto ).raro();
+			//tecido de chefe tem fundo dourado quando registrado
 			fundo = new ColorBlock( 1, 1, escolhido ? 0xCC000000 | (Enxerto.COR & 0xFFFFFF)
-					: (registrado ? 0x33FFFFFF : 0x14FFFFFF) );
+					: (registrado ? (raro ? 0x66C8A040 : 0x33FFFFFF) : 0x14FFFFFF) );
 			add( fundo );
 
 			icone = Enxerto.icone( enxerto );
@@ -232,6 +234,9 @@ public class WndCamara extends Window {
 
 			StringBuilder texto = new StringBuilder();
 			texto.append( Messages.get( WndCamara.class, "linha", e.parte().nome(), e.nomeDoBicho() ) );
+			if (e.raro()) {
+				texto.append( "\n" ).append( Messages.get( WndCamara.class, "raro" ) );
+			}
 			texto.append( "\n\n" ).append( e.vantagem( 1 ) );
 			texto.append( "\n\n" ).append( Messages.get( Enxerto.class, "instinto", e.instinto( 1 ) ) );
 			texto.append( "\n\n" );
@@ -243,9 +248,13 @@ public class WndCamara extends Window {
 				texto.append( Messages.get( WndCamara.class, CamaraDeEnxerto.nasceEnxertado() ? "escolhido_enxerto" : "escolhido_amostra" ) );
 			} else {
 				texto.append( Messages.get( WndCamara.class, "registrado" ) );
-				Class<? extends Enxerto> sai = CamaraDeEnxerto.substituido( c );
-				if (sai != null) {
-					texto.append( " " ).append( Messages.get( WndCamara.class, "substitui", Enxerto.exemplo( sai ).name() ) );
+				StringBuilder saem = new StringBuilder();
+				for (Class<? extends Enxerto> sai : CamaraDeEnxerto.substituidos( c )) {
+					if (saem.length() > 0) saem.append( ", " );
+					saem.append( Enxerto.exemplo( sai ).name() );
+				}
+				if (saem.length() > 0) {
+					texto.append( " " ).append( Messages.get( WndCamara.class, "substitui", saem ) );
 				}
 			}
 

@@ -110,7 +110,8 @@ public class WndCuba {
 		final Class<? extends Enxerto> c = amostra.enxerto;
 		Enxerto e = amostra.exemplo();
 
-		int cargaDepois = Enxerto.carga( hero ) + 1;
+		//cada nível soma cargaPorNivel (2 no olho maligno e nos tecidos de chefe)
+		int cargaDepois = Enxerto.carga( hero ) + e.cargaPorNivel();
 		if (Enxerto.previsao( hero, c ) == Enxerto.Resultado.TROCA) {
 			cargaDepois -= Enxerto.naParte( hero, e.parte() ).carga();
 		}
