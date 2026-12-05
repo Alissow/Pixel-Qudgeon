@@ -41,6 +41,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.Mods;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.robos.Oficina;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.WndModificar;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -57,6 +58,7 @@ public class Sucata extends Item {
 
 	public static final String AC_MODIFICAR = "MODIFICAR";
 	public static final String AC_DESMONTAR = "DESMONTAR";
+	public static final String AC_MONTAR = "MONTAR";
 
 	public static final float CHANCE_INIMIGO = 0.10f;
 
@@ -80,6 +82,7 @@ public class Sucata extends Item {
 		ArrayList<String> actions = super.actions( hero );
 		actions.add( AC_MODIFICAR );
 		actions.add( AC_DESMONTAR );
+		actions.add( AC_MONTAR );
 		return actions;
 	}
 
@@ -124,6 +127,10 @@ public class Sucata extends Item {
 					if (item != null) desmontar( hero, item );
 				}
 			} );
+
+		} else if (action.equals( AC_MONTAR )) {
+			//robôs e drones companheiros: qudgeon/robos
+			Oficina.abrir( hero );
 		}
 	}
 

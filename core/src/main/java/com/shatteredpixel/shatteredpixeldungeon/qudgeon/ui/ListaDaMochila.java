@@ -49,6 +49,7 @@ import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.Amostra;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.FragmentoDeMemoria;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.SeivaMutagenica;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.Sucata;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.robos.NucleoDeRobo;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Button;
 import com.shatteredpixel.shatteredpixeldungeon.ui.InventorySlot;
@@ -104,6 +105,7 @@ public class ListaDaMochila extends ScrollPane {
 		if (item instanceof Ring)           return Categoria.ANEIS;
 		if (item instanceof Artifact)       return Categoria.ARTEFATOS;
 		if (item instanceof Trinket)        return Categoria.ACESSORIOS;
+		if (item instanceof NucleoDeRobo)   return Categoria.MATERIAIS;
 		if (item instanceof Potion)         return Categoria.POCOES;
 		if (item instanceof Scroll)         return Categoria.PERGAMINHOS;
 		if (item instanceof Runestone)      return Categoria.PEDRAS;
