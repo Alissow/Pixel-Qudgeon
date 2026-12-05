@@ -34,6 +34,7 @@ import com.watabou.noosa.Image;
 
 //Botão de auto-explorar, no canto da tela acima da barra de ferramentas.
 //Fica apagado com inimigos à vista (tocar explica o motivo) e vira um botão de parar durante a exploração.
+//Segurar o botão abre as opções do explorador.
 public class ExplorarIndicator extends Tag {
 
 	public static final String ICONE = "interfaces/qudgeon_explorar.png";
@@ -87,6 +88,13 @@ public class ExplorarIndicator extends Tag {
 		} else if (Dungeon.hero.ready && !GameScene.cancel()) {
 			AutoExplorar.iniciar();
 		}
+	}
+
+	//segurar abre as opções do explorador
+	@Override
+	protected boolean onLongClick() {
+		GameScene.show( new WndOpcoesExplorar() );
+		return true;
 	}
 
 	@Override
