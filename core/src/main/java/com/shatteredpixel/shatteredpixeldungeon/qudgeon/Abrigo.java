@@ -24,11 +24,13 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon;
 
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.SeivaMutagenica;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Mutacao;
@@ -37,9 +39,11 @@ import com.watabou.utils.FileUtils;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 
 //O Abrigo é a progressão que sobrevive à morte: Fragmentos de Memória guardados,
-//construções compradas com eles, o genoma (1 mutação herdada) e as estatísticas das cópias.
+//construções compradas com eles, os moldes de classe do Tanque de Impressão,
+//o genoma (1 mutação herdada) e as estatísticas das cópias.
 //Fica num arquivo próprio, separado dos jogos salvos, como as medalhas do Shattered.
 public class Abrigo {
 
@@ -54,6 +58,8 @@ public class Abrigo {
 
 	public static int fragmentos;
 	private static final int[] niveis = new int[Construcao.values().length];
+	//classes cujo molde já foi restaurado (o Guerreiro vem pronto e não entra aqui)
+	private static final HashSet<HeroClass> moldes = new HashSet<>();
 	public static int copias;
 	public static int recorde;
 	public static int vitorias;
@@ -152,6 +158,80 @@ public class Abrigo {
 	public static int escolhasDaSeiva(){
 		if (Copia.temMeta() && nivel(Construcao.ESTUFA) >= 2) return 3;
 		return 2;
+	}
+
+	// ---- moldes do Tanque de Impressão: é assim que as classes são liberadas ----
+
+	//custo do próximo molde, pelo número de moldes já restaurados: quem escolhe a ordem é o jogador
+	private static final int[] CUSTOS_MOLDE = {6, 10, 15, 20, 30};
+
+	public static boolean temMolde( HeroClass cl ){
+		if (cl == HeroClass.WARRIOR) return true;
+		carregar();
+		return moldes.contains( cl );
+	}
+
+	//moldes prontos, contando o Guerreiro
+	public static int moldesProntos(){
+		carregar();
+		return 1 + moldes.size();
+	}
+
+	//a medalha de desbloqueio do Shattered virou a pista da classe: ganhá-la deixa o molde pela metade
+	public static Badges.Badge medalhaDaPista( HeroClass cl ){
+		switch (cl){
+			case MAGE:      return Badges.Badge.UNLOCK_MAGE;
+			case ROGUE:     return Badges.Badge.UNLOCK_ROGUE;
+			case HUNTRESS:  return Badges.Badge.UNLOCK_HUNTRESS;
+			case DUELIST:   return Badges.Badge.UNLOCK_DUELIST;
+			case CLERIC:    return Badges.Badge.UNLOCK_CLERIC;
+			default:        return null;
+		}
+	}
+
+	public static boolean temPista( HeroClass cl ){
+		Badges.Badge medalha = medalhaDaPista( cl );
+		if (medalha == null) return false;
+		Badges.loadGlobal();
+		return Badges.isUnlocked( medalha );
+	}
+
+	//-1 quando o molde já está pronto
+	public static int custoMolde( HeroClass cl ){
+		if (temMolde( cl )) return -1;
+		int custo = CUSTOS_MOLDE[Math.min( moldes.size(), CUSTOS_MOLDE.length - 1 )];
+		if (temPista( cl )) custo = (custo + 1) / 2;
+		return custo;
+	}
+
+	public static boolean podeRestaurar( HeroClass cl ){
+		int custo = custoMolde( cl );
+		return custo > 0 && fragmentos >= custo;
+	}
+
+	public static boolean algumMoldeAoAlcance(){
+		for (HeroClass cl : HeroClass.values()) {
+			if (podeRestaurar( cl )) return true;
+		}
+		return false;
+	}
+
+	//o molde mais barato que ainda falta, ou -1 se todos estão prontos
+	public static int menorCustoDeMolde(){
+		int menor = -1;
+		for (HeroClass cl : HeroClass.values()) {
+			int custo = custoMolde( cl );
+			if (custo > 0 && (menor < 0 || custo < menor)) menor = custo;
+		}
+		return menor;
+	}
+
+	public static boolean restaurarMolde( HeroClass cl ){
+		if (!podeRestaurar( cl )) return false;
+		fragmentos -= custoMolde( cl );
+		moldes.add( cl );
+		salvar();
+		return true;
 	}
 
 	// ---- ciclo de uma cópia ----
@@ -260,6 +340,7 @@ public class Abrigo {
 	private static final String VITORIAS    = "vitorias";
 	private static final String PERMAMORTE  = "permamorte";
 	private static final String GENOMA      = "genoma";
+	private static final String MOLDES      = "moldes";
 	private static final String ULTIMA      = "ultima";
 
 	private static final String R_COPIA     = "copia";
@@ -286,6 +367,18 @@ public class Abrigo {
 			vitorias    = b.getInt( VITORIAS );
 			permamorte  = b.getBoolean( PERMAMORTE );
 			genoma      = b.contains( GENOMA ) ? comoMutacao( b.getClass( GENOMA ) ) : null;
+
+			moldes.clear();
+			if (b.contains( MOLDES )) {
+				for (String nome : b.getStringArray( MOLDES )) {
+					try {
+						HeroClass cl = HeroClass.valueOf( nome );
+						if (cl != HeroClass.WARRIOR) moldes.add( cl );
+					} catch (IllegalArgumentException e) {
+						//classe que não existe mais: ignora
+					}
+				}
+			}
 
 			ultima = null;
 			if (b.contains( ULTIMA )) {
@@ -314,6 +407,7 @@ public class Abrigo {
 			copias = recorde = vitorias = 0;
 			permamorte = false;
 			genoma = null;
+			moldes.clear();
 			ultima = null;
 		}
 	}
@@ -329,6 +423,11 @@ public class Abrigo {
 		b.put( VITORIAS, vitorias );
 		b.put( PERMAMORTE, permamorte );
 		if (genoma != null) b.put( GENOMA, genoma );
+
+		String[] nomes = new String[moldes.size()];
+		int i = 0;
+		for (HeroClass cl : moldes) nomes[i++] = cl.name();
+		b.put( MOLDES, nomes );
 
 		if (ultima != null) {
 			Bundle u = new Bundle();

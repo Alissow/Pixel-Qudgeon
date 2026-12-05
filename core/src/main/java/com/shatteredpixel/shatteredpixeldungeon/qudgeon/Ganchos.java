@@ -26,6 +26,7 @@ package com.shatteredpixel.shatteredpixeldungeon.qudgeon;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.AsasDeMembrana;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.Clarividencia;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes.CoracaoDuplo;
@@ -68,6 +69,13 @@ import java.util.ArrayList;
 //Pontos de entrada do conteúdo do Pixel Qudgeon no código do Shattered.
 //Cada arquivo do jogo base chama só uma linha daqui, para os merges com o Shattered ficarem simples.
 public class Ganchos {
+
+	// ---- classes ----
+
+	//a classe pode ser escolhida (HeroClass.isUnlocked): só com o molde restaurado no Abrigo
+	public static boolean classeLiberada( HeroClass cl ){
+		return Abrigo.temMolde( cl );
+	}
 
 	// ---- herói ----
 
