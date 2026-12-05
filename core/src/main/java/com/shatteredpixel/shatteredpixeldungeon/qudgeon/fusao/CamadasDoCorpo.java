@@ -35,6 +35,8 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.Scene;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 
 //Desenha as partes enxertadas (e as mutações que aparecem no corpo) por cima ou por trás do sprite do herói,
 //quadro a quadro. As partes ficam em sprites/qudgeon_enxertos.png (células 16x16, 16 por linha), desenhadas
@@ -126,20 +128,32 @@ public class CamadasDoCorpo {
 		return e.camada();
 	}
 
-	//as camadas visíveis do corpo do herói, na ordem de desenho: mutações primeiro, enxertos por cima
+	//as camadas visíveis do corpo do herói, na ordem de desenho: as partes grandes primeiro e os detalhes por cima,
+	//para que espinhos e asas apareçam sobre a cauda ou a carapaça e os olhos sobre a cabeça enxertada
 	public static int[] camadas( Hero hero ){
 		ArrayList<Integer> lista = new ArrayList<>();
+		for (Enxerto e : Enxerto.doCorpo( hero )) {
+			if (e.camada() >= 0) lista.add( e.camada() );
+		}
 		if (hero != null) {
 			for (Mutacao m : Mutacao.instancias( hero )) {
 				if (m.camada() >= 0) lista.add( m.camada() );
 			}
 		}
-		for (Enxerto e : Enxerto.doCorpo( hero )) {
-			if (e.camada() >= 0) lista.add( e.camada() );
-		}
+		Collections.sort( lista, new Comparator<Integer>() {
+			@Override
+			public int compare( Integer a, Integer b ) {
+				return area( b ) - area( a );
+			}
+		} );
 		int[] result = new int[lista.size()];
 		for (int i = 0; i < result.length; i++) result[i] = lista.get( i );
 		return result;
+	}
+
+	private static int area( int camada ){
+		if (camada < 0 || camada >= DADOS.length) return 0;
+		return DADOS[camada][0] * DADOS[camada][1];
 	}
 
 	//a folha de sprites do herói, com a pele trocada se houver um enxerto de pele (ou, sem ele, uma mutação de pele)
