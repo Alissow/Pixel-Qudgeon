@@ -25,6 +25,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Abrigo;
@@ -108,7 +109,7 @@ public class WndGenoma extends Window {
 					@Override
 					protected void onClick() {
 						Abrigo.gravarGenoma( m );
-						Sample.INSTANCE.play( Assets.Sounds.LEVELUP );
+						Sample.INSTANCE.play( SonsQudgeon.MUTAR );
 						reabrir();
 					}
 				};

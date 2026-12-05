@@ -17,7 +17,7 @@ O workflow `Web build` do GitHub Actions compila a versão web a cada push e dei
 
 ## Testar no celular (Android)
 
-A cada push, o workflow `Android test APK` compila um APK de teste e o coloca na release [teste](../../releases/tag/teste). No celular, abra essa página logado no GitHub, baixe `pixel-qudgeon-teste.apk` e instale (o Android pede para permitir instalar de fonte desconhecida). Ele aparece como Shattered Pixel Dungeon INDEV e convive com o Shattered original.
+A cada push, o workflow `Android test APK` compila um APK de teste e o coloca na release [teste](../../releases/tag/teste). No celular, abra essa página logado no GitHub, baixe `pixel-qudgeon-teste.apk` e instale (o Android pede para permitir instalar de fonte desconhecida). Ele aparece como Pixel Qudgeon e convive com o Shattered original.
 
 ## Licença e créditos
 

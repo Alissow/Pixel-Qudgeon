@@ -26,6 +26,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.robos;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAggression;
@@ -87,7 +88,7 @@ public class Sentinela extends Robo {
 			Onda.em( pos, 0xFF4030, 3f, 0.6f );
 			Onda.em( pos, 0xFF8A70, 4.5f, 0.7f, 0.25f );
 		}
-		Sample.INSTANCE.play( Assets.Sounds.ALERT, 0.6f, 1.2f );
+		Sample.INSTANCE.play( SonsQudgeon.SIRENE );
 		spend( TICK );
 		return true;
 	}

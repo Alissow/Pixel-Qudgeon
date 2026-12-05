@@ -25,6 +25,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
@@ -171,7 +172,7 @@ public class WndModificar extends Window {
 				if (instalado) {
 					Mods.remover( item, m );
 					GLog.i( Messages.get( WndModificar.class, "removeu", m.nome() ) );
-					Sample.INSTANCE.play( Assets.Sounds.UNLOCK, 1f, 0.7f );
+					Sample.INSTANCE.play( SonsQudgeon.FERRAMENTA );
 				} else {
 					Sucata s = hero.belongings.getItem( Sucata.class );
 					if (s == null || s.quantity() < custo || !Mods.podeInstalar( item, m )) return;
@@ -196,8 +197,7 @@ public class WndModificar extends Window {
 		hero.sprite.centerEmitter().burst( SparkParticle.FACTORY, 16 );
 		CellEmitter.get( hero.pos ).burst( Speck.factory( Speck.FORGE ), 2 );
 		Onda.em( hero.pos, 0xFFB040, 2f, 0.35f );
-		Sample.INSTANCE.play( Assets.Sounds.EVOKE );
-		Sample.INSTANCE.play( Assets.Sounds.UNLOCK, 1f, 1.2f );
+		Sample.INSTANCE.play( SonsQudgeon.ENCAIXE );
 		hero.sprite.operate( hero.pos );
 		hero.spend( 1f );
 		hero.busy();

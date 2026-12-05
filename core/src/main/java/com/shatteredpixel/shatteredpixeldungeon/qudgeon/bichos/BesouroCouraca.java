@@ -24,6 +24,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -102,7 +103,7 @@ public class BesouroCouraca extends Mob {
 				((BesouroSprite) sprite).encolher();
 				if (sprite.visible) {
 					sprite.showStatus( CharSprite.WARNING, Messages.get( this, "encolheu" ) );
-					Sample.INSTANCE.play( Assets.Sounds.HIT_STRONG, 0.6f, 0.7f );
+					Sample.INSTANCE.play( SonsQudgeon.CARAPACA );
 				}
 			}
 		}

@@ -26,6 +26,7 @@ package com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens;
 
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.moradores.Moradores;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM100;
@@ -171,7 +172,7 @@ public class Sucata extends Item {
 		hero.busy();
 		hero.sprite.centerEmitter().burst( SparkParticle.FACTORY, 12 );
 		CellEmitter.get( hero.pos ).burst( Speck.factory( Speck.WOOL ), 3 );
-		Sample.INSTANCE.play( Assets.Sounds.UNLOCK, 1f, 0.8f );
+		Sample.INSTANCE.play( SonsQudgeon.SUCATA );
 		GLog.p( Messages.get( Sucata.class, "desmontou", item.name(), n ) );
 		updateQuickslot();
 	}

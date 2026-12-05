@@ -25,6 +25,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Abrigo;
@@ -84,7 +85,7 @@ public class WndConstrucao extends Window {
 				@Override
 				protected void onClick() {
 					if (Abrigo.melhorar( c )) {
-						Sample.INSTANCE.play( Assets.Sounds.LEVELUP );
+						Sample.INSTANCE.play( SonsQudgeon.CONSTRUIR );
 						hide();
 						AbrigoScene.atualizar();
 					}

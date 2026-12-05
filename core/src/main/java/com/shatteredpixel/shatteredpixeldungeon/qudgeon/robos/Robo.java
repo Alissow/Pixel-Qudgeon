@@ -26,6 +26,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.robos;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -293,7 +294,7 @@ public abstract class Robo extends DirectableAlly {
 
 	public void bipe( String chave ){
 		if (sprite != null) sprite.showStatus( CharSprite.NEUTRAL, Messages.get( Robo.class, chave ) );
-		Sample.INSTANCE.play( Assets.Sounds.CLICK, 0.8f, 1.6f );
+		Sample.INSTANCE.play( SonsQudgeon.BIP );
 	}
 
 	@Override
@@ -324,7 +325,7 @@ public abstract class Robo extends DirectableAlly {
 			sprite.centerEmitter().burst( SparkParticle.FACTORY, 14 );
 			CellEmitter.get( onde ).burst( SmokeParticle.FACTORY, 6 );
 		}
-		Sample.INSTANCE.play( Assets.Sounds.BLAST, 0.6f, 1.3f );
+		Sample.INSTANCE.play( SonsQudgeon.ROBO_QUEBRA );
 		//sobram uns parafusos
 		if (Dungeon.level.passable[onde] && Random.Int( 2 ) == 0) {
 			Dungeon.level.drop( new Sucata( 1 ), onde ).sprite.drop( onde );

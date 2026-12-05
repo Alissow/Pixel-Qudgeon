@@ -26,6 +26,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.robos;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.efeitos.Onda;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -101,7 +102,7 @@ public class Montagem extends Image {
 		s.flash();
 		s.centerEmitter().burst( SparkParticle.FACTORY, 16 );
 		if (s.ch != null) Onda.em( s.ch.pos, 0x5FD6E0, 2.5f, 0.45f );
-		Sample.INSTANCE.play( Assets.Sounds.CHARGEUP, 1f, 1.3f );
+		Sample.INSTANCE.play( SonsQudgeon.ROBO_LIGA );
 	}
 
 	private static PointF espalhar( PointF p, float raio ){
