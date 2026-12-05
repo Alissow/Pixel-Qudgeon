@@ -126,6 +126,9 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Abrigo;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.AutoExplorar;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.MemoriaDoArquivo;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.ExplorarIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.AbrigoScene;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.ui.WndGenoma;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -218,6 +221,7 @@ public class GameScene extends PixelScene {
 	private LootIndicator loot;
 	private ActionIndicator action;
 	private ResumeIndicator resume;
+	private ExplorarIndicator explorar;
 
 	{
 		inGameScene = true;
@@ -514,6 +518,11 @@ public class GameScene extends PixelScene {
 		attack.camera = uiCamera;
 		add( attack );
 
+		//Pixel Qudgeon: botão de auto-explorar
+		explorar = new ExplorarIndicator();
+		explorar.camera = uiCamera;
+		add( explorar );
+
 		log = new GameLog();
 		log.camera = uiCamera;
 		log.newLine();
@@ -616,6 +625,8 @@ public class GameScene extends PixelScene {
 					&& (InterlevelScene.mode == InterlevelScene.Mode.DESCEND || InterlevelScene.mode == InterlevelScene.Mode.FALL)) {
 				GLog.h(Messages.get(this, "descend"), Dungeon.depth);
 				Sample.INSTANCE.play(Assets.Sounds.DESCEND);
+				//Pixel Qudgeon: avisa quantas poções e pergaminhos o Arquivo lembrou
+				MemoriaDoArquivo.anunciar();
 				
 				for (Char ch : Actor.chars()){
 					if (ch instanceof DriedRose.GhostHero){
@@ -938,6 +949,7 @@ public class GameScene extends PixelScene {
 
 		if (updateTags){
 			tagAttack = attack.active;
+			tagExplorar = explorar.visible;
 			tagLoot = loot.visible;
 			tagAction = action.visible;
 			tagResume = resume.visible;
@@ -945,16 +957,19 @@ public class GameScene extends PixelScene {
 			layoutTags();
 
 		} else if (tagAttack != attack.active ||
+				tagExplorar != explorar.visible ||
 				tagLoot != loot.visible ||
 				tagAction != action.visible ||
 				tagResume != resume.visible) {
 
 			boolean tagAppearing = (attack.active && !tagAttack) ||
+									(explorar.visible && !tagExplorar) ||
 									(loot.visible && !tagLoot) ||
 									(action.visible && !tagAction) ||
 									(resume.visible && !tagResume);
 
 			tagAttack = attack.active;
+			tagExplorar = explorar.visible;
 			tagLoot = loot.visible;
 			tagAction = action.visible;
 			tagResume = resume.visible;
@@ -988,6 +1003,7 @@ public class GameScene extends PixelScene {
 	}
 
 	private boolean tagAttack    = false;
+	private boolean tagExplorar  = false;
 	private boolean tagLoot      = false;
 	private boolean tagAction    = false;
 	private boolean tagResume    = false;
@@ -1034,6 +1050,14 @@ public class GameScene extends PixelScene {
 		float pos = scene.toolbar.top();
 		if (tagsOnLeft && SPDSettings.interfaceSize() > 0){
 			pos = scene.status.top();
+		}
+
+		//Pixel Qudgeon: o botão de explorar fica sempre no canto, e os outros empilham acima dele,
+		//para que tocar de novo nele quando um inimigo aparece não vire um ataque sem querer
+		if (scene.tagExplorar) {
+			scene.explorar.setRect( tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE );
+			scene.explorar.flip(tagsOnLeft);
+			pos = scene.explorar.top();
 		}
 
 		if (scene.tagAttack){
@@ -1761,6 +1785,8 @@ public class GameScene extends PixelScene {
 
 	public static boolean cancel() {
 		cellSelector.resetKeyHold();
+		//Pixel Qudgeon: tocar na tela durante o auto-explorar faz o herói parar
+		AutoExplorar.parar();
 		if (Dungeon.hero != null && (Dungeon.hero.curAction != null || Dungeon.hero.resting)) {
 			
 			Dungeon.hero.curAction = null;
