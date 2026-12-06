@@ -68,8 +68,9 @@ import java.util.ArrayList;
 public class CavesLevel extends RegularLevel {
 
 	{
-		color1 = 0x534f3e;
-		color2 = 0xb9d661;
+		//Pixel Qudgeon: musgo que brilha da floresta de fungos
+		color1 = 0x4e6a18;
+		color2 = 0xc8f04a;
 	}
 
 	public static final String[] CAVES_TRACK_LIST
@@ -248,6 +249,9 @@ public class CavesLevel extends RegularLevel {
 		}
 	}
 	
+	//Pixel Qudgeon: a decoração da parede é um cacho de orelhas-de-pau que brilham em verde-amarelo
+	private static final int BRILHO_FUNGO = 0xD8FF4A;
+
 	private static class Vein extends Group {
 		
 		private int pos;
@@ -291,13 +295,17 @@ public class CavesLevel extends RegularLevel {
 						//also sparkles in the bottom 1/2 of the upper tile. Increases particle frequency by 50% accordingly.
 						delay *= 0.67f;
 						p.y -= DungeonTilemap.SIZE/2f;
-						((Sparkle)recycle( Sparkle.class )).reset(
+						Sparkle s = (Sparkle)recycle( Sparkle.class );
+						s.reset(
 								p.x + Random.Float( DungeonTilemap.SIZE ),
 								p.y + Random.Float( DungeonTilemap.SIZE*1.5f ) );
+						s.color( BRILHO_FUNGO );
 					} else {
-						((Sparkle)recycle( Sparkle.class )).reset(
+						Sparkle s = (Sparkle)recycle( Sparkle.class );
+						s.reset(
 								p.x + Random.Float( DungeonTilemap.SIZE ),
 								p.y + Random.Float( DungeonTilemap.SIZE ) );
+						s.color( BRILHO_FUNGO );
 					}
 				}
 			}

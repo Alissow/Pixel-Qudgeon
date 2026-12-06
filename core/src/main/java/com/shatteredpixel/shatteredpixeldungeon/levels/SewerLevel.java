@@ -63,8 +63,9 @@ import com.watabou.utils.Random;
 public class SewerLevel extends RegularLevel {
 
 	{
-		color1 = 0x48763c;
-		color2 = 0x59994a;
+		//Pixel Qudgeon: cores do mato e das partículas no estilo novo (ver tools/qudgeon/ambientes.py)
+		color1 = 0x1d6a55;
+		color2 = 0x5fd8a0;
 	}
 
 	public static final String[] SEWER_TRACK_LIST
@@ -199,10 +200,10 @@ public class SewerLevel extends RegularLevel {
 		int terr = map[pos];
 		if (terr == Terrain.REGION_DECO){
 			set(pos, Terrain.WATER);
-			Splash.at(pos, 0xFF507B5D, 10);
+			Splash.at(pos, 0xFF1E5AA8, 10);
 		} else if (terr == Terrain.REGION_DECO_ALT){
 			set(pos, Terrain.EMPTY_SP);
-			Splash.at(pos, 0xFF507B5D, 10);
+			Splash.at(pos, 0xFF1E5AA8, 10);
 		}
 		super.destroy(pos);
 	}
@@ -293,7 +294,7 @@ public class SewerLevel extends RegularLevel {
 			acc.y = 50;
 			am = 0.5f;
 			
-			color( ColorMath.random( 0xb6ccc2, 0x3b6653 ) );
+			color( ColorMath.random( 0xb8f8ff, 0x1fa8d8 ) );
 			size( 2 );
 		}
 		

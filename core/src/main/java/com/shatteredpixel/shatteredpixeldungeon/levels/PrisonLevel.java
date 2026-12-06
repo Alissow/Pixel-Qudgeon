@@ -61,8 +61,9 @@ import java.util.ArrayList;
 public class PrisonLevel extends RegularLevel {
 
 	{
-		color1 = 0x6a723d;
-		color2 = 0x88924c;
+		//Pixel Qudgeon: juncos de sal
+		color1 = 0x6a5e28;
+		color2 = 0xe0cc6a;
 	}
 
 	public static final String[] PRISON_TRACK_LIST
@@ -222,6 +223,19 @@ public class PrisonLevel extends RegularLevel {
 		}
 	}
 	
+	public static final Emitter.Factory BRILHO_DE_SAL = new Emitter.Factory() {
+		@Override
+		public void emit( Emitter emitter, int index, float x, float y ) {
+			CavesLevel.Sparkle s = (CavesLevel.Sparkle)emitter.recycle( CavesLevel.Sparkle.class );
+			s.reset( x, y );
+			s.color( Random.Int( 3 ) == 0 ? 0xFFFFFF : 0xFF70C8 );
+		}
+		@Override
+		public boolean lightMode() {
+			return true;
+		}
+	};
+
 	public static class Torch extends Emitter {
 		
 		private int pos;
@@ -232,11 +246,13 @@ public class PrisonLevel extends RegularLevel {
 			this.pos = pos;
 			
 			PointF p = DungeonTilemap.tileCenterToWorld( pos );
-			pos( p.x - 1, p.y + 2, 2, 0 );
+			//Pixel Qudgeon: na prisão a decoração da parede é um cacho de cristais de sal, que solta
+			//brilhos rosados em vez de fogo
+			pos( p.x - 5, p.y - 5, 10, 9 );
 			
-			pour( FlameParticle.FACTORY, 0.15f );
+			pour( BRILHO_DE_SAL, 0.2f );
 			
-			add( new Halo( 12, 0xFFFFCC, 0.4f ).point( p.x, p.y + 1 ) );
+			add( new Halo( 12, 0xFF70C8, 0.3f ).point( p.x, p.y ) );
 		}
 		
 		@Override
