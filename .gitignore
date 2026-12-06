@@ -25,3 +25,4 @@ local.properties
 
 # chave dos APKs de teste, criada pelo CI a partir de um secret
 android/teste.keystore
+__pycache__/

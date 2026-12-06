@@ -152,6 +152,8 @@ public abstract class Mob extends Char {
 			HT = Math.round(HT * AscensionChallenge.statModifier(this));
 			HP = Math.round(HT * percent);
 			firstAdded = false;
+			//Pixel Qudgeon: bichos podem nascer mutantes, mais quanto mais fundo
+			Ganchos.bichoNasceu(this);
 		}
 		Ganchos.bichoEntrou(this);
 	}

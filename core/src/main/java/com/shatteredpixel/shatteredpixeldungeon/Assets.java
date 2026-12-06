@@ -120,6 +120,7 @@ public class Assets {
 		public static final String MORADORES = "messages/qudgeon/moradores";
 		public static final String HISTORICO = "messages/qudgeon/historico";
 		public static final String CHEFES   = "messages/qudgeon/chefes";
+		public static final String MUNDO    = "messages/qudgeon/mundo";
 	}
 
 	public static class Music {

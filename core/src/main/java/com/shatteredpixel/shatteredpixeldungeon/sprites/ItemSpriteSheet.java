@@ -403,6 +403,7 @@ public class ItemSpriteSheet {
 	public static final int SUCATA          = QUDGEON+3;
 	public static final int AMOSTRA         = QUDGEON+4;
 	public static final int NUCLEO_ROBO     = QUDGEON+8;
+	public static final int ATADURA         = QUDGEON+12;
 	static{
 		assignItemRect(SEIVA,           10, 15);
 		assignItemRect(FRAGMENTO,        9, 14);
@@ -410,6 +411,7 @@ public class ItemSpriteSheet {
 		assignItemRect(SUCATA,          14, 12);
 		assignItemRect(AMOSTRA,         12, 12);
 		assignItemRect(NUCLEO_ROBO,     12, 13);
+		assignItemRect(ATADURA,         12, 11);
 	}
 
 	private static final int WANDS              =                           xy(1, 14);  //16 slots

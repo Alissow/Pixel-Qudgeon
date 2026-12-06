@@ -83,6 +83,8 @@ public class PotionOfHealing extends Potion {
 		Buff.detach( ch, Drowsy.class );
 		Buff.detach( ch, Slow.class );
 		Buff.detach( ch, Vertigo.class);
+		//Pixel Qudgeon: fecha os ferimentos localizados
+		com.shatteredpixel.shatteredpixeldungeon.qudgeon.Ganchos.curado( ch );
 	}
 
 	@Override

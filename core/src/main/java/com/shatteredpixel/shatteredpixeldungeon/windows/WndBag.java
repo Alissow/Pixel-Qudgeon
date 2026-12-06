@@ -187,7 +187,8 @@ public class WndBag extends WndTabbed {
 		int bolsas = 0;
 		for (Item i : bag.items) if (i instanceof Bag) bolsas++;
 		int livres = bag.capacity() - bag.items.size();
-		rodape = PixelScene.renderTextBlock( Messages.get( ListaDaMochila.class, "espaco", livres, bag.capacity() - bolsas ), 6 );
+		rodape = PixelScene.renderTextBlock( Messages.get( ListaDaMochila.class, "espaco", livres, bag.capacity() - bolsas )
+				+ com.shatteredpixel.shatteredpixeldungeon.qudgeon.Ganchos.cargaNaMochila(), 6 );
 		rodape.hardlight( 0xB4B4AA );
 		add( rodape );
 
@@ -374,7 +375,9 @@ public class WndBag extends WndTabbed {
 
 		String title = selector != null ? selector.textPrompt() : null;
 		RenderedTextBlock txtTitle = PixelScene.renderTextBlock(
-				title != null ? Messages.titleCase(title) : Messages.titleCase( bag.name() ), 8 );
+				title != null ? Messages.titleCase(title) : Messages.titleCase( bag.name() )
+						//Pixel Qudgeon: na grade o peso vai no título (na lista, no rodapé)
+						+ (ListaDaMochila.ativa() ? "" : com.shatteredpixel.shatteredpixeldungeon.qudgeon.Ganchos.cargaNaMochila()), 8 );
 		txtTitle.hardlight( TITLE_COLOR );
 		txtTitle.maxWidth( (int)titleWidth - 2 );
 		txtTitle.setPos(
