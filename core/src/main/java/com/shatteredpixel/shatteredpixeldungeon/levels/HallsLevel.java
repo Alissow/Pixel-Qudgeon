@@ -65,8 +65,9 @@ public class HallsLevel extends RegularLevel {
 		
 		viewDistance = Math.min( 26 - Dungeon.depth, viewDistance );
 		
-		color1 = 0x801500;
-		color2 = 0xa68521;
+		//Pixel Qudgeon: filamentos ciano da Maré viva
+		color1 = 0x1fa0a0;
+		color2 = 0xa0fff0;
 	}
 
 	public static final String[] HALLS_TRACK_LIST
@@ -252,7 +253,8 @@ public class HallsLevel extends RegularLevel {
 		public FireParticle() {
 			super();
 			
-			color( 0xEE7722 );
+			//Pixel Qudgeon: reflexos no lago de metal líquido
+			color( 0xFFD040 );
 			lifespan = 1f;
 			
 			acc.set( 0, +80 );

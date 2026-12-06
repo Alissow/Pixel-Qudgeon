@@ -437,8 +437,8 @@ def piso_glifos(c, E, s, variante):
     # como num mapa de terminal; as marcas evitam a borda para a repetição não formar grade
     r = E['piso']
     c.ret(0, 0, 15, 15, E['chao'])
-    marcas = E.get('marcas', ('pedra', 'ponto', 'ponto', 'risco'))
-    n = (3, 4, 2)[variante % 3]
+    marcas = E.get('marcas', ('pedra', 'ponto', 'ponto', 'virgula'))
+    n = (2, 3, 2)[variante % 3]
     usados = []
     for k in range(n):
         for tent in range(8):
@@ -449,9 +449,9 @@ def piso_glifos(c, E, s, variante):
         usados.append((x, y))
         tipo = marcas[int(h(k, 9, s + 2) * len(marcas))]
         if tipo == 'pedra':
-            c.p(x, y, r[2]); c.p(x + 1, y, r[1]); c.p(x, y + 1, r[0]); c.p(x + 1, y + 1, r[0])
+            c.p(x, y, r[2]); c.p(x + 1, y, r[1]); c.p(x + 1, y + 1, r[0])
         elif tipo == 'ponto':
-            c.p(x, y, r[1])
+            c.p(x, y, r[0] if h(x, y, s + 3) < 0.5 else r[1])
         elif tipo == 'risco':
             for d in range(3):
                 c.p(x + d, y + (d == 1), r[0])

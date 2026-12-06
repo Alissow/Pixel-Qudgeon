@@ -71,8 +71,9 @@ import java.util.ArrayList;
 public class CityLevel extends RegularLevel {
 
 	{
-		color1 = 0x4b6636;
-		color2 = 0xf2f2f2;
+		//Pixel Qudgeon: hastes de carne com olhos
+		color1 = 0x7a2238;
+		color2 = 0xe86a7a;
 	}
 
 	public static final String[] CITY_TRACK_LIST
@@ -303,6 +304,8 @@ public class CityLevel extends RegularLevel {
 		public GreenFlameParticle(){
 			super();
 			acc.set( 0, -40 );
+			//Pixel Qudgeon: chama fria amarela nos pedestais
+			color( 0xF0D040 );
 		}
 
 	}
