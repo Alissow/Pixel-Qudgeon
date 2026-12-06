@@ -56,11 +56,16 @@ public class Ferimentos extends Buff {
 		public String nome(){
 			return Messages.get( Ferimentos.class, "local_" + name().toLowerCase() );
 		}
+
+		//com o artigo certo ("nas pernas", "na cabeça")
+		public String em(){
+			return Messages.get( Ferimentos.class, "em_" + name().toLowerCase() );
+		}
 	}
 
 	public static final int GRAVIDADE_MAX = 3;
 	//golpes abaixo desta fração da vida máxima não ferem
-	public static final float FRACAO_MINIMA = 0.08f;
+	public static final float FRACAO_MINIMA = 0.12f;
 
 	{
 		type = buffType.NEGATIVE;
@@ -104,9 +109,9 @@ public class Ferimentos extends Buff {
 				gravidade[i]--;
 				cura[i] = tempo( gravidade[i] );
 				if (gravidade[i] == 0) {
-					GLog.p( Messages.get( this, "sarou", l.nome() ) );
+					GLog.p( Messages.get( this, "sarou", l.em() ) );
 				} else {
-					GLog.i( Messages.get( this, "melhorou", l.nome(), nomeGravidade( gravidade[i] ) ) );
+					GLog.i( Messages.get( this, "melhorou", l.em(), nomeGravidade( gravidade[i] ) ) );
 				}
 				Dungeon.observe();
 			}
@@ -126,7 +131,7 @@ public class Ferimentos extends Buff {
 		if (dano <= 0 || !hero.isAlive()) return;
 		float frac = dano / (float) hero.HT;
 		if (frac < FRACAO_MINIMA) return;
-		float chance = Math.min( 0.6f, frac * 1.5f );
+		float chance = Math.min( 0.5f, frac * 1.2f );
 		if (Random.Float() < chance) {
 			ferir( hero, sortearLocal(), 1 );
 		}
@@ -150,9 +155,9 @@ public class Ferimentos extends Buff {
 		f.gravidade[i] = Math.min( GRAVIDADE_MAX, antes + niveis );
 		f.cura[i] = tempo( f.gravidade[i] );
 		if (f.gravidade[i] != antes) {
-			GLog.w( Messages.get( Ferimentos.class, "ferido", l.nome(), nomeGravidade( f.gravidade[i] ) ) );
+			GLog.w( Messages.get( Ferimentos.class, "ferido", l.em(), nomeGravidade( f.gravidade[i] ) ) );
 			if (hero.sprite != null) {
-				hero.sprite.showStatus( CharSprite.WARNING, Messages.get( Ferimentos.class, "status", l.nome() ) );
+				hero.sprite.showStatus( CharSprite.WARNING, Messages.get( Ferimentos.class, "status", l.em() ) );
 			}
 		}
 		BuffIndicator.refreshHero();
@@ -247,7 +252,7 @@ public class Ferimentos extends Buff {
 		for (Local l : Local.values()) {
 			int gr = gravidade( l );
 			if (gr <= 0) continue;
-			sb.append( "\n\n_" ).append( l.nome() ).append( " (" ).append( nomeGravidade( gr ) ).append( ")_: " );
+			sb.append( "\n\n_" ).append( Messages.capitalize( l.nome() ) ).append( " (" ).append( nomeGravidade( gr ) ).append( ")_: " );
 			sb.append( Messages.get( this, "efeito_" + l.name().toLowerCase(), efeito( l, gr ) ) );
 			sb.append( " " ).append( Messages.get( this, "turnos", Math.round( cura[l.ordinal()] ) ) );
 		}

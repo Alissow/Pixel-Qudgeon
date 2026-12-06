@@ -85,7 +85,8 @@ public class Carga extends Buff {
 	public static final float LIMITE_ESMAGADO = 1.5f;
 
 	{
-		type = buffType.NEGATIVE;
+		//NEUTRAL: buff permanente; NEGATIVE seria apagado por limpeza (poção, Clérigo, Monge)
+		type = buffType.NEUTRAL;
 		announced = false;
 	}
 

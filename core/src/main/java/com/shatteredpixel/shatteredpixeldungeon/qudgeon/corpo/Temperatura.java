@@ -60,7 +60,7 @@ import com.watabou.utils.PathFinder;
 //mostrada como graus (37 °C no zero). Números são palpites de Claude.
 public class Temperatura extends Buff {
 
-	public static final float TAXA = 0.08f;
+	public static final float TAXA = 0.15f;
 	public static final float CALOR = 40f, INSOLACAO = 70f, EXTREMO = 95f;
 
 	{
@@ -103,7 +103,7 @@ public class Temperatura extends Buff {
 			if (nevasca) a -= 60f;
 			if (level.water[hero.pos] && !hero.flying) a -= 15f;
 		}
-		if (hero.buff( Burning.class ) != null) a += 70f;
+		if (hero.buff( Burning.class ) != null) a += 90f;
 		if (hero.buff( Frost.class ) != null) a -= 70f;
 		else if (hero.buff( Chill.class ) != null) a -= 40f;
 		return Math.max( -100f, Math.min( 100f, a ) );
