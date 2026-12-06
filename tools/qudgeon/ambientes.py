@@ -275,9 +275,9 @@ ESTILOS['cavernas'] = dict(ESTILOS['base'],
     deco_parede='cogumelo', deco='estrutura', estatua='robo', porta='madeira', poco='pedra',
 )
 # minas da missão do ferreiro: mesma floresta, com outro brilho
-ESTILOS['cavernas_cristal'] = dict(ESTILOS['cavernas'], nome='cavernas_cristal',
+ESTILOS['cavernas_cristal'] = dict(ESTILOS['cavernas'], nome='cavernas_cristal', mina='cristal',
     brilho=rampa('#2a0a4a', '#5a1a96', '#9a3ad8', '#d07aff', '#f0c8ff', '#ffffff'))
-ESTILOS['cavernas_gnoll'] = dict(ESTILOS['cavernas'], nome='cavernas_gnoll',
+ESTILOS['cavernas_gnoll'] = dict(ESTILOS['cavernas'], nome='cavernas_gnoll', mina='pedregulho',
     brilho=rampa('#4a1a00', '#8a3a00', '#d06a10', '#ffa040', '#ffe0a0', '#ffffff'))
 
 # 4. Metrópole Anã: a cantaria dos anões, com latão, sendo tomada por carne: tumores nas juntas,
@@ -2092,8 +2092,12 @@ def gerar(E):
     piso_brasas(cel(EMBERS_ALT), E, S + 9, True)
     piso_especial(cel(FLOOR_SP), E, S + 10)
     piso_especial(cel(FLOOR_SP_ALT), E, S + 11, True)
-    piso_musgo(cel(MINE_DECO_HEAVY), E, S + 12)
-    piso_musgo(cel(MINE_DECO_HEAVY_ALT), E, S + 13, True)
+    if E.get('plano'):
+        piso_entulho(cel(MINE_DECO_HEAVY), E, S + 12)
+        piso_entulho(cel(MINE_DECO_HEAVY_ALT), E, S + 13, True)
+    else:
+        piso_musgo(cel(MINE_DECO_HEAVY), E, S + 12)
+        piso_musgo(cel(MINE_DECO_HEAVY_ALT), E, S + 13, True)
     escada(cel(ENTRANCE), E, S + 14, False)
     escada(cel(EXIT), E, S + 15, True)
     escada(cel(ENTRANCE_SP), E, S + 16, False, especial=True)
@@ -2222,7 +2226,132 @@ def gerar(E):
         for x in range(6, 9):
             c.p(x, 15, p[3])
         c.p(7, 14, p[4])
+    if E.get('mina'):
+        celulas_mina(img, E)
     return img
+
+
+# ---------------------------------------------------------------- minas da missão do ferreiro
+# Cristais (azul, verde, vermelho) e pedregulhos. Cada objeto é desenhado numa tela 16x19: as 3 linhas de cima
+# passam da célula e vão para o beiral da célula de cima (MINE_*_OVERHANG).
+
+CRISTAIS = {
+    'azul': rampa('#0a1f5a', '#1f4ec0', '#4a90f0', '#9ad0ff', '#e0f4ff'),
+    'verde': rampa('#0a3a18', '#1a8a34', '#4ad05a', '#a8f590', '#eaffe0'),
+    'vermelho': rampa('#4a0808', '#a82a0a', '#ec6a22', '#ffb060', '#fff0c8'),
+}
+
+
+def objeto_mina(E, tipo, var):
+    # devolve uma imagem 16x19 com o objeto sobre fundo transparente
+    img = Image.new('RGBA', (16, 19), (0, 0, 0, 0))
+
+    def p(x, y, c):
+        if 0 <= x < 16 and 0 <= y < 19:
+            img.putpixel((x, y), c)
+    if tipo in CRISTAIS:
+        r = CRISTAIS[tipo]
+        # prismas: (x do centro, altura, meia-largura)
+        prismas = [(8, 15, 2), (4, 9, 1), (12, 11, 1), (10, 6, 1)] if var == 0 else [(7, 13, 2), (11, 15, 1), (3, 7, 1), (13, 8, 1)]
+        for (cx, alt, mw) in prismas:
+            base = 17
+            topo = base - alt
+            for y in range(topo, base + 1):
+                larg = mw if y > topo + mw else max(0, y - topo)
+                for x in range(cx - larg, cx + larg + 1):
+                    if x < cx:
+                        c = r[3]
+                    elif x == cx:
+                        c = r[2] if y > topo + 1 else r[4]
+                    else:
+                        c = r[1]
+                    p(x, y, c)
+                p(cx - larg - 1, y, r[0])
+                p(cx + larg + 1, y, r[0])
+            p(cx, topo - 1, r[0])
+        # brilho nas faces
+        for (cx, alt, mw) in prismas[:2]:
+            p(cx - 1, 17 - alt + 4, r[4])
+        for x in range(2, 15):
+            if img.getpixel((x, 17))[3]:
+                p(x, 18, r[0])
+        return img
+    # pedregulho: monte de pedras chapadas com rachaduras
+    pr = E['parede']
+    pedras_ = [[(8, 12, 6.5, 5.5), (4, 15, 3.5, 2.5)], [(7, 13, 6, 5), (12, 15, 3, 2.2)], [(8, 11, 5.5, 6), (3, 15, 2.5, 2)]][var]
+    for (cx, cy, rx, ry) in pedras_:
+        for y in range(19):
+            for x in range(16):
+                d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+                if d < 1.0:
+                    c = pr[4] if (y < cy - ry * 0.35 and x < cx + rx * 0.3) else (pr[3] if x < cx + rx * 0.45 else pr[2])
+                    if d > 0.78 and y > cy:
+                        c = pr[1]
+                    p(x, y, c)
+                elif d < 1.3 and img.getpixel((x, y))[3] == 0:
+                    p(x, y, pr[0])
+    cx, cy = pedras_[0][0], pedras_[0][1]
+    for k in range(4):
+        p(cx - 1 + k, cy - 1 + (k % 2), pr[1])
+    p(cx + 2, cy + 2, pr[1]); p(cx + 3, cy + 3, pr[1])
+    return img
+
+
+def celulas_mina(img, E):
+    if E['mina'] == 'cristal':
+        flat = [('azul', 0), ('verde', 0), ('vermelho', 0)]
+        raised = [('azul', 0), ('azul', 1), ('verde', 0), ('verde', 1), ('vermelho', 0), ('vermelho', 1)]
+        beiral = [('azul', 0), ('verde', 0), ('vermelho', 0)]
+    else:
+        flat = raised = beiral = [('pedra', 0), ('pedra', 1), ('pedra', 2)]
+    S = 1500
+
+    def com_chao(i, obj, s):
+        c = Cel(img, i)
+        c.limpar()
+        piso_base(c, E, s, 0)
+        for y in range(16):
+            for x in range(16):
+                px = obj.getpixel((x, y + 3))
+                if px[3]:
+                    c.p(x, y, px)
+    for k, (t, v) in enumerate(flat):
+        com_chao(FLAT_OTHER + 12 + k, objeto_mina(E, t, v), S + k)
+    for k, (t, v) in enumerate(raised):
+        com_chao(RAISED_OTHER + 12 + k, objeto_mina(E, t, v), S + 10 + k)
+    for k, (t, v) in enumerate(beiral):
+        c = Cel(img, OTHER_OVERHANG + 12 + k)
+        c.limpar()
+        obj = objeto_mina(E, t, v)
+        for y in range(3):
+            for x in range(16):
+                px = obj.getpixel((x, y))
+                if px[3]:
+                    c.p(x, 13 + y, px)
+
+
+def mina_features(img):
+    # terrain_features.png 210..215 cristais (azul 1/2, verde 1/2, vermelho 1/2) e 216..218 pedregulhos
+    usar(ESTILOS['cavernas'])
+    itens = [('azul', 0), ('azul', 1), ('verde', 0), ('verde', 1), ('vermelho', 0), ('vermelho', 1)]
+    for k, (t, v) in enumerate(itens):
+        c = Cel(img, 210 + k, sem_piso=True)
+        c.limpar()
+        obj = objeto_mina(ESTILOS['cavernas_cristal'], t, v)
+        for y in range(16):
+            for x in range(16):
+                px = obj.getpixel((x, y + 3))
+                if px[3]:
+                    c.p(x, y, px)
+    for k in range(3):
+        c = Cel(img, 216 + k, sem_piso=True)
+        c.limpar()
+        obj = objeto_mina(ESTILOS['cavernas_gnoll'], 'pedra', k)
+        for y in range(16):
+            for x in range(16):
+                px = obj.getpixel((x, y + 3))
+                if px[3]:
+                    c.p(x, y, px)
 
 
 def beiral_porta(c, E, s, estado):
@@ -2346,6 +2475,8 @@ def main():
             features_linha(E, img, fimg, regiao)
             if regiao == 0:
                 brasas_features(E, fimg)
+            if regiao == 2:
+                mina_features(fimg)
             fimg.save(feat_path)
         print('gravado', n)
 
