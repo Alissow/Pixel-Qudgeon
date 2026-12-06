@@ -399,7 +399,8 @@ public abstract class Enxerto extends Buff {
 		int dano = Math.max( 1, hero.HT / 4 );
 		GLog.n( Messages.get( Enxerto.class, "arrancou", e.name() ) );
 		e.detach();
-		hero.damage( dano, CargaQuimerica.class );
+		//uma instância, não a classe: a fonte precisa ser um Hero.Doom para a morte contar
+		hero.damage( dano, new CargaQuimerica() );
 		if (hero.sprite != null) {
 			Splash.at( hero.sprite.center(), 0xCC3322, 12 );
 		}

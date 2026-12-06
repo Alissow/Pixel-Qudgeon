@@ -24,6 +24,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens;
 
+import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.moradores.Moradores;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
@@ -69,6 +70,8 @@ public class FragmentoDeMemoria extends Item {
 	@Override
 	public boolean doPickUp( Hero hero, int pos ) {
 		Abrigo.Copia.fragmentos += quantity;
+		//não passa pela mochila: marca no catálogo do diário aqui
+		Catalog.setSeen( FragmentoDeMemoria.class );
 
 		GameScene.pickUp( this, pos );
 		hero.sprite.showStatus( COR, Messages.get( this, "status", quantity ) );

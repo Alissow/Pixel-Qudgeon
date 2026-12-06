@@ -135,7 +135,7 @@ public class MutacaoIndicator extends Tag {
 			if (visible && !antes) flash();
 		}
 
-		//pisca enquanto houver pontos para gastar em alguma mutação que ainda pode evoluir
+		//pisca enquanto houver pontos para gastar: evoluir uma mutação ou despertar uma nova
 		if (visible && temEvolucao( hero )) {
 			tempo += Game.elapsed;
 			icone.brightness( 1f + 0.6f * (float)Math.abs( Math.sin( tempo * StatusPane.FLASH_RATE / 2f ) ) );
@@ -148,7 +148,8 @@ public class MutacaoIndicator extends Tag {
 		for (Mutacao m : Mutacao.instancias( hero )) {
 			if (m.podeEvoluir( hero )) return true;
 		}
-		return false;
+		//pontos que já dão para despertar uma mutação nova
+		return PontosDeMutacao.podeDespertar( hero );
 	}
 
 	@Override

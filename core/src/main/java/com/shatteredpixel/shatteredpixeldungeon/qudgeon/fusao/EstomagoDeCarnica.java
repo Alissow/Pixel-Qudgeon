@@ -24,6 +24,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
@@ -88,8 +89,13 @@ public class EstomagoDeCarnica extends Enxerto {
 		if (hero == null || !hero.isAlive() || Dungeon.level == null) return;
 		int n = nivel( hero, EstomagoDeCarnica.class );
 		if (n == 0 || !Dungeon.level.heroFOV[mob.pos]) return;
+		//máquina, pedra e fogo não têm carne
+		if (mob.properties().contains( Char.Property.INORGANIC )) return;
+		float sacia = saciedade( n );
+		//o desafio de dieta do Shattered corta a comida para 1/3; a carniça também
+		if (Dungeon.isChallenged( Challenges.NO_FOOD )) sacia /= 3f;
 		Hunger h = hero.buff( Hunger.class );
-		if (h != null) h.satisfy( saciedade( n ) );
+		if (h != null) h.satisfy( sacia );
 	}
 
 	@Override
