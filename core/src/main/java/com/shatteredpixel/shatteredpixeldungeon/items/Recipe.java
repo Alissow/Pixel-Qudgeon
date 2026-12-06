@@ -57,6 +57,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.spells.UnstableSpell;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.WildEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Ganchos;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.watabou.utils.Reflection;
@@ -248,6 +249,13 @@ public abstract class Recipe {
 				if (recipe.testIngredients(ingredients)){
 					result.add(recipe);
 				}
+			}
+		}
+
+		//Pixel Qudgeon: receitas com sucata e amostras
+		for (Recipe recipe : Ganchos.receitas(ingredients.size())){
+			if (recipe.testIngredients(ingredients)){
+				result.add(recipe);
 			}
 		}
 		

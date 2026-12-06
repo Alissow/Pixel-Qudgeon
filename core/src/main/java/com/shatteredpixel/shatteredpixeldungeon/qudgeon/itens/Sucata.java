@@ -24,6 +24,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens;
 
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Integracao;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.moradores.Moradores;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.SonsQudgeon;
@@ -143,20 +145,25 @@ public class Sucata extends Item {
 		int nivel = Math.max( 0, item.level() );
 		if (item instanceof MeleeWeapon) {
 			MeleeWeapon w = (MeleeWeapon) item;
-			return w.tier + nivel + (w.enchantment != null ? 2 : 0) + Mods.reembolso( w );
+			return w.tier + nivel + (encantada( w ) ? 2 : 0) + Mods.reembolso( w );
 		}
 		if (item instanceof MissileWeapon && Mods.aceita( item )) {
 			//um jogo completo de armas de arremesso rende como uma arma do mesmo tier
 			MissileWeapon w = (MissileWeapon) item;
-			int base = w.tier + nivel + (w.enchantment != null ? 2 : 0);
+			int base = w.tier + nivel + (encantada( w ) ? 2 : 0);
 			return Math.max( 1, Math.round( base * w.quantity() / (float) w.defaultQuantity() ) )
 					+ Mods.reembolso( w );
 		}
 		if (item instanceof Armor) {
 			Armor a = (Armor) item;
-			return a.tier + nivel + (a.glyph != null ? 2 : 0) + Mods.reembolso( a );
+			return a.tier + nivel + (a.glyph != null && !a.glyph.curse() ? 2 : 0) + Mods.reembolso( a );
 		}
 		return 0;
+	}
+
+	//maldição também fica no campo do encantamento, mas não rende peças boas
+	private static boolean encantada( Weapon w ){
+		return w.enchantment != null && !w.enchantment.curse();
 	}
 
 	public static void desmontar( Hero hero, Item item ){
@@ -177,9 +184,10 @@ public class Sucata extends Item {
 		updateQuickslot();
 	}
 
-	//inimigos às vezes deixam sucata; robôs e golens sempre
+	//inimigos às vezes deixam sucata; robôs e golens sempre.
+	//Segue a regra do espólio do Shattered: nada de bicho sem experiência nem de herói muito acima dele.
 	public static void talvezSoltar( Mob mob ){
-		if (Dungeon.hero == null) return;
+		if (!Integracao.deixaEspolio( mob ) && !(mob instanceof DM300)) return;
 		int qtd = 0;
 		if (mob instanceof DM100 || mob instanceof DM200 || mob instanceof Golem) {
 			qtd = Random.NormalIntRange( 2, 4 );
@@ -218,8 +226,15 @@ public class Sucata extends Item {
 		return true;
 	}
 
+	//3 de ouro cada: na loja (5x o valor, mais caro em andares fundos) um monte de 4 sai por volta de uma ração
 	@Override
 	public int value() {
-		return 5 * quantity;
+		return 3 * quantity;
+	}
+
+	//na panela de alquimia, cada peça vale 1 de energia
+	@Override
+	public int energyVal() {
+		return quantity;
 	}
 }

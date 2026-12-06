@@ -40,6 +40,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWea
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Ganchos;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ItemButton;
@@ -283,6 +284,10 @@ public class WndBlacksmith extends Window {
 						Buff.affect(Dungeon.hero, MissileWeapon.UpgradedSetTracker.class)
 								.levelThresholds.put(((MissileWeapon) second).setID, Integer.MAX_VALUE);
 					}
+
+					//Pixel Qudgeon: os mods de sucata do item fundido passam para o que fica
+					//(os que não cabem voltam como sucata)
+					Ganchos.herdarMods( second, first );
 
 					//preserves enchant/glyphs if present
 					if (first instanceof Weapon && ((Weapon) first).hasGoodEnchant()){

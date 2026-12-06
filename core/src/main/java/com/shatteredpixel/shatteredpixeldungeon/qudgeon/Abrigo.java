@@ -24,6 +24,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
@@ -55,6 +56,8 @@ public class Abrigo {
 	public static final int BONUS_VITORIA       = 30;
 	//chance de um inimigo que ainda dá experiência soltar um fragmento
 	public static final float CHANCE_FRAGMENTO  = 0.10f;
+	//fração a mais de fragmentos por desafio ativo na cópia
+	public static final float BONUS_POR_DESAFIO = 0.10f;
 
 	private static boolean carregado = false;
 
@@ -331,6 +334,11 @@ public class Abrigo {
 				if (Mutacao.exemplo( m ).tipo() != Mutacao.Tipo.DEFEITO) r.mutacoes.add( m );
 			}
 			CamaraDeEnxerto.registrarCorpo( Dungeon.hero );
+			//desafios do Shattered valem para o Abrigo: cada um ativo rende 10% a mais (palpite de Claude)
+			int desafios = Challenges.activeChallenges();
+			if (desafios > 0) {
+				r.bonus += Math.round( (r.coletados + r.bonus) * BONUS_POR_DESAFIO * desafios );
+			}
 			//favor de Eco e o Amuleto que uma vitória traz para o Abrigo
 			r.bonus += Moradores.bonusDeFragmentos( r.coletados + r.bonus );
 			Moradores.fimDaCopia( vitoria );

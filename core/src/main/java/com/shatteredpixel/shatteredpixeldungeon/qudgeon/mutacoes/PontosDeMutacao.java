@@ -24,6 +24,15 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.mutacoes;
 
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.SeivaMutagenica;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.watabou.noosa.Image;
+
+import java.util.ArrayList;
+
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -57,6 +66,52 @@ public class PontosDeMutacao extends Buff {
 		PontosDeMutacao p = Buff.affect( hero, PontosDeMutacao.class );
 		p.pontos = Math.max( 0, p.pontos - n );
 		MutacaoIndicator.atualizar();
+	}
+
+	// ---- despertar uma mutação nova ----
+
+	//Como no Qud: além de evoluir as mutações que já tem, a cópia pode gastar pontos para
+	//despertar uma mutação nova, escolhida entre três que o corpo ainda não tem.
+	//Assim os níveis do herói alimentam o genoma mesmo sem achar Seiva. Número de Claude, palpite.
+	public static final int CUSTO_DESPERTAR = 4;
+	public static final int OPCOES_DESPERTAR = 3;
+
+	public static boolean podeDespertar( Hero hero ){
+		return pontos( hero ) >= CUSTO_DESPERTAR && !Mutacao.disponiveis( hero ).isEmpty();
+	}
+
+	//mostra as opções; os pontos só saem quando o jogador escolhe uma (voltar não gasta nada)
+	public static void despertar( final Hero hero ){
+		if (!podeDespertar( hero )) return;
+		final ArrayList<Class<? extends Mutacao>> opcoes = Mutacao.sortear( hero, OPCOES_DESPERTAR );
+		String[] nomes = new String[opcoes.size()];
+		StringBuilder texto = new StringBuilder( Messages.get( PontosDeMutacao.class, "despertar_texto", CUSTO_DESPERTAR ) );
+		for (int i = 0; i < opcoes.size(); i++) {
+			Mutacao m = Mutacao.exemplo( opcoes.get( i ) );
+			nomes[i] = m.name();
+			texto.append( "\n\n_" ).append( m.name() ).append( "_ (" ).append( m.tipo().nome() );
+			if (m.ativa()) texto.append( ", " ).append( Messages.get( SeivaMutagenica.class, "poder" ) );
+			texto.append( "): " ).append( Mutacao.resumo( opcoes.get( i ) ) );
+		}
+		GameScene.show( new WndOptions( new ItemSprite( ItemSpriteSheet.GENOMA ),
+				Messages.get( PontosDeMutacao.class, "despertar_titulo" ), texto.toString(), nomes ) {
+			@Override
+			protected void onSelect( int index ) {
+				if (!podeDespertar( hero ) || hero.buff( opcoes.get( index ) ) != null) return;
+				gastar( hero, CUSTO_DESPERTAR );
+				Mutacao.ganhar( hero, opcoes.get( index ) );
+			}
+
+			@Override
+			protected boolean hasIcon( int index ) {
+				return true;
+			}
+
+			@Override
+			protected Image getIcon( int index ) {
+				return Mutacao.icone( opcoes.get( index ) );
+			}
+		} );
 	}
 
 	//chamado quando o herói sobe de nível

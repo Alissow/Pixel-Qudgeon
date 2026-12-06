@@ -50,6 +50,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWea
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.TippedDart;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Ganchos;
 import com.shatteredpixel.shatteredpixeldungeon.levels.MiningLevel;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
@@ -265,6 +266,9 @@ public class ScrollOfTransmutation extends InventoryScroll {
 			//also extra missile weapon properties
 			((MissileWeapon) n).damage(100 - ((MissileWeapon)w).durabilityLeft());
 		}
+
+		//Pixel Qudgeon: os mods de sucata passam para a arma nova, como o encantamento
+		Ganchos.herdarMods(w, n);
 		
 		return n;
 		
@@ -351,6 +355,8 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		n.resinBonus = w.resinBonus;
 
 		n.curCharges =  w.curCharges;
+		//Pixel Qudgeon: os mods de sucata passam para a varinha nova (antes de contar as cargas)
+		Ganchos.herdarMods(w, n);
 		n.updateLevel();
 		
 		return n;
