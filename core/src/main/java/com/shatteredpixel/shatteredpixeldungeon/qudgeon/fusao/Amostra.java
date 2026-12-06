@@ -24,6 +24,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao;
 
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Integracao;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.moradores.Moradores;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -140,7 +141,8 @@ public class Amostra extends Item {
 
 	//quando um bicho vivo morre, às vezes deixa uma amostra
 	public static void talvezSoltar( Mob mob ){
-		if (Dungeon.hero == null || mob.EXP <= 0) return;
+		//mesma regra do espólio do Shattered: bicho que vale experiência e herói não muito acima dele
+		if (!Integracao.deixaEspolio( mob )) return;
 		Class<? extends Enxerto> e = Enxerto.doBicho( mob.getClass() );
 		//tecido de chefe não cai ao acaso: QuimerasDosChefes solta sempre, na morte dele
 		if (e == null || Enxerto.exemplo( e ).raro()) return;

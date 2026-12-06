@@ -85,10 +85,15 @@ import com.shatteredpixel.shatteredpixeldungeon.qudgeon.chefes.EnxertoDeChefe;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.chefes.QuimerasDosChefes;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.Recipe;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.alquimia.ReceitasQudgeon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 
 //Pontos de entrada do conteúdo do Pixel Qudgeon no código do Shattered.
 //Cada arquivo do jogo base chama só uma linha daqui, para os merges com o Shattered ficarem simples.
@@ -319,5 +324,49 @@ public class Ganchos {
 	//depois de criar os bichos de um andar comum (RegularLevel.createMobs)
 	public static void bichosCriados( RegularLevel level ){
 		CubaDeEnxerto.talvezColocar( level );
+	}
+
+	// ---- integração com sistemas do Shattered (qudgeon/Integracao) ----
+
+	//fator de força dos bichos novos na subida com o Amuleto (AscensionChallenge)
+	public static void bichosNaSubida( HashMap<Class<? extends Mob>, Float> fatores ){
+		Integracao.bichosNaSubida( fatores );
+	}
+
+	//entradas do bestiário (Bestiary)
+	public static Class<?>[] bichosDoBestiario(){
+		return Integracao.bichosDoBestiario();
+	}
+
+	public static Class<?>[] neutrosDoBestiario(){
+		return Integracao.neutrosDoBestiario();
+	}
+
+	public static Class<?>[] aliadosDoBestiario(){
+		return Integracao.aliadosDoBestiario();
+	}
+
+	//entradas do catálogo de itens (Catalog)
+	public static Class<?>[] consumiveisDoCatalogo(){
+		return Integracao.consumiveisDoCatalogo();
+	}
+
+	public static Class<?>[] equipamentosDoCatalogo(){
+		return Integracao.equipamentosDoCatalogo();
+	}
+
+	//itens a mais no estoque de uma loja (ShopRoom.generateItems)
+	public static void estoqueDaLoja( ArrayList<Item> itens ){
+		Integracao.estoqueDaLoja( itens );
+	}
+
+	//receitas de alquimia do fork para esta quantidade de pilhas na panela (Recipe.findRecipes)
+	public static List<Recipe> receitas( int pilhas ){
+		return ReceitasQudgeon.receitas( pilhas );
+	}
+
+	//um item vai substituir outro (transmutação, reforja do ferreiro, imbuir o cajado): os mods passam
+	public static void herdarMods( Item de, Item para ){
+		Integracao.herdarMods( de, para );
 	}
 }

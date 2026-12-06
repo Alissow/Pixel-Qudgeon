@@ -24,6 +24,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao;
 
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -36,7 +37,8 @@ import com.watabou.utils.Random;
 
 //Acompanha o corpo enxertado: no estado Caótico a regeneração cai, e na Rejeição
 //o corpo tenta expelir o enxerto mais novo de tempos em tempos.
-public class CargaQuimerica extends Buff {
+//Morrer da rejeição (ou de arrancar um enxerto) conta como morte: credita os fragmentos e entra no ranking.
+public class CargaQuimerica extends Buff implements Hero.Doom {
 
 	public static final int INTERVALO_REJEICAO = 50;
 
@@ -98,6 +100,13 @@ public class CargaQuimerica extends Buff {
 	@Override
 	public int icon() {
 		return BuffIndicator.NONE;
+	}
+
+	//dano que não vem de golpe só encerra a cópia (Dungeon.fail) se a fonte for um Hero.Doom
+	@Override
+	public void onDeath() {
+		Dungeon.fail( this );
+		GLog.n( Messages.get( this, "ondeath" ) );
 	}
 
 	private static final String CONTADOR = "contador";
