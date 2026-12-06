@@ -45,19 +45,19 @@ public class ReceitasQudgeon {
 
 	public static final int SUCATA_POR_METAL   = 3;
 	public static final int METAL_POR_FUNDICAO = 15;
-	public static final int SUCATA_POR_BOMBA   = 3;
+	public static final int SUCATA_POR_BOMBA   = 2;
 	public static final int AMOSTRAS_POR_SEIVA = 3;
 
-	private static final List<Recipe> UM = Collections.<Recipe>singletonList( new FundirSucata() );
-	private static final List<Recipe> DOIS = Collections.<Recipe>singletonList( new BombaDeSucata() );
+	//cada casa da panela recebe uma unidade de sucata (AlchemyScene só põe a pilha inteira para
+	//metal líquido e armas de arremesso), então as receitas de sucata ocupam as três casas
+	private static final List<Recipe> TRES = Arrays.<Recipe>asList( new FundirSucata(), new BombaDeSucata() );
 	//as amostras podem vir de bichos diferentes: de uma a três pilhas na panela
 	private static final List<Recipe> QUALQUER = Collections.<Recipe>singletonList( new SeivaDeAmostras() );
 
 	//receitas que servem para esta quantidade de pilhas na panela (Recipe.findRecipes)
 	public static List<Recipe> receitas( int pilhas ){
 		ArrayList<Recipe> lista = new ArrayList<>( QUALQUER );
-		if (pilhas == 1) lista.addAll( UM );
-		if (pilhas == 2) lista.addAll( DOIS );
+		if (pilhas == 3) lista.addAll( TRES );
 		return lista;
 	}
 
@@ -72,7 +72,7 @@ public class ReceitasQudgeon {
 		}
 	}
 
-	//uma bomba recheada com 3 sucata vira bomba de estilhaços (sem precisar do fragmento de metal do ferreiro)
+	//uma bomba recheada com 2 sucata vira bomba de estilhaços (sem precisar do fragmento de metal do ferreiro)
 	public static class BombaDeSucata extends Recipe.SimpleRecipe {
 		{
 			inputs = new Class[]{ Bomb.class, Sucata.class };

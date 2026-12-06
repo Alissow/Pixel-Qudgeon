@@ -33,7 +33,9 @@ public class Tremores extends Mutacao {
 	public static final float FATOR = 0.85f;
 
 	{
-		type = buffType.NEGATIVE;
+		//neutro, não negativo: limpeza (poção, talento, magias do Clérigo, meditação do Monge) só tira
+		//efeitos passageiros; um defeito é parte do genoma e não pode sumir nem ser barrado assim
+		type = buffType.NEUTRAL;
 	}
 
 	@Override public Tipo tipo() { return Tipo.DEFEITO; }
