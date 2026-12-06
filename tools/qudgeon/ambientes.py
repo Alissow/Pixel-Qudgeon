@@ -175,6 +175,8 @@ OTHER_OVERHANG = xy(9, 15)
 # ---------------------------------------------------------------- estilos
 # Cada região define rampas (escuro -> claro) e escolhas de desenho. Os nomes das chaves:
 #   piso, piso_junta  laje do chão        parede  face das paredes      borda  topo/beiral (contorno primeiro)
+#   laje              lajes_planas: junta, base, base alternada, aresta, marca, marca clara
+#   topo              miolo do topo das paredes (era preto): [0] pedrinhas, [1] cor chapada
 #   musgo, grama      chão com musgo      metal   portas, grades        ferrugem  manchas e escorridos
 #   brilho            seiva/luz da região agua    água (fundo -> espuma) madeira   estantes, barricadas
 #   livros            lombadas            pedra   estátuas, pedestal    brasa      chão queimado
@@ -229,7 +231,8 @@ ESTILOS['esgoto'] = dict(ESTILOS['base'],
     madeira=rampa('#1a0f08', '#3a2212', '#6a3e1c', '#9a6228', '#c88a3c', '#f0b860'),
     metal=rampa('#0e1114', '#22303a', '#3e5664', '#6a8a98', '#a8c4cc', '#e8f4f4'),
     pedra=rampa('#0f1a1c', '#1f3a3a', '#3a6460', '#5f9488', '#94c8b4', '#d0f0e0'),
-    padrao_parede='pedra_bruta', padrao_piso='glifos',
+    laje=rampa('#1e2a2c', '#2e4042', '#33474a', '#40585a', '#5f7e7c', '#a0c0b8'),
+    padrao_parede='pedra_bruta', padrao_piso='lajes_planas',
     deco_parede='bueiro', porta='madeira', barril='madeira', estatua='idolo', poco='pedra',
 )
 
@@ -252,7 +255,8 @@ ESTILOS['prisao'] = dict(ESTILOS['base'],
     metal=rampa('#0e1014', '#262c36', '#46505e', '#7a8898', '#b8c4d0', '#f0f4f8'),
     pedra=rampa('#1a1218', '#3a2a34', '#5e4654', '#8e6e7e', '#c4a2b0', '#f4dce4'),
     madeira=rampa('#1a120c', '#36261a', '#5a4028', '#86603a', '#b48650', '#e0b070'),
-    padrao_parede='blocos', padrao_piso='glifos', canos=False, crosta=True,
+    laje=rampa('#2e242b', '#43363e', '#4a3c45', '#5a4a54', '#8a7482', '#d8c0c8'),
+    padrao_parede='blocos', padrao_piso='lajes_planas', canos=False, crosta=True,
     marcas=('cristal', 'ponto', 'ponto', 'pedra'),
     deco_parede='cristal', deco='gaiola', estatua='robo',
 )
@@ -276,7 +280,8 @@ ESTILOS['cavernas'] = dict(ESTILOS['base'],
     madeira=rampa('#1a0f08', '#3a2212', '#6a3e1c', '#9a6228', '#c88a3c', '#f0b860'),
     metal=rampa('#0e0c12', '#26222e', '#46404e', '#7a7084', '#b4aabc', '#f0eaf4'),
     pedra=rampa('#140e18', '#2e2238', '#4e3e5c', '#7a6488', '#ae96bc', '#e4d4f0'),
-    padrao_parede='rocha', padrao_piso='glifos', borda_aspera=True,
+    laje=rampa('#2a1f18', '#3d2e24', '#443328', '#544032', '#7a6048', '#e0b040'),
+    padrao_parede='rocha', padrao_piso='lajes_planas', borda_aspera=True,
     marcas=('esporo', 'ponto', 'virgula', 'pedra'), mato_ponta='chapeu',
     deco_parede='cogumelo', deco='estrutura', estatua='robo', porta='madeira', poco='pedra',
 )
@@ -487,26 +492,37 @@ def piso_glifos(c, E, s, variante):
 
 
 def lajes_planas(c, E, s, variante):
-    # lajes grandes de cor chapada: junta um tom abaixo, aresta clara em cima e à esquerda, poucas marcas
-    r = E['piso']
+    # lajes grandes de cor chapada (escolha do Alisson): junta um tom abaixo, aresta um tom acima em cima e à
+    # esquerda, poucas marcas. Rampa laje: junta, base, base alternada, aresta, marca, marca clara.
+    r = E['laje']
     if variante == 1:
         lajes = [(0, 0, 14, 6), (0, 8, 6, 14), (8, 8, 14, 14)]
     else:
         lajes = [(0, 0, 6, 6), (8, 0, 14, 6), (0, 8, 6, 14), (8, 8, 14, 14)]
-    c.ret(0, 0, 15, 15, E['piso_junta'])
+    c.ret(0, 0, 15, 15, r[0])
     for k, (x0, y0, x1, y1) in enumerate(lajes):
-        c.ret(x0, y0, x1, y1, E['chao'] if h(k, variante, s) < 0.6 else r[1])
+        c.ret(x0, y0, x1, y1, r[1] if h(k, variante, s) < 0.6 else r[2])
         for x in range(x0, x1 + 1):
-            c.p(x, y0, r[2])
+            c.p(x, y0, r[3])
         for y in range(y0, y1 + 1):
-            c.p(x0, y, r[2])
+            c.p(x0, y, r[3])
         if h(k, 2, s) < 0.3:
-            c.p(x1, y1, E['piso_junta'])
+            c.p(x1, y1, r[0])
+    marcas = E.get('marcas', ('pedra', 'ponto', 'ponto', 'virgula'))
     for k in range(2 + variante % 2):
         x, y = 2 + int(h(k, 1, s + 7) * 11), 2 + int(h(k, 2, s + 7) * 11)
-        c.p(x, y, r[0])
-        if h(k, 3, s) < 0.5:
-            c.p(x + 1, y, r[3])
+        tipo = marcas[int(h(k, 9, s + 2) * len(marcas))]
+        if tipo == 'pedra':
+            c.p(x, y, r[4]); c.p(x + 1, y, r[3]); c.p(x + 1, y + 1, r[0])
+        elif tipo == 'virgula':
+            c.p(x, y, r[0]); c.p(x - 1, y + 1, r[0])
+        elif tipo == 'cristal':
+            c.p(x, y, r[5]); c.p(x - 1, y, r[4]); c.p(x + 1, y, r[4]); c.p(x, y - 1, r[4]); c.p(x, y + 1, r[3])
+        elif tipo == 'esporo':
+            b = E['brilho']
+            c.p(x, y, b[3]); c.p(x + 2, y + 1, b[2])
+        else:
+            c.p(x, y, r[0])
     if variante == 2:
         x, y = 5 + int(h(s, 3) * 5), 6 + int(h(s, 4) * 4)
         fg = E.get('fungos', E['brilho'])
@@ -836,6 +852,8 @@ def borda_agua(c, E, s, flags):
                     c.p(x, y, a[5] if h(x, y, s + 9) < 0.55 else E['brilho'][0])
                 elif E['padrao_piso'] == 'glifos':
                     c.p(x, y, E['chao'] if h(x, y, s + 3) > 0.06 else piso[1])
+                elif E['padrao_piso'] == 'lajes_planas':
+                    c.p(x, y, E['laje'][1] if h(x, y, s + 3) > 0.06 else E['laje'][0])
                 else:
                     c.p(x, y, tom(piso, v, x, y))
             elif chao(x, y - 1) and (flags & 1 or not chao(x, y - 2)):
