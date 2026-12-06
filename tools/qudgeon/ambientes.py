@@ -204,16 +204,20 @@ ESTILOS['base'] = dict(
 )
 
 # Direção B, "Pedra e Micélio" (escolhida pelo Alisson), no modo chapado que pende para o lado Qud:
-# chão quase preto com poucas marcas, cores fortes, poucos tons por material e sem pontilhado.
+# poucas marcas no chão, cores fortes, poucos tons por material e sem pontilhado.
+# Leitura no celular (pedido do Alisson, "escuro e confuso"): o chão fica num tom médio e pouco saturado, bem acima
+# do preto de fora; o miolo do topo das paredes ganha uma cor escura da região (chave topo) em vez de preto; paredes
+# e bichos ficam mais claros e mais saturados que o chão.
 # Cada região é mais estranha que a anterior: pedra e fungos, salinas de cristal, floresta de fungos,
 # cantaria tomada por carne e olhos, e no fundo as paredes vivas da Maré.
 
 # 1. Esgoto: galerias de pedra verde-azulada tomadas pelo Coro do Micélio; fungos magenta e brilho ciano.
 ESTILOS['esgoto'] = dict(ESTILOS['base'],
     nome='esgoto', plano=True,
-    chao=hexa('#0a0c0f'),
-    piso=rampa('#22343c', '#36545e', '#4a6e78', '#86a8a8', '#86a8a8', '#c0d8d0'),
-    piso_junta=hexa('#06080a'),
+    chao=hexa('#2e3f42'),
+    piso=rampa('#1c2729', '#243235', '#4c6466', '#6c8888', '#86a8a8', '#c0d8d0'),
+    piso_junta=hexa('#1c2729'),
+    topo=rampa('#0f1d1e', '#162b2b', '#1d3a38', '#2f7466', '#4fa588', '#86d4a8'),
     parede=rampa('#0f2426', '#1d4743', '#1d4743', '#2f7466', '#4fa588', '#86d4a8'),
     borda=rampa('#060a0b', '#1d4743', '#2f7466', '#4fa588', '#86d4a8', '#c4f5cc'),
     musgo=rampa('#0f2a22', '#1a4a36', '#2c7a4c', '#4cb05e', '#8ae07a'),
@@ -233,9 +237,10 @@ ESTILOS['esgoto'] = dict(ESTILOS['base'],
 # magenta brotando das paredes, juncos de sal no chão e salmoura verde.
 ESTILOS['prisao'] = dict(ESTILOS['base'],
     nome='prisao', plano=True,
-    chao=hexa('#0c0a0d'),
-    piso=rampa('#2a2228', '#4a3a44', '#8a7080', '#d8c0c8', '#d8c0c8', '#ffffff'),
-    piso_junta=hexa('#060506'),
+    chao=hexa('#43363e'),
+    piso=rampa('#2a2128', '#342831', '#6a5664', '#9a8490', '#d8c0c8', '#ffffff'),
+    piso_junta=hexa('#2a2128'),
+    topo=rampa('#160d12', '#22141c', '#2e1c26', '#8a6474', '#c49aa8', '#f4dce2'),
     parede=rampa('#24161e', '#4e3644', '#4e3644', '#8a6474', '#c49aa8', '#f4dce2'),
     borda=rampa('#0c080a', '#4e3644', '#8a6474', '#c49aa8', '#f0d4dc', '#ffffff'),
     musgo=rampa('#3a3038', '#7a6a74', '#c0b0b8', '#f0e8ec', '#ffffff'),
@@ -256,9 +261,10 @@ ESTILOS['prisao'] = dict(ESTILOS['base'],
 # laranja, esporos amarelo-esverdeados no chão e água roxa.
 ESTILOS['cavernas'] = dict(ESTILOS['base'],
     nome='cavernas', plano=True,
-    chao=hexa('#0b090c'),
-    piso=rampa('#2a2010', '#4a3818', '#8a6a2a', '#e0b040', '#e0b040', '#fff0a0'),
-    piso_junta=hexa('#060407'),
+    chao=hexa('#3b2d24'),
+    piso=rampa('#251b14', '#2e221a', '#5e4a38', '#7e6448', '#e0b040', '#fff0a0'),
+    piso_junta=hexa('#251b14'),
+    topo=rampa('#120c16', '#1e1526', '#2a1e36', '#56406a', '#86689c', '#c0a2d4'),
     parede=rampa('#160f1c', '#34243e', '#34243e', '#56406a', '#86689c', '#c0a2d4'),
     borda=rampa('#0a070c', '#34243e', '#56406a', '#86689c', '#c0a2d4', '#f0e0ff'),
     musgo=rampa('#1a2a0a', '#3a5a12', '#6a9a1a', '#a8e02a', '#e8ff8a'),
@@ -284,9 +290,10 @@ ESTILOS['cavernas_gnoll'] = dict(ESTILOS['cavernas'], nome='cavernas_gnoll', min
 # olhos abertos nas paredes, hastes com olhinhos no lugar do mato e água cor de vinho.
 ESTILOS['cidade'] = dict(ESTILOS['base'],
     nome='cidade', plano=True,
-    chao=hexa('#0c0a0c'),
-    piso=rampa('#0e0c10', '#16131a', '#1d1922', '#2a2531', '#2a2531', '#3e3748'),
-    piso_junta=hexa('#08060a'),
+    chao=hexa('#3c3038'),
+    piso=rampa('#1c1519', '#271e24', '#3c3038', '#45373f', '#5a4852', '#7a6470'),
+    piso_junta=hexa('#1c1519'),
+    topo=rampa('#0e0a10', '#1a1420', '#241c2c', '#5c5468', '#8c84a0', '#c8c0da'),
     parede=rampa('#1a1620', '#38323f', '#38323f', '#5c5468', '#8c84a0', '#c8c0da'),
     borda=rampa('#0c0804', '#4a3410', '#7a5a1a', '#b08a2a', '#e0c050', '#fff0a0'),
     musgo=rampa('#2a0a14', '#5a1a2a', '#9a2a44', '#e05070', '#ffa0b0'),
@@ -307,9 +314,10 @@ ESTILOS['cidade'] = dict(ESTILOS['base'],
 # amarelos acesos, olhos, filamentos de cromo e um lago de metal líquido.
 ESTILOS['saloes'] = dict(ESTILOS['base'],
     nome='saloes', plano=True,
-    chao=hexa('#08060a'),
-    piso=rampa('#120c18', '#1c1226', '#281a36', '#362248', '#362248', '#4a3060'),
-    piso_junta=hexa('#050308'),
+    chao=hexa('#382a46'),
+    piso=rampa('#1a1222', '#2a1f36', '#382a46', '#40304f', '#4c3a5e', '#6a5482'),
+    piso_junta=hexa('#2a1f36'),
+    topo=rampa('#0e0816', '#1a1028', '#24163a', '#4a2a70', '#7a4ab0', '#c08af0'),
     parede=rampa('#100a18', '#22143a', '#3a2260', '#4a2a70', '#7a4ab0', '#c08af0'),
     borda=rampa('#06040a', '#4a1a5a', '#8a2a8a', '#d04ac0', '#ff8ae0', '#ffe0ff'),
     musgo=rampa('#1a1a20', '#3a3a46', '#6a6a7a', '#a8a8b8', '#e8e8f0'),
@@ -392,6 +400,8 @@ def piso_base(c, E, s, variante=0):
             pass
     elif E['padrao_piso'] == 'glifos':
         piso_glifos(c, E, s + variante * 13, variante)
+    elif E['padrao_piso'] == 'lajes_planas':
+        lajes_planas(c, E, s + variante * 13, variante)
     elif E['padrao_piso'] == 'pedras':
         pedras(c, E, s + variante * 13)
     elif E['padrao_piso'] == 'terra':
@@ -476,6 +486,33 @@ def piso_glifos(c, E, s, variante):
         c.p(x, y, fg[3]); c.p(x + 1, y, fg[2]); c.p(x, y + 1, fg[1]); c.p(x + 3, y + 1, fg[2])
 
 
+def lajes_planas(c, E, s, variante):
+    # lajes grandes de cor chapada: junta um tom abaixo, aresta clara em cima e à esquerda, poucas marcas
+    r = E['piso']
+    if variante == 1:
+        lajes = [(0, 0, 14, 6), (0, 8, 6, 14), (8, 8, 14, 14)]
+    else:
+        lajes = [(0, 0, 6, 6), (8, 0, 14, 6), (0, 8, 6, 14), (8, 8, 14, 14)]
+    c.ret(0, 0, 15, 15, E['piso_junta'])
+    for k, (x0, y0, x1, y1) in enumerate(lajes):
+        c.ret(x0, y0, x1, y1, E['chao'] if h(k, variante, s) < 0.6 else r[1])
+        for x in range(x0, x1 + 1):
+            c.p(x, y0, r[2])
+        for y in range(y0, y1 + 1):
+            c.p(x0, y, r[2])
+        if h(k, 2, s) < 0.3:
+            c.p(x1, y1, E['piso_junta'])
+    for k in range(2 + variante % 2):
+        x, y = 2 + int(h(k, 1, s + 7) * 11), 2 + int(h(k, 2, s + 7) * 11)
+        c.p(x, y, r[0])
+        if h(k, 3, s) < 0.5:
+            c.p(x + 1, y, r[3])
+    if variante == 2:
+        x, y = 5 + int(h(s, 3) * 5), 6 + int(h(s, 4) * 4)
+        fg = E.get('fungos', E['brilho'])
+        c.p(x, y, fg[3]); c.p(x + 1, y, fg[2]); c.p(x, y + 1, fg[1]); c.p(x + 3, y + 1, fg[2])
+
+
 def pedras(c, E, s):
     # calçamento irregular: pontos sorteados numa grade 3x3 que repete nas bordas da célula
     pts = []
@@ -540,7 +577,8 @@ def piso_mosaico(c, E, s, variante):
             v = 0.42 + (ruido(x, y, s + (1 if dentro else 2), 4) - 0.5) * 0.18 + (0.08 if dentro else -0.04)
             if abs(d - 7.5) < 0.6:
                 if PLANO:
-                    c.p(x, y, r[3] if (x + y) % 4 == 0 else r[2])
+                    # filete discreto (o chão claro não pode virar uma grade que briga com os bichos)
+                    c.p(x, y, r[1])
                 else:
                     c.p(x, y, m[1] if (x + y) % 2 else m[2])
                 continue
@@ -1329,7 +1367,7 @@ def borda_por_geometria(c, E, s):
             if k == 0:
                 continue
             if k == 1:
-                c.p(x, y, (0, 0, 0, 255))
+                c.p(x, y, cor_topo(E, i, x, y, s))
                 continue
             if k == 2:
                 c.p(x, y, r[0] if not _vizinho(cls, x, y, 4) else md[0])
@@ -1360,6 +1398,18 @@ def borda_por_geometria(c, E, s):
             if k == 4 and (x + y * 3) % 7 == 0:
                 col = md[1]
             c.p(x, y, col)
+
+
+def cor_topo(E, i, x, y, s):
+    # miolo do topo da parede: preto no Shattered; aqui uma cor chapada escura da região, com poucas pedrinhas,
+    # para a parede ler como um bloco e não sumir no escuro de fora (o jogo só mostra a primeira fileira)
+    t = E.get('topo')
+    if not t:
+        return (0, 0, 0, 255)
+    gx, gy = (i % 16) * 16 + x, (i // 16) * 16 + y
+    if E.get('topo_claro'):
+        return t[2] if h(gx, gy, s + 3) < 0.06 else t[1]
+    return t[0] if h(gx, gy, s + 3) < 0.05 else t[1]
 
 
 def _cls(cls, x, y):
