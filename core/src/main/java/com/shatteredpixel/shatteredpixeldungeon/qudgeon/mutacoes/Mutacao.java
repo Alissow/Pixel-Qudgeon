@@ -106,6 +106,7 @@ public abstract class Mutacao extends Buff {
 			OrgaoEletrico.class,
 			PeleCamaleonica.class,
 			AsasDeMembrana.class,
+			GarrasEscavadoras.class,
 			//mentais
 			Precognicao.class,
 			PulsoTelecinetico.class,

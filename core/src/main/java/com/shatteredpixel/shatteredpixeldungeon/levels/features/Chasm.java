@@ -144,6 +144,8 @@ public class Chasm implements Hero.Doom {
 
 		Dungeon.level.occupyCell(hero );
 		Buff.prolong( hero, Cripple.class, Cripple.DURATION );
+		//Pixel Qudgeon: a queda machuca as pernas
+		com.shatteredpixel.shatteredpixeldungeon.qudgeon.Ganchos.caiu( hero );
 
 		//The lower the hero's HP, the more bleed and the less upfront damage.
 		//Hero has a 50% chance to bleed out at 66% HP, and begins to risk instant-death at 25%
