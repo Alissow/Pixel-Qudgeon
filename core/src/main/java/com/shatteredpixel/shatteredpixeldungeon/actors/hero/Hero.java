@@ -1350,6 +1350,11 @@ public class Hero extends Char {
 	}
 
 	private boolean actMine(HeroAction.Mine action){
+		//Pixel Qudgeon: fora da mina do ferreiro, cavar paredes segue as regras do fork
+		if (!(Dungeon.level instanceof MiningLevel)) {
+			if (!Ganchos.cavar( this, action.dst )) ready();
+			return false;
+		}
 		if (Dungeon.level.adjacent(pos, action.dst)){
 			path = null;
 			if ((Dungeon.level.map[action.dst] == Terrain.WALL
@@ -2002,6 +2007,11 @@ public class Hero extends Char {
 			} else {
 				curAction = new HeroAction.Attack( ch );
 			}
+
+		//Pixel Qudgeon: parede vizinha e algo com que cavar (picareta, garras, arma pesada)
+		} else if (Ganchos.podeCavar( this, cell )) {
+
+			curAction = new HeroAction.Mine( cell );
 
 		//TODO perhaps only trigger this if hero is already adjacent? reducing mistaps
 		} else if (Dungeon.level instanceof MiningLevel &&

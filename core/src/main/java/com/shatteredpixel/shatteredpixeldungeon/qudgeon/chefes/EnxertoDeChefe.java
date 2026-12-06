@@ -44,7 +44,9 @@ import java.util.ArrayList;
 public abstract class EnxertoDeChefe extends Buff {
 
 	{
-		type = buffType.POSITIVE;
+		//carne costurada, não magia: neutro, para o dardo purificador do Shattered (que arranca os
+		//buffs positivos dos inimigos) não arrancar os enxertos do chefe no meio da luta
+		type = buffType.NEUTRAL;
 		revivePersists = true;
 	}
 

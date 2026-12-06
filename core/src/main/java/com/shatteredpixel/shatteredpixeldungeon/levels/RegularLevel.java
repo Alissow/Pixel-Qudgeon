@@ -157,6 +157,9 @@ public abstract class RegularLevel extends Level {
 			initRooms.add(s);
 		}
 		
+		//Pixel Qudgeon: salas estranhas (cavidade selada, fonte mutagênica, ninho mutante)
+		Ganchos.salasDoAndar(initRooms);
+
 		int secrets = SecretRoom.secretsForFloor(Dungeon.depth);
 		//one additional secret for secret levels
 		if (feeling == Feeling.SECRETS) secrets++;

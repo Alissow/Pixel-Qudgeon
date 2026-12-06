@@ -92,6 +92,21 @@ public class WndMutacoes extends Window {
 		add( info );
 		y = info.bottom() + 2 * GAP;
 
+		//gastar pontos numa mutação nova, escolhida entre três (como no Qud)
+		if (!editando && PontosDeMutacao.podeDespertar( hero )) {
+			RedButton despertar = new RedButton( Messages.get( this, "despertar", PontosDeMutacao.CUSTO_DESPERTAR ), 6 ) {
+				@Override
+				protected void onClick() {
+					hide();
+					PontosDeMutacao.despertar( hero );
+				}
+			};
+			despertar.textColor( 0xFFE070 );
+			despertar.setRect( 0, y, largura, 16 );
+			add( despertar );
+			y = despertar.bottom() + 2 * GAP;
+		}
+
 		boolean temPoder = !BarraDeMutacoes.ativas( hero ).isEmpty();
 		if (temPoder) {
 			botaoBarra = new RedButton( textoBotaoBarra( hero ), 6 ) {

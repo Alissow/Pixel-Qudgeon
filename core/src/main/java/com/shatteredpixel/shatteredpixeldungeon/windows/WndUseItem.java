@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.windows;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Examinar;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.Identificar;
 import com.shatteredpixel.shatteredpixeldungeon.ui.InventoryPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ItemJournalButton;
@@ -87,6 +88,21 @@ public class WndUseItem extends WndInfoItem {
 						if (owner != null && owner.parent != null) owner.hide();
 						Identificar.identificar(Dungeon.hero, item);
 						Item.updateQuickslot();
+					}
+				};
+				btn.setSize(btn.reqWidth(), BUTTON_HEIGHT);
+				buttons.add(btn);
+				add(btn);
+			}
+
+			//Pixel Qudgeon: examinar arma ou armadura desconhecida gastando sucata
+			if (Examinar.disponivel(Dungeon.hero, item)) {
+				RedButton btn = new RedButton(Examinar.nomeDoBotao(item), 8) {
+					@Override
+					protected void onClick() {
+						hide();
+						if (owner != null && owner.parent != null) owner.hide();
+						Examinar.examinar(Dungeon.hero, item);
 					}
 				};
 				btn.setSize(btn.reqWidth(), BUTTON_HEIGHT);

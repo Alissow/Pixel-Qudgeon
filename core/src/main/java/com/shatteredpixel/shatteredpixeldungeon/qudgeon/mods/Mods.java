@@ -132,6 +132,29 @@ public class Mods {
 		}
 	}
 
+	//passa os mods de um item para o que vai substituí-lo (transmutar, reforjar, imbuir o cajado).
+	//Devolve a sucata dos que não servem ou não cabem no novo: metade do preço, como ao desmontar.
+	//Não conta como montar um mod (nem para as missões dos moradores).
+	public static int herdar( Item de, Item para ){
+		if (de == null || de == para) return 0;
+		int sobra = 0;
+		for (Mod m : new ArrayList<>( instalados( de ) )) {
+			if (para != null && podeInstalar( para, m )) {
+				if (para instanceof Weapon) {
+					ModArma.instalar( (Weapon) para, (ModArma) m );
+				} else if (para instanceof Wand) {
+					ModVarinha.instalar( (Wand) para, (ModVarinha) m );
+				} else if (para instanceof Armor) {
+					ModArmadura.instalar( (Armor) para, (ModArmadura) m );
+				}
+			} else {
+				sobra += custo( de, m ) / 2;
+			}
+		}
+		instalados( de ).clear();
+		return sobra;
+	}
+
 	//sucata que volta ao desmontar o item: metade do que os mods custaram
 	public static int reembolso( Item item ){
 		int total = 0;

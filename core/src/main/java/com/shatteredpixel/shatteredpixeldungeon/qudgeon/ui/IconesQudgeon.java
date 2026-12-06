@@ -97,10 +97,25 @@ public class IconesQudgeon {
 	public static final int MAO_DO_REI          = 203;
 	public static final int OLHO_DE_YOG         = 204;
 
+	//paredes, mundo estranho e corpo (qudgeon/mundo, qudgeon/corpo): atlas próprio
+	//(interfaces/qudgeon_mundo.png, tools/qudgeon/mundo.py), índice - MUNDO = célula
+	public static final String ATLAS_MUNDO = "interfaces/qudgeon_mundo.png";
+	public static final int MUNDO               = 300;
+	public static final int GARRAS_ESCAVADORAS  = 300;
+
 	private static TextureFilm film;
 	private static TextureFilm filmChefes;
+	private static TextureFilm filmMundo;
 
 	public static Image get( int indice ){
+		if (indice >= MUNDO) {
+			Image img = new Image( ATLAS_MUNDO );
+			if (filmMundo == null) {
+				filmMundo = new TextureFilm( TextureCache.get( ATLAS_MUNDO ), TAMANHO, TAMANHO );
+			}
+			img.frame( filmMundo.get( indice - MUNDO ) );
+			return img;
+		}
 		if (indice >= CHEFES) {
 			Image img = new Image( ATLAS_CHEFES );
 			if (filmChefes == null) {

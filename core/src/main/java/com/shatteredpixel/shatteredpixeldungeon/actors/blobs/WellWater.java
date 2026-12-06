@@ -110,7 +110,9 @@ public abstract class WellWater extends Blob {
 	
 	public static void affectCell( int cell ) {
 		
-		Class<?>[] waters = {WaterOfHealth.class, WaterOfAwareness.class};
+		//Pixel Qudgeon: a água da Fonte Mutagênica também é de poço
+		Class<?>[] waters = {WaterOfHealth.class, WaterOfAwareness.class,
+				com.shatteredpixel.shatteredpixeldungeon.qudgeon.mundo.salas.AguaMutagenica.class};
 		
 		for (Class<?>waterClass : waters) {
 			WellWater water = (WellWater)Dungeon.level.blobs.get( waterClass );

@@ -734,6 +734,9 @@ public class GameScene extends PixelScene {
 				}
 			}
 
+			//Pixel Qudgeon: anomalias do andar e os buffs do corpo (carga, temperatura)
+			com.shatteredpixel.shatteredpixeldungeon.qudgeon.Ganchos.entrouNoAndar( Dungeon.hero );
+
 			if (Dungeon.hero.buff(AscensionChallenge.class) != null){
 				Dungeon.hero.buff(AscensionChallenge.class).saySwitch();
 			}
