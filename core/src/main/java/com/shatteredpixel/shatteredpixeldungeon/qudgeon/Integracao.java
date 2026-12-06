@@ -36,6 +36,8 @@ import com.shatteredpixel.shatteredpixeldungeon.qudgeon.bichos.Sanguessuga;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.Amostra;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.fusao.CubaDeEnxerto;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.FragmentoDeMemoria;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.corpo.Atadura;
+import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.Picareta;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.SeivaMutagenica;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.itens.Sucata;
 import com.shatteredpixel.shatteredpixeldungeon.qudgeon.mods.Mods;
@@ -88,12 +90,13 @@ public class Integracao {
 
 	//itens do fork no catálogo de consumíveis diversos
 	public static Class<?>[] consumiveisDoCatalogo(){
-		return new Class<?>[]{ Sucata.class, SeivaMutagenica.class, Amostra.class, FragmentoDeMemoria.class };
+		return new Class<?>[]{ Sucata.class, SeivaMutagenica.class, Amostra.class, FragmentoDeMemoria.class,
+				Atadura.class };
 	}
 
 	//e no de equipamentos diversos
 	public static Class<?>[] equipamentosDoCatalogo(){
-		return new Class<?>[]{ NucleoDeRobo.class };
+		return new Class<?>[]{ NucleoDeRobo.class, Picareta.class };
 	}
 
 	// ---- lojas ----
