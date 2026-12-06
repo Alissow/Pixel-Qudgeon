@@ -62,11 +62,21 @@ def ruido(x, y, s, esc=4.0):
 
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
+# Modo chapado (estilo que pende para o lado Qud): sem pontilhado, cada material com poucos tons fortes.
+PLANO = False
+
+
+def usar(E):
+    global PLANO
+    PLANO = bool(E.get('plano'))
+
 
 def tom(r, v, x, y):
-    # v em 0..1 escolhe um tom da rampa com pontilhado ordenado
+    # v em 0..1 escolhe um tom da rampa com pontilhado ordenado (ou o tom mais perto, no modo chapado)
     v = max(0.0, min(0.999, v))
     f = v * (len(r) - 1)
+    if PLANO:
+        return r[min(len(r) - 1, int(f + 0.5))]
     i = int(f)
     if i >= len(r) - 1:
         return r[-1]
@@ -193,102 +203,124 @@ ESTILOS['base'] = dict(
     deco='barril',
 )
 
-# Esgoto (direção B, "Pedra e Micélio", escolhida pelo Alisson): galerias de pedra velha tomadas pelo
-# Coro do Micélio: musgo nas bordas, fungos roxos nas paredes e um brilho ciano no lugar da seiva.
+# Direção B, "Pedra e Micélio" (escolhida pelo Alisson), no modo chapado que pende para o lado Qud:
+# chão quase preto com poucas marcas, cores fortes, poucos tons por material e sem pontilhado.
+# Cada região é mais estranha que a anterior: pedra e fungos, salinas de cristal, floresta de fungos,
+# cantaria tomada por carne e olhos, e no fundo as paredes vivas da Maré.
+
+# 1. Esgoto: galerias de pedra verde-azulada tomadas pelo Coro do Micélio; fungos magenta e brilho ciano.
 ESTILOS['esgoto'] = dict(ESTILOS['base'],
-    nome='esgoto',
-    piso=rampa('#131619', '#1c2024', '#262b2f', '#31373a', '#3e4547', '#50585a'),
-    piso_junta=hexa('#0a0b0d'),
-    parede=rampa('#1a1d20', '#2b3134', '#3e4648', '#535d5c', '#6b7873', '#8a9a8e'),
-    borda=rampa('#0b0d0e', '#2c3a33', '#40564a', '#567563', '#73957b', '#9ebf9a'),
-    musgo=rampa('#132223', '#1a3130', '#22443f', '#2e5e52', '#3f7d67'),
-    grama=rampa('#121f22', '#192d2f', '#22413f', '#2e5a52', '#417867', '#6fa58c'),
-    ferrugem=rampa('#1a1d1c', '#252b28', '#323b34', '#3f4c40', '#4e5e4c'),
-    brilho=rampa('#1f2c5a', '#2c4f8a', '#3f86c0', '#62c4e6', '#a8f0f5', '#eefeff'),
-    agua=rampa('#090f1c', '#0d1726', '#122032', '#192b40', '#223950', '#344f68'),
-    padrao_parede='pedra_bruta',
-    padrao_piso='pedras',
-    fungos=rampa('#3b2350', '#5d3478', '#8a4fa8', '#c07fd6', '#f0c8f5'),
-    madeira=rampa('#17120f', '#2a201a', '#3f3026', '#554133', '#6d5442', '#8a6b53'),
-    pedra=rampa('#15191b', '#2a3133', '#424c4c', '#5d6a67', '#7d8c86', '#a5b5aa'),
+    nome='esgoto', plano=True,
+    chao=hexa('#0a0c0f'),
+    piso=rampa('#22343c', '#36545e', '#4a6e78', '#86a8a8', '#86a8a8', '#c0d8d0'),
+    piso_junta=hexa('#06080a'),
+    parede=rampa('#0f2426', '#1d4743', '#1d4743', '#2f7466', '#4fa588', '#86d4a8'),
+    borda=rampa('#060a0b', '#1d4743', '#2f7466', '#4fa588', '#86d4a8', '#c4f5cc'),
+    musgo=rampa('#0f2a22', '#1a4a36', '#2c7a4c', '#4cb05e', '#8ae07a'),
+    grama=rampa('#0a1f1c', '#123a33', '#1d6a55', '#2ea57a', '#5fd8a0', '#b4ffd8'),
+    ferrugem=rampa('#0c1a1a', '#143030', '#1d4743', '#2f7466', '#4fa588'),
+    brilho=rampa('#0a2c4a', '#126a96', '#1fa8d8', '#5fe0ff', '#b8f8ff', '#ffffff'),
+    agua=rampa('#04070f', '#081428', '#0f2a55', '#1e5aa8', '#4aa0f0', '#a8dcff'),
+    fungos=rampa('#3a0f50', '#7a1f9a', '#c03ad8', '#ff78f0', '#ffd0fa'),
+    madeira=rampa('#1a0f08', '#3a2212', '#6a3e1c', '#9a6228', '#c88a3c', '#f0b860'),
+    metal=rampa('#0e1114', '#22303a', '#3e5664', '#6a8a98', '#a8c4cc', '#e8f4f4'),
+    pedra=rampa('#0f1a1c', '#1f3a3a', '#3a6460', '#5f9488', '#94c8b4', '#d0f0e0'),
+    padrao_parede='pedra_bruta', padrao_piso='glifos',
     deco_parede='bueiro', porta='madeira', barril='madeira', estatua='idolo', poco='pedra',
 )
 
-
-# Prisão: blocos de pedra fria e aço, crostas de sal (Vigília de Sal), lanternas de fungo nas paredes.
+# 2. Prisão: as salinas da Vigília de Sal. Blocos de sal rosado, crosta branca escorrendo, cristais
+# magenta brotando das paredes, juncos de sal no chão e salmoura verde.
 ESTILOS['prisao'] = dict(ESTILOS['base'],
-    nome='prisao',
-    piso=rampa('#16181b', '#1f2226', '#292d31', '#33383d', '#40464b', '#50575b'),
-    piso_junta=hexa('#0e1012'),
-    parede=rampa('#1b1e22', '#2a2f35', '#3b424a', '#4f5860', '#667079', '#838d94'),
-    borda=rampa('#0c0e11', '#2d3640', '#46525e', '#62707c', '#8494a0', '#b3c2c8'),
-    musgo=rampa('#2a2d2e', '#4a4f4e', '#767a74', '#a8aaa0', '#d6d6cc'),
-    grama=rampa('#1c2420', '#26342b', '#344836', '#476043', '#5f7c52', '#86a272'),
-    ferrugem=rampa('#16191d', '#22262b', '#2f343b', '#3f454d', '#525962'),
-    brilho=rampa('#18414a', '#1f6672', '#2f97a2', '#5fcfd2', '#aef2ef', '#ecfffd'),
-    agua=rampa('#0a1216', '#0f1a20', '#14232b', '#1b2e37', '#253c46', '#38535e'),
-    pedra=rampa('#1b1d22', '#2e3138', '#444851', '#5e636c', '#7d838a', '#a5aaae'),
-    padrao_parede='blocos', padrao_piso='lajes', canos=False, crosta=True,
-    deco_parede='lampada', deco='gaiola', estatua='robo',
+    nome='prisao', plano=True,
+    chao=hexa('#0c0a0d'),
+    piso=rampa('#2a2228', '#4a3a44', '#8a7080', '#d8c0c8', '#d8c0c8', '#ffffff'),
+    piso_junta=hexa('#060506'),
+    parede=rampa('#24161e', '#4e3644', '#4e3644', '#8a6474', '#c49aa8', '#f4dce2'),
+    borda=rampa('#0c080a', '#4e3644', '#8a6474', '#c49aa8', '#f0d4dc', '#ffffff'),
+    musgo=rampa('#3a3038', '#7a6a74', '#c0b0b8', '#f0e8ec', '#ffffff'),
+    grama=rampa('#1f1c10', '#3a3418', '#6a5e28', '#a89440', '#e0cc6a', '#fff4b0'),
+    ferrugem=rampa('#1a1216', '#2e2028', '#4e3644', '#8a6474', '#c49aa8'),
+    brilho=rampa('#3a0a2a', '#7a1a5a', '#c03a90', '#ff70c8', '#ffc0e8', '#ffffff'),
+    agua=rampa('#040a08', '#0a1a16', '#14362c', '#2a7058', '#6ac8a0', '#d8fff0'),
+    fungos=rampa('#3a0a2a', '#7a1a5a', '#c03a90', '#ff70c8', '#ffc0e8'),
+    metal=rampa('#0e1014', '#262c36', '#46505e', '#7a8898', '#b8c4d0', '#f0f4f8'),
+    pedra=rampa('#1a1218', '#3a2a34', '#5e4654', '#8e6e7e', '#c4a2b0', '#f4dce4'),
+    madeira=rampa('#1a120c', '#36261a', '#5a4028', '#86603a', '#b48650', '#e0b070'),
+    padrao_parede='blocos', padrao_piso='glifos', canos=False, crosta=True,
+    marcas=('cristal', 'ponto', 'ponto', 'pedra'),
+    deco_parede='cristal', deco='gaiola', estatua='robo',
 )
 
-# Cavernas: minas dos anões, rocha bruta com estratos, vigas de mina e veios de cristal de memória.
+# 3. Cavernas: a floresta de fungos. Rocha violeta com orelhas-de-pau acesas, cogumelos altos de chapéu
+# laranja, esporos amarelo-esverdeados no chão e água roxa.
 ESTILOS['cavernas'] = dict(ESTILOS['base'],
-    nome='cavernas',
-    piso=rampa('#19140f', '#241d16', '#30261c', '#3d3123', '#4c3d2c', '#5e4c37'),
-    piso_junta=hexa('#100c09'),
-    parede=rampa('#1d1712', '#2f251c', '#433427', '#594634', '#725a42', '#8e7152'),
-    borda=rampa('#110d0a', '#3a2c20', '#54402e', '#6e553d', '#8c6e50', '#b08e68'),
-    musgo=rampa('#132226', '#173238', '#1d4a4c', '#2a6a62', '#3f9078'),
-    grama=rampa('#0f2026', '#143038', '#19474c', '#22665e', '#3a9a7e', '#7ee0b0'),
-    ferrugem=rampa('#2a160c', '#4a2512', '#6e3818', '#94501f', '#bc6e2a'),
-    brilho=rampa('#2a2a6a', '#3a46a0', '#4e72d0', '#7aa8f0', '#bcd8ff', '#f0f6ff'),
-    agua=rampa('#0b1724', '#102032', '#152b42', '#1c3852', '#284a66', '#3e6684'),
-    madeira=rampa('#1f150d', '#352417', '#4f3622', '#6b4a2d', '#8a613a', '#ac7c4b'),
-    pedra=rampa('#1c1814', '#302922', '#463d33', '#625648', '#82745f', '#a8977c'),
-    padrao_parede='rocha', padrao_piso='terra', borda_aspera=True,
-    deco_parede='cristal', deco='estrutura', estatua='robo', porta='madeira', poco='pedra',
-    fungos=rampa('#2c2350', '#433478', '#5f4fa8', '#8f7fd6', '#d0c8f5'),
+    nome='cavernas', plano=True,
+    chao=hexa('#0b090c'),
+    piso=rampa('#2a2010', '#4a3818', '#8a6a2a', '#e0b040', '#e0b040', '#fff0a0'),
+    piso_junta=hexa('#060407'),
+    parede=rampa('#160f1c', '#34243e', '#34243e', '#56406a', '#86689c', '#c0a2d4'),
+    borda=rampa('#0a070c', '#34243e', '#56406a', '#86689c', '#c0a2d4', '#f0e0ff'),
+    musgo=rampa('#1a2a0a', '#3a5a12', '#6a9a1a', '#a8e02a', '#e8ff8a'),
+    grama=rampa('#141a08', '#2c3a10', '#4e6a18', '#86b026', '#c8f04a', '#f4ffb0'),
+    ferrugem=rampa('#140e18', '#24182c', '#34243e', '#56406a', '#86689c'),
+    brilho=rampa('#2a3a0a', '#5a8a12', '#9ad81a', '#d8ff4a', '#f8ffb0', '#ffffff'),
+    agua=rampa('#06040a', '#120c1e', '#26183e', '#46307a', '#8a6ad0', '#d8c8ff'),
+    fungos=rampa('#4a1a08', '#8a3a10', '#d06a1a', '#ffa040', '#ffe0a0'),
+    madeira=rampa('#1a0f08', '#3a2212', '#6a3e1c', '#9a6228', '#c88a3c', '#f0b860'),
+    metal=rampa('#0e0c12', '#26222e', '#46404e', '#7a7084', '#b4aabc', '#f0eaf4'),
+    pedra=rampa('#140e18', '#2e2238', '#4e3e5c', '#7a6488', '#ae96bc', '#e4d4f0'),
+    padrao_parede='rocha', padrao_piso='glifos', borda_aspera=True,
+    marcas=('esporo', 'ponto', 'virgula', 'pedra'), mato_ponta='chapeu',
+    deco_parede='cogumelo', deco='estrutura', estatua='robo', porta='madeira', poco='pedra',
 )
+# minas da missão do ferreiro: mesma floresta, com outro brilho
 ESTILOS['cavernas_cristal'] = dict(ESTILOS['cavernas'], nome='cavernas_cristal',
-    brilho=rampa('#3a1f6a', '#5a2fa0', '#8448d0', '#b27af0', '#dcbcff', '#f8f0ff'))
+    brilho=rampa('#2a0a4a', '#5a1a96', '#9a3ad8', '#d07aff', '#f0c8ff', '#ffffff'))
 ESTILOS['cavernas_gnoll'] = dict(ESTILOS['cavernas'], nome='cavernas_gnoll',
-    piso=rampa('#1c150c', '#281e12', '#352818', '#43331f', '#544028', '#695033'),
-    brilho=rampa('#5a2a10', '#8a4216', '#c0661e', '#e8963a', '#ffc87a', '#fff0d8'))
+    brilho=rampa('#4a1a00', '#8a3a00', '#d06a10', '#ffa040', '#ffe0a0', '#ffffff'))
 
-# Metrópole Anã: cantaria entalhada, cobre com azinhavre e chamas frias de fungo (ciano).
+# 4. Metrópole Anã: a cantaria dos anões, com latão, sendo tomada por carne: tumores nas juntas,
+# olhos abertos nas paredes, hastes com olhinhos no lugar do mato e água cor de vinho.
 ESTILOS['cidade'] = dict(ESTILOS['base'],
-    nome='cidade',
-    piso=rampa('#17161b', '#211f26', '#2b2831', '#36323d', '#433e4b', '#544e5c'),
-    piso_junta=hexa('#0f0e12'),
-    parede=rampa('#1f1c22', '#322d36', '#46404b', '#5d5562', '#776e7b', '#958b97'),
-    borda=rampa('#0b1311', '#1f4038', '#2f5e50', '#43806a', '#62a486', '#9fd2ac'),
-    musgo=rampa('#1a2a22', '#22382b', '#2e4c36', '#3e6644', '#548455'),
-    grama=rampa('#1e1a26', '#2a2236', '#3a2e4c', '#4e3c66', '#6c5288', '#a888c0'),
-    ferrugem=rampa('#1e2a24', '#284038', '#34584a', '#447460', '#5a9478'),
-    brilho=rampa('#173a5a', '#1f5f86', '#2f92b8', '#5cc8e0', '#a8eef2', '#ecfeff'),
-    agua=rampa('#14101c', '#1b1626', '#231d32', '#2c2540', '#383052', '#4e456c'),
-    metal=rampa('#1c150c', '#3a2a14', '#5e441e', '#86632a', '#b38a3c', '#e0b85a'),
+    nome='cidade', plano=True,
+    chao=hexa('#0c0a0c'),
+    piso=rampa('#0e0c10', '#16131a', '#1d1922', '#2a2531', '#2a2531', '#3e3748'),
+    piso_junta=hexa('#08060a'),
+    parede=rampa('#1a1620', '#38323f', '#38323f', '#5c5468', '#8c84a0', '#c8c0da'),
+    borda=rampa('#0c0804', '#4a3410', '#7a5a1a', '#b08a2a', '#e0c050', '#fff0a0'),
+    musgo=rampa('#2a0a14', '#5a1a2a', '#9a2a44', '#e05070', '#ffa0b0'),
+    grama=rampa('#200a12', '#4a1424', '#7a2238', '#b03a52', '#e86a7a', '#ffc0c8'),
+    ferrugem=rampa('#141018', '#221c28', '#38323f', '#5c5468', '#8c84a0'),
+    brilho=rampa('#3a2a00', '#7a5a00', '#c09a10', '#f0d040', '#fff4a0', '#ffffff'),
+    agua=rampa('#0a0306', '#1c0810', '#3a1020', '#6a1e3a', '#b04a6a', '#ffb0c8'),
+    carne=rampa('#3a0a1a', '#7a1a34', '#c03a5a', '#ff7a8a', '#ffd0d0'),
+    fungos=rampa('#3a0a1a', '#7a1a34', '#c03a5a', '#ff7a8a', '#ffd0d0'),
+    metal=rampa('#140c04', '#3a2810', '#6a4a1a', '#a07a2a', '#d8b048', '#fff0a0'),
     madeira=rampa('#1e140e', '#352218', '#4e3222', '#6a452e', '#885b3c', '#a8744c'),
-    pedra=rampa('#1e1c22', '#34303a', '#4b4653', '#67616f', '#88818f', '#aea7b2'),
-    padrao_parede='cantaria', padrao_piso='mosaico',
-    deco_parede='lampada', deco='pedestal_chama', estatua='anao',
+    pedra=rampa('#1a1620', '#38323f', '#5c5468', '#8c84a0', '#b8b0cc', '#e8e2f4'),
+    padrao_parede='cantaria', padrao_piso='mosaico', mato_ponta='olho',
+    deco_parede='olho', deco='pedestal_chama', estatua='anao',
 )
 
-# Salões: perto do fundo a parede é massa de Maré domada (micromáquinas), quente, com veios vermelhos.
+# 5. Salões: perto do fundo a parede é Maré viva, micromáquinas que formam carne iridescente; veios
+# amarelos acesos, olhos, filamentos de cromo e um lago de metal líquido.
 ESTILOS['saloes'] = dict(ESTILOS['base'],
-    nome='saloes',
-    piso=rampa('#140f12', '#1d1519', '#271c21', '#32242a', '#3e2d34', '#4e3a42'),
-    piso_junta=hexa('#0a0709'),
-    parede=rampa('#141217', '#201c25', '#2d2834', '#3b3444', '#4b4357', '#5f566e'),
-    borda=rampa('#0a0608', '#34100f', '#541a16', '#7a281a', '#a83e1f', '#d86a30'),
-    musgo=rampa('#1e1c20', '#2c2a2e', '#3c3a3e', '#525054', '#6c6a6c'),
-    grama=rampa('#1a191c', '#262428', '#353236', '#48444a', '#615c62', '#857f84'),
-    ferrugem=rampa('#2a0a0a', '#4a1210', '#6e1c14', '#96301a', '#c04a22'),
-    brilho=rampa('#4a0e0e', '#7a1812', '#b02a14', '#e8561e', '#ffa04a', '#ffe0a0'),
-    agua=rampa('#1a080c', '#260c12', '#331018', '#42161e', '#561e24', '#74302c'),
-    metal=rampa('#121015', '#1f1b24', '#2e2935', '#3f3949', '#544c60', '#6e6580'),
-    pedra=rampa('#1b1719', '#2e2729', '#443a3c', '#5e5254', '#7c6e6e', '#a29290'),
+    nome='saloes', plano=True,
+    chao=hexa('#08060a'),
+    piso=rampa('#120c18', '#1c1226', '#281a36', '#362248', '#362248', '#4a3060'),
+    piso_junta=hexa('#050308'),
+    parede=rampa('#100a18', '#22143a', '#3a2260', '#4a2a70', '#7a4ab0', '#c08af0'),
+    borda=rampa('#06040a', '#4a1a5a', '#8a2a8a', '#d04ac0', '#ff8ae0', '#ffe0ff'),
+    musgo=rampa('#1a1a20', '#3a3a46', '#6a6a7a', '#a8a8b8', '#e8e8f0'),
+    grama=rampa('#0a2a2a', '#145a5a', '#1fa0a0', '#4ae0d0', '#a0fff0', '#ffffff'),
+    ferrugem=rampa('#1a0a14', '#3a1028', '#6a1a44', '#a02a6a', '#d04a9a'),
+    brilho=rampa('#3a1a00', '#8a4a00', '#e09a00', '#ffd040', '#fff0a0', '#ffffff'),
+    agua=rampa('#0a0a0e', '#1a1a22', '#3a3a48', '#6a6a80', '#b0b0c8', '#ffffff'),
+    carne=rampa('#2a0a3a', '#5a1a6a', '#9a3aa8', '#e07ae0', '#ffd0ff'),
+    fungos=rampa('#0a2a2a', '#145a5a', '#1fa0a0', '#4ae0d0', '#a0fff0'),
+    metal=rampa('#100c14', '#241c2e', '#3e3250', '#64547e', '#9a88b4', '#e0d4f0'),
+    pedra=rampa('#140c18', '#2e1e38', '#4e345c', '#7a5488', '#ae86bc', '#e4c4f0'),
     padrao_parede='mare', padrao_piso='hexagonos',
     deco_parede='veia', deco='escombro', estatua='pilar',
 )
@@ -358,6 +390,8 @@ def piso_base(c, E, s, variante=0):
                 c.p(7, k, junta)
         if variante == 1:
             pass
+    elif E['padrao_piso'] == 'glifos':
+        piso_glifos(c, E, s + variante * 13, variante)
     elif E['padrao_piso'] == 'pedras':
         pedras(c, E, s + variante * 13)
     elif E['padrao_piso'] == 'terra':
@@ -396,6 +430,50 @@ def piso_base(c, E, s, variante=0):
                     if h(bx, by, s + 9) < 0.25:
                         c.ret(bx * 4, by * 4, bx * 4 + 2, by * 4 + 2, E['piso'][1])
                         c.p(bx * 4, by * 4, E['piso'][0])
+
+
+def piso_glifos(c, E, s, variante):
+    # chão quase preto com poucas marcas de um ou dois tons (pedrinhas, pontos, uma rachadura),
+    # como num mapa de terminal; as marcas evitam a borda para a repetição não formar grade
+    r = E['piso']
+    c.ret(0, 0, 15, 15, E['chao'])
+    marcas = E.get('marcas', ('pedra', 'ponto', 'ponto', 'risco'))
+    n = (3, 4, 2)[variante % 3]
+    usados = []
+    for k in range(n):
+        for tent in range(8):
+            x = 1 + int(h(k, tent, s) * 13)
+            y = 1 + int(h(k, tent, s + 1) * 13)
+            if all(abs(x - a) + abs(y - b) > 5 for (a, b) in usados):
+                break
+        usados.append((x, y))
+        tipo = marcas[int(h(k, 9, s + 2) * len(marcas))]
+        if tipo == 'pedra':
+            c.p(x, y, r[2]); c.p(x + 1, y, r[1]); c.p(x, y + 1, r[0]); c.p(x + 1, y + 1, r[0])
+        elif tipo == 'ponto':
+            c.p(x, y, r[1])
+        elif tipo == 'risco':
+            for d in range(3):
+                c.p(x + d, y + (d == 1), r[0])
+        elif tipo == 'virgula':
+            c.p(x, y, r[2]); c.p(x - 1, y + 1, r[1])
+        elif tipo == 'osso':
+            c.p(x, y, r[3]); c.p(x + 1, y, r[2]); c.p(x + 2, y, r[3])
+        elif tipo == 'cristal':
+            c.p(x, y, r[3]); c.p(x - 1, y, r[1]); c.p(x + 1, y, r[1]); c.p(x, y - 1, r[2]); c.p(x, y + 1, r[1])
+        elif tipo == 'esporo':
+            b = E['brilho']
+            c.p(x, y, b[2]); c.p(x + 2, y + 1, b[1]); c.p(x + 1, y + 2, b[3])
+        elif tipo == 'veia':
+            cn = E.get('carne', E['brilho'])
+            for d in range(4):
+                c.p(x + d, y + (1 if d in (1, 2) else 0), cn[1])
+            c.p(x + 1, y + 1, cn[2])
+    if variante == 2:
+        # raro: um tufo de fungo ou um ossinho
+        x, y = 5 + int(h(s, 3) * 5), 6 + int(h(s, 4) * 4)
+        fg = E.get('fungos', E['brilho'])
+        c.p(x, y, fg[3]); c.p(x + 1, y, fg[2]); c.p(x, y + 1, fg[1]); c.p(x + 3, y + 1, fg[2])
 
 
 def pedras(c, E, s):
@@ -461,7 +539,10 @@ def piso_mosaico(c, E, s, variante):
             dentro = d < 7.5
             v = 0.42 + (ruido(x, y, s + (1 if dentro else 2), 4) - 0.5) * 0.18 + (0.08 if dentro else -0.04)
             if abs(d - 7.5) < 0.6:
-                c.p(x, y, m[1] if (x + y) % 2 else m[2])
+                if PLANO:
+                    c.p(x, y, r[3] if (x + y) % 4 == 0 else r[2])
+                else:
+                    c.p(x, y, m[1] if (x + y) % 2 else m[2])
                 continue
             c.p(x, y, tom(r, v, x, y))
     if variante == 2:
@@ -509,7 +590,7 @@ def piso_hex(c, E, s, variante):
 
 def piso_raro(c, E, s):
     # FLOOR_ALT_2 (5% do chão): um detalhe que quebra a repetição
-    if E['padrao_piso'] in ('terra', 'mosaico', 'hexagonos'):
+    if E['padrao_piso'] in ('terra', 'mosaico', 'hexagonos', 'glifos'):
         piso_base(c, E, s, 2)
     elif E['nome'] == 'prisao':
         piso_base(c, E, s, 0)
@@ -556,6 +637,33 @@ def placa_metal(c, E, s, alt=False):
     if alt:
         f = E['ferrugem']
         mancha(c, E, s + 7, 11, 4, 4, f[1:4], 0.8)
+
+
+def piso_entulho(c, E, s, alt=False):
+    # EMPTY_DECO: cascalho e entulho de parede, com um pouco do que cresce na região
+    piso_base(c, E, s, 1 if alt else 0)
+    p = E['parede']
+    pedacos = [(3, 4, 3), (10, 3, 2), (6, 10, 3), (12, 11, 2), (2, 12, 1), (9, 7, 1)]
+    if alt:
+        pedacos = [(4, 3, 2), (11, 5, 3), (3, 10, 2), (8, 12, 3), (13, 13, 1), (7, 6, 1)]
+    for (x, y, t) in pedacos:
+        x += int(h(x, y, s) * 2)
+        if t >= 2:
+            c.ret(x, y, x + t - 1, y + t - 2, p[3])
+            for k in range(t):
+                c.p(x + k, y - 1, p[4])
+                c.p(x + k, y + t - 1, p[1])
+            c.p(x + t, y, p[0]); c.p(x + t, y + t - 2, p[0])
+        else:
+            c.p(x, y, p[3]); c.p(x + 1, y, p[1])
+    g = E['musgo']
+    for k in range(3):
+        x, y = int(h(s, k, 51) * 13) + 1, int(h(s, k, 52) * 13) + 1
+        c.p(x, y, g[3]); c.p(x + 1, y, g[2])
+    if alt:
+        fg = E.get('fungos', E['brilho'])
+        x, y = 5 + int(h(s, 1, 53) * 6), 4 + int(h(s, 1, 54) * 6)
+        c.p(x, y, fg[3]); c.p(x - 1, y + 1, fg[2]); c.p(x + 1, y + 1, fg[2]); c.p(x, y + 1, fg[1])
 
 
 def piso_musgo(c, E, s, alt=False):
@@ -622,8 +730,24 @@ def piso_especial(c, E, s, alt=False):
 def textura_agua(E, fase):
     # 32x32, repete nas bordas; fase 0..4 só muda a semente (o jogo usa uma textura por região)
     a, b = E['agua'], E['brilho']
+    usar(E)
     img = Image.new('RGBA', (32, 32))
     s = 300 + fase * 7
+    if PLANO:
+        for y in range(32):
+            for x in range(32):
+                img.putpixel((x, y), a[1])
+        # ondinhas "~" espalhadas, cada uma com 4 px
+        for k in range(9):
+            x0 = int(h(k, 1, s) * 32)
+            y0 = (k * 7 + int(h(k, 2, s) * 3)) % 32
+            cor = a[3] if k % 3 else a[4]
+            for (dx, dy) in ((0, 1), (1, 0), (2, 0), (3, 1), (4, 1), (5, 0)):
+                img.putpixel(((x0 + dx) % 32, (y0 + dy) % 32), cor if dx < 5 else a[2])
+        for k in range(4):
+            x, y = int(h(k, s, 1) * 32), int(h(k, s, 2) * 32)
+            img.putpixel((x, y), b[3])
+        return img
     for y in range(32):
         for x in range(32):
             # ruído periódico: amostra num toro
@@ -668,8 +792,12 @@ def borda_agua(c, E, s, flags):
             if chao(x, y):
                 v = 0.4 + (ruido(x, y, s, 4) - 0.5) * 0.2
                 agua_perto = not all(chao(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-                if agua_perto:
+                if agua_perto and PLANO:
+                    c.p(x, y, a[3])
+                elif agua_perto:
                     c.p(x, y, a[5] if h(x, y, s + 9) < 0.55 else E['brilho'][0])
+                elif E['padrao_piso'] == 'glifos':
+                    c.p(x, y, E['chao'] if h(x, y, s + 3) > 0.06 else piso[1])
                 else:
                     c.p(x, y, tom(piso, v, x, y))
             elif chao(x, y - 1) and (flags & 1 or not chao(x, y - 2)):
@@ -754,12 +882,16 @@ def face_parede(c, E, s, abre_dir, abre_esq, tipo='lisa'):
         g = E['musgo']
         for x in range(16):
             comp = int(ruido(x, 0, s + 40, 3) * 7) - 1
+            if PLANO:
+                comp = (2 + int(h(x, 1, s) * 4)) if h(x, 0, s + 40) < 0.22 else (1 if h(x, 2, s) < 0.5 else 0)
             for yy in range(4, 4 + max(0, comp)):
                 c.p(x, yy, tom(g, 0.8 - (yy - 4) * 0.15, x, yy))
         if tipo == 'cano':
             # variante: mais musgo escorrendo e, às vezes, um par de cogumelos roxos numa junta
             for x in range(16):
                 comp = int(ruido(x, 5, s + 41, 2.5) * 9) - 3
+                if PLANO:
+                    comp = (3 + int(h(x, 3, s) * 5)) if h(x, 4, s + 41) < 0.18 else 0
                 for yy in range(4, 4 + max(0, comp)):
                     c.p(x, yy, tom(g, 0.75 - (yy - 4) * 0.12, x, yy))
             fg = E['fungos']
@@ -860,6 +992,8 @@ def face_parede(c, E, s, abre_dir, abre_esq, tipo='lisa'):
         for x in range(16):
             c.p(x, 15, r[0])
 
+    if E.get('carne') and E['padrao_parede'] != 'mare' and (tipo == 'cano' or h(s, 7, 60) < 0.5):
+        tumores(c, E, s, 2 if tipo == 'cano' else 1)
     f = E['ferrugem']
     if tipo == 'cano' and E['padrao_parede'] in ('blocos', 'paineis') and E.get('canos', True):
         cano_horizontal(c, E, s, 8)
@@ -887,6 +1021,71 @@ def face_parede(c, E, s, abre_dir, abre_esq, tipo='lisa'):
         for y in range(4, 16):
             c.p(0, y, mistura(c.g(0, y), r[0], 0.35))
     tampa(c, E, s, abre_dir, abre_esq)
+
+
+def tumores(c, E, s, n):
+    # carne brotando das juntas da cantaria: bolhas rosadas com veias
+    cn = E['carne']
+    for k in range(n):
+        if k > 0 and h(s, k, 61) < 0.4:
+            continue
+        cx = 2 + h(s, k, 62) * 11
+        cy = 6 + h(s, k, 63) * 7
+        rx = 2.0 + h(s, k, 64) * 1.6
+        ry = 1.6 + h(s, k, 65) * 1.2
+        for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
+            for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
+                d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+                if d < 1.0:
+                    col = cn[3] if (y < cy - ry * 0.3 and x < cx) else cn[2]
+                    if d > 0.6:
+                        col = cn[1]
+                    c.p(x, y, col)
+                elif d < 1.5:
+                    c.p(x, y, cn[0])
+        c.p(int(cx - rx * 0.4), int(cy - ry * 0.5), cn[4])
+        # veia descendo
+        x, y = int(cx), int(cy + ry)
+        for d in range(int(h(s, k, 66) * 4) + 1):
+            c.p(x, y + d, cn[1])
+            x += 1 if h(d, k, s) < 0.3 else 0
+
+
+def olho_parede(c, E, s, alt):
+    # um olho aberto no meio da parede; na variante, três olhinhos
+    cn = E.get('carne', E['brilho'])
+    b = E['brilho']
+    olhos = [(7.5, 9.5, 3.6, 2.4)] if not alt else [(4.5, 7.5, 2.0, 1.4), (10.5, 8.5, 2.2, 1.5), (7, 12, 1.8, 1.3)]
+    for (cx, cy, rx, ry) in olhos:
+        for y in range(int(cy - ry) - 2, int(cy + ry) + 3):
+            for x in range(int(cx - rx) - 2, int(cx + rx) + 3):
+                d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+                if d < 1.0:
+                    di = math.hypot(x - cx - 0.4, (y - cy) * 1.2)
+                    if di < ry * 0.45:
+                        col = (6, 4, 6, 255)
+                    elif di < ry * 0.95:
+                        col = b[3]
+                    else:
+                        col = (232, 224, 214, 255)
+                    c.p(x, y, col)
+                elif d < 1.9:
+                    c.p(x, y, cn[1] if y < cy else cn[2])
+        c.p(int(cx - rx * 0.3), int(cy - ry * 0.4), (255, 255, 255, 255))
+
+
+def cogumelo_parede(c, E, s, alt):
+    # orelhas-de-pau que brilham, em prateleiras saindo da rocha
+    fg, b = E.get('fungos', E['brilho']), E['brilho']
+    grupos = [(4, 7, 4), (10, 10, 5), (5, 13, 3)] if not alt else [(8, 6, 5), (4, 11, 3), (11, 13, 4)]
+    for (x, y, w) in grupos:
+        for k in range(w):
+            c.p(x + k - w // 2, y, fg[3] if k < w - 1 else fg[2])
+            c.p(x + k - w // 2, y + 1, fg[1])
+        c.p(x - w // 2, y - 1, fg[4])
+        c.p(x, y + 2, b[2])
+        if alt:
+            c.p(x + 1, y + 2, b[3])
 
 
 def cano_horizontal(c, E, s, y0):
@@ -1000,6 +1199,10 @@ def deco_parede(c, E, s, alt):
         face_saida_cano(c, E, s, alt)
     elif tipo == 'bueiro':
         face_bueiro(c, E, s, alt)
+    elif tipo == 'olho':
+        olho_parede(c, E, s, alt)
+    elif tipo == 'cogumelo':
+        cogumelo_parede(c, E, s, alt)
     elif tipo == 'lampada':
         # arandela de metal com uma cuba de seiva acesa (as partículas do jogo saem daqui)
         if not alt:
@@ -1812,7 +2015,7 @@ def mato_alto(c, E, s, alt, camada):
                 continue
             for y in range(1 + int(h(k, s, 5) * 3), 11):
                 c.p(x + (1 if y < 4 and k % 3 == 0 else 0), y, g[4] if y < 5 else g[3])
-            c.p(x, 1 + int(h(k, s, 5) * 3), b[3] if not alt else g[5])
+            ponta(c, E, x, 1 + int(h(k, s, 5) * 3), k, alt)
         return
     if camada == 'pontas':
         c.limpar()
@@ -1820,7 +2023,25 @@ def mato_alto(c, E, s, alt, camada):
             topo = 16 - (alto - 13) - 2
             for y in range(topo, 16):
                 c.p(x, y, g[4] if y < topo + 2 else g[3])
-            c.p(x, topo, b[3] if (k % 2 == 1 and not alt) else g[5])
+            if E.get('mato_ponta') and k % 2 == 1:
+                ponta(c, E, x, topo, k, alt)
+            else:
+                c.p(x, topo, b[3] if (k % 2 == 1 and not alt) else g[5])
+
+
+def ponta(c, E, x, y, k, alt):
+    # ponta de uma haste do mato alto: brilho (padrão), chapéu de cogumelo ou um olhinho
+    tipo = E.get('mato_ponta')
+    g, b = E['grama'], E['brilho']
+    if tipo == 'chapeu':
+        fg = E.get('fungos', b)
+        c.p(x - 1, y, fg[3]); c.p(x, y, fg[4]); c.p(x + 1, y, fg[3])
+        c.p(x - 1, y + 1, fg[1]); c.p(x + 1, y + 1, fg[1]); c.p(x, y + 1, b[3] if k % 3 == 0 else fg[2])
+    elif tipo == 'olho':
+        c.p(x, y, (236, 228, 220, 255)); c.p(x + 1, y, (236, 228, 220, 255))
+        c.p(x, y + 1, (236, 228, 220, 255)); c.p(x + 1, y + 1, (8, 6, 8, 255) if k % 2 else b[3])
+    else:
+        c.p(x, y, b[3] if not alt else g[5])
 
 
 def mato_pisado(c, E, s, alt, camada):
@@ -1848,6 +2069,7 @@ def mato_pisado(c, E, s, alt, camada):
 # ---------------------------------------------------------------- montagem do tileset
 
 def gerar(E):
+    usar(E)
     img = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
     S = 1000
 
@@ -1858,8 +2080,12 @@ def gerar(E):
     piso_base(cel(FLOOR), E, S + 1, 0)
     piso_base(cel(FLOOR_ALT_1), E, S + 2, 1)
     piso_raro(cel(FLOOR_ALT_2), E, S + 3)
-    piso_musgo(cel(FLOOR_DECO), E, S + 4)
-    piso_musgo(cel(FLOOR_DECO_ALT), E, S + 5, True)
+    if E.get('plano'):
+        piso_entulho(cel(FLOOR_DECO), E, S + 4)
+        piso_entulho(cel(FLOOR_DECO_ALT), E, S + 5, True)
+    else:
+        piso_musgo(cel(FLOOR_DECO), E, S + 4)
+        piso_musgo(cel(FLOOR_DECO_ALT), E, S + 5, True)
     piso_grama(cel(GRASS), E, S + 6)
     piso_grama(cel(GRASS_ALT), E, S + 7, True)
     piso_brasas(cel(EMBERS), E, S + 8)
@@ -2032,6 +2258,7 @@ def saida_portao(c, E, s, trancada):
 
 def raised_linha(E, img, regiao):
     # 8 células da região em raised_terrain.png: 0 mato alto, 1 pisado, 2 mato alt, 3 pisado alt, 4 batente
+    usar(E)
     for k, (fn, alt) in enumerate(((mato_alto, False), (mato_pisado, False), (mato_alto, True), (mato_pisado, True))):
         c = Cel(img, regiao * 8 + k, cols=8)
         c.limpar()
@@ -2045,6 +2272,7 @@ def raised_linha(E, img, regiao):
 
 def features_linha(E, tiles, img, regiao):
     # terrain_features.png: linha 8 + regiao. Objetos desenhados por cima do terreno (sem o chão).
+    usar(E)
     base = 128 + 16 * regiao
     S = 1000
     for k in range(16):
@@ -2069,6 +2297,7 @@ def features_linha(E, tiles, img, regiao):
 
 def brasas_features(E, img):
     # células 208/209: brasas por cima do chão queimado (iguais em todas as regiões)
+    usar(E)
     for k in range(2):
         c = Cel(img, 208 + k, sem_piso=True)
         c.limpar()
